@@ -1,0 +1,267 @@
+// Placeholder content for v1, used until the Python backend is connected
+// (set VITE_API_URL). Photos are the studio's sample images in public/media;
+// the admin will replace them with real product photos and videos.
+import { brandPhoto as photo } from '../config/media'
+import type { HeroSlide, Product, Room, Video } from './types'
+
+const img = {
+  bed: photo('walnut-bed'),
+  oakDining: photo('oak-dining'),
+  liveEdge: photo('live-edge-dining'),
+  sideboard: photo('walnut-sideboard'),
+  cabinet: photo('fluted-cabinet'),
+  joinery: photo('dovetail-joinery'),
+  grain: photo('wood-grain'),
+}
+
+export const rooms: Room[] = [
+  {
+    slug: 'bedroom',
+    name: { en: 'Bedroom', am: 'መኝታ ክፍል' },
+    tagline: { en: 'Beds and bedside pieces for quiet rooms.', am: 'ለሰላማዊ ክፍል አልጋዎችና የአልጋ ጎን ዕቃዎች።' },
+    cover: img.bed,
+  },
+  {
+    slug: 'dining',
+    name: { en: 'Dining', am: 'የመመገቢያ ክፍል' },
+    tagline: { en: 'Tables made for long meals and full houses.', am: 'ለረጅም ማዕድና ለሙሉ ቤተሰብ የተሠሩ ጠረጴዛዎች።' },
+    cover: img.liveEdge,
+  },
+  {
+    slug: 'storage',
+    name: { en: 'Cabinets & storage', am: 'ቁም ሳጥንና ማስቀመጫ' },
+    tagline: { en: 'Sideboards and cabinets with honest joinery.', am: 'በጥንቃቄ የተገጣጠሙ ቡፌዎችና ቁም ሳጥኖች።' },
+    cover: img.sideboard,
+  },
+  {
+    slug: 'custom',
+    name: { en: 'Custom work', am: 'ልዩ ትዕዛዝ' },
+    tagline: { en: 'Made to measure for your space.', am: 'ለቤትዎ መጠን ተለክቶ የሚሠራ።' },
+    cover: img.joinery,
+  },
+]
+
+export const products: Product[] = [
+  {
+    slug: 'live-edge-dining-table',
+    name: { en: 'Live-Edge Dining Table', am: 'የተፈጥሮ ጠርዝ የመመገቢያ ጠረጴዛ' },
+    room: 'dining',
+    summary: { en: 'A single slab, its natural edge left untouched.', am: 'ከአንድ ሙሉ እንጨት የተሠራ፣ የተፈጥሮ ጠርዙ ያልተነካ።' },
+    description: {
+      en: 'Cut from one wide slab of solid hardwood and set on a sculpted base. The natural edge of the tree is kept, sanded smooth and sealed, so no two tables are ever the same. Seats ten comfortably.',
+      am: 'ከአንድ ሰፊ ጠንካራ እንጨት ተቆርጦ በተቀረጸ እግር ላይ የቆመ። የዛፉ የተፈጥሮ ጠርዝ ተጠብቆ ለስላሳ ተደርጎ ተለብጧል፤ ስለዚህ ሁለት ተመሳሳይ ጠረጴዛ አይገኝም። አሥር ሰው በምቾት ያስቀምጣል።',
+    },
+    material: { en: 'Solid hardwood slab', am: 'ሙሉ ጠንካራ እንጨት' },
+    dimensions: { en: '300 × 110 × 76 cm', am: '300 × 110 × 76 ሴ.ሜ' },
+    finish: { en: 'Hand-rubbed natural oil', am: 'በእጅ የተቀባ የተፈጥሮ ዘይት' },
+    photos: [img.liveEdge, img.grain, img.joinery],
+    tag: 'limited',
+    featured: true,
+    madeToOrder: true,
+  },
+  {
+    slug: 'oak-trestle-dining-table',
+    name: { en: 'Oak Trestle Table', am: 'የኦክ መመገቢያ ጠረጴዛ' },
+    room: 'dining',
+    summary: { en: 'Pale oak, pegged trestle legs, room for six.', am: 'ቀለል ያለ ኦክ፣ በችካል የተያያዙ እግሮች፣ ለስድስት ሰው።' },
+    description: {
+      en: 'A calm, light table built on a traditional trestle frame. The legs are joined with wooden pegs rather than screws, so the table can be taken apart for moving and will stay solid for decades.',
+      am: 'በባህላዊ የእግር አሠራር ላይ የተገነባ ቀለል ያለ ጠረጴዛ። እግሮቹ በብሎን ሳይሆን በእንጨት ችካል ተያይዘዋል፤ ስለዚህ ለማጓጓዝ ሊፈታ ይችላል፣ ለአሥርት ዓመታትም ጠንካራ ሆኖ ይቆያል።',
+    },
+    material: { en: 'Solid oak', am: 'ሙሉ ኦክ እንጨት' },
+    dimensions: { en: '200 × 95 × 75 cm', am: '200 × 95 × 75 ሴ.ሜ' },
+    finish: { en: 'Matte hardwax oil', am: 'ብርሃን የማያንጸባርቅ ሰም ዘይት' },
+    photos: [img.oakDining, img.joinery],
+    tag: 'new',
+    featured: true,
+    madeToOrder: true,
+  },
+  {
+    slug: 'walnut-platform-bed',
+    name: { en: 'Walnut Platform Bed', am: 'የዋልነት አልጋ' },
+    room: 'bedroom',
+    summary: { en: 'Low, solid and quiet — a bed built to last.', am: 'ዝቅ ያለ፣ ጠንካራና ጸጥ ያለ — ለዘለቄታ የተሠራ አልጋ።' },
+    description: {
+      en: 'A low platform bed in dark walnut with a tall, softly rounded headboard. Solid slats support the mattress without a box spring, and every joint is glued and pinned so it never creaks.',
+      am: 'ረጅምና ለስለስ ያለ የራስጌ ያለው ዝቅተኛ የዋልነት አልጋ። ጠንካራ ርብራቦች ፍራሹን ይደግፋሉ፤ እያንዳንዱ መገጣጠሚያ በሙጫና በችካል የተያዘ ስለሆነ አይንቋቋም።',
+    },
+    material: { en: 'Solid walnut', am: 'ሙሉ ዋልነት እንጨት' },
+    dimensions: { en: '180 × 200 cm mattress · 105 cm headboard', am: 'ለ180 × 200 ሴ.ሜ ፍራሽ · 105 ሴ.ሜ ራስጌ' },
+    finish: { en: 'Natural oil', am: 'የተፈጥሮ ዘይት' },
+    photos: [img.bed, img.grain],
+    tag: 'new',
+    featured: true,
+    madeToOrder: true,
+  },
+  {
+    slug: 'walnut-bedside-table',
+    name: { en: 'Walnut Bedside Table', am: 'የዋልነት የአልጋ ጎን ጠረጴዛ' },
+    room: 'bedroom',
+    summary: { en: 'A small round table to match the platform bed.', am: 'ከአልጋው ጋር የሚሄድ ትንሽ ክብ ጠረጴዛ።' },
+    description: {
+      en: 'A compact round side table with a lower shelf for books. Made in the same walnut as our platform bed, so the pair belongs together.',
+      am: 'ለመጻሕፍት ታችኛው መደርደሪያ ያለው ትንሽ ክብ የጎን ጠረጴዛ። ከዋልነት አልጋችን ጋር በአንድ ዓይነት እንጨት የተሠራ ስለሆነ ሁለቱ አብረው ይስማማሉ።',
+    },
+    material: { en: 'Solid walnut', am: 'ሙሉ ዋልነት እንጨት' },
+    dimensions: { en: 'Ø 45 × 55 cm', am: 'ዲያሜትር 45 × 55 ሴ.ሜ' },
+    finish: { en: 'Natural oil', am: 'የተፈጥሮ ዘይት' },
+    photos: [img.bed],
+    madeToOrder: true,
+  },
+  {
+    slug: 'walnut-sideboard',
+    name: { en: 'Walnut Sideboard', am: 'የዋልነት ቡፌ' },
+    room: 'storage',
+    summary: { en: 'Long, low storage with book-matched doors.', am: 'ረጅምና ዝቅ ያለ ማስቀመጫ፣ ተመሳሳይ ንድፍ ያላቸው በሮች።' },
+    description: {
+      en: 'A generous sideboard with four doors cut from consecutive boards, so the grain flows across the whole front. Adjustable shelves inside; finished by hand in the workshop.',
+      am: 'አራት በሮች ያሉት ሰፊ ቡፌ፤ በሮቹ ከተከታታይ ሳንቃዎች ስለተቆረጡ የእንጨቱ ንድፍ በፊት ለፊቱ ሙሉ ይፈሳል። በውስጡ የሚስተካከሉ መደርደሪያዎች አሉት፤ በዎርክሾፓችን በእጅ ተጠናቋል።',
+    },
+    material: { en: 'Solid walnut', am: 'ሙሉ ዋልነት እንጨት' },
+    dimensions: { en: '220 × 50 × 80 cm', am: '220 × 50 × 80 ሴ.ሜ' },
+    finish: { en: 'Satin oil', am: 'ለስላሳ ዘይት' },
+    photos: [img.sideboard, img.grain],
+    featured: true,
+    madeToOrder: true,
+  },
+  {
+    slug: 'fluted-walnut-cabinet',
+    name: { en: 'Fluted Walnut Cabinet', am: 'ባለ መስመር የዋልነት ቁም ሳጥን' },
+    room: 'storage',
+    summary: { en: 'Hand-cut fluting on a compact cabinet.', am: 'በእጅ የተቀረጹ መስመሮች ያሉት ትንሽ ቁም ሳጥን።' },
+    description: {
+      en: 'Each vertical flute on the front is cut and sanded by hand, giving the cabinet a soft rhythm of light and shadow. Works as a bar, a record cabinet or a hallway piece.',
+      am: 'በፊት ለፊቱ ያሉት ቁልቁል መስመሮች እያንዳንዳቸው በእጅ ተቀርጸው ተሞርደዋል፤ ይህም የብርሃንና የጥላ ውበት ይሰጠዋል። ለመጠጥ፣ ለሙዚቃ ወይም ለመተላለፊያ ያገለግላል።',
+    },
+    material: { en: 'Solid walnut', am: 'ሙሉ ዋልነት እንጨት' },
+    dimensions: { en: '120 × 45 × 70 cm', am: '120 × 45 × 70 ሴ.ሜ' },
+    finish: { en: 'Natural oil', am: 'የተፈጥሮ ዘይት' },
+    photos: [img.cabinet, img.joinery],
+    tag: 'new',
+    featured: true,
+    madeToOrder: true,
+  },
+  {
+    slug: 'dovetail-storage-chest',
+    name: { en: 'Dovetail Storage Chest', am: 'የእንጨት ማስቀመጫ ሳጥን' },
+    room: 'custom',
+    summary: { en: 'Hand-cut dovetails, made to the size you need.', am: 'በእጅ የተገጣጠመ፣ በሚፈልጉት መጠን የሚሠራ።' },
+    description: {
+      en: 'A blanket or toy chest joined with hand-cut dovetails — the strongest corner joint in woodwork. We make each one to order, in the wood and size that suits your room.',
+      am: 'በእጅ በተቆረጠ ዶቭቴል መገጣጠሚያ የተሠራ የብርድ ልብስ ወይም የመጫወቻ ሳጥን። እያንዳንዱን ለክፍልዎ በሚስማማ እንጨትና መጠን በትዕዛዝ እንሠራለን።',
+    },
+    material: { en: 'Your choice of hardwood', am: 'የመረጡት ጠንካራ እንጨት' },
+    dimensions: { en: 'Made to measure', am: 'በልኬት የሚሠራ' },
+    finish: { en: 'Oil or wax', am: 'ዘይት ወይም ሰም' },
+    photos: [img.joinery, img.grain],
+    madeToOrder: true,
+  },
+  {
+    slug: 'made-to-measure-commission',
+    name: { en: 'Made-to-Measure Commission', am: 'በልኬት የሚሠራ ልዩ ትዕዛዝ' },
+    room: 'custom',
+    summary: { en: 'Bring a room, a sketch or an idea.', am: 'ክፍልዎን፣ ንድፍዎን ወይም ሐሳብዎን ያምጡ።' },
+    description: {
+      en: 'Wardrobes, shelving, doors, kitchens or a single special piece. We visit, measure and draw it with you, then build it in our Addis Ababa workshop and install it in your home.',
+      am: 'ቁም ሳጥን፣ መደርደሪያ፣ በር፣ ኩሽና ወይም አንድ ልዩ ዕቃ። መጥተን እንለካለን፣ ከእርስዎ ጋር እንነድፋለን፣ ከዚያም በአዲስ አበባ ዎርክሾፓችን ሠርተን ቤትዎ ውስጥ እንገጥማለን።',
+    },
+    material: { en: 'Selected solid wood', am: 'የተመረጠ ሙሉ እንጨት' },
+    dimensions: { en: 'Made to measure', am: 'በልኬት የሚሠራ' },
+    finish: { en: 'Chosen with you', am: 'ከእርስዎ ጋር የሚመረጥ' },
+    photos: [img.grain, img.cabinet, img.joinery],
+    madeToOrder: true,
+  },
+]
+
+export const videos: Video[] = [
+  {
+    id: 'workshop-dovetails',
+    title: { en: 'Cutting dovetails by hand', am: 'መገጣጠሚያን በእጅ መቁረጥ' },
+    caption: { en: 'How a strong corner joint is made, step by step.', am: 'ጠንካራ መገጣጠሚያ እንዴት እንደሚሠራ፣ ደረጃ በደረጃ።' },
+    kind: 'workshop',
+    poster: img.joinery,
+    duration: '0:52',
+    productSlug: 'dovetail-storage-chest',
+  },
+  {
+    id: 'workshop-fluting',
+    title: { en: 'Fluting a walnut cabinet', am: 'የዋልነት ቁም ሳጥን መቅረጽ' },
+    caption: { en: 'Every line on the front is cut by hand.', am: 'በፊት ለፊቱ ያለው እያንዳንዱ መስመር በእጅ ይቀረጻል።' },
+    kind: 'workshop',
+    poster: img.cabinet,
+    duration: '1:10',
+    productSlug: 'fluted-walnut-cabinet',
+  },
+  {
+    id: 'showroom-dining',
+    title: { en: 'The live-edge table, up close', am: 'የተፈጥሮ ጠርዝ ጠረጴዛው በቅርበት' },
+    caption: { en: 'A slow walk around our largest dining table.', am: 'በትልቁ የመመገቢያ ጠረጴዛችን ዙሪያ የቀረበ እይታ።' },
+    kind: 'showroom',
+    poster: img.liveEdge,
+    duration: '0:38',
+    productSlug: 'live-edge-dining-table',
+  },
+  {
+    id: 'showroom-bedroom',
+    title: { en: 'A calm walnut bedroom', am: 'ሰላማዊ የዋልነት መኝታ ክፍል' },
+    caption: { en: 'The platform bed and bedside table together.', am: 'አልጋውና የአልጋ ጎን ጠረጴዛው አብረው።' },
+    kind: 'showroom',
+    poster: img.bed,
+    duration: '0:41',
+    productSlug: 'walnut-platform-bed',
+  },
+  {
+    id: 'delivery-sideboard',
+    title: { en: 'Sideboard delivery in Bole', am: 'ቦሌ ውስጥ የቡፌ ርክክብ' },
+    caption: { en: 'From the workshop to a family home.', am: 'ከዎርክሾፕ እስከ ቤተሰብ ቤት።' },
+    kind: 'delivery',
+    poster: img.sideboard,
+    duration: '1:05',
+    productSlug: 'walnut-sideboard',
+  },
+  {
+    id: 'delivery-oak-table',
+    title: { en: 'Setting up an oak table', am: 'የኦክ ጠረጴዛ መግጠም' },
+    caption: { en: 'Assembled and levelled in the client’s dining room.', am: 'በደንበኛው የመመገቢያ ክፍል ተገጣጥሞ ተስተካከለ።' },
+    kind: 'delivery',
+    poster: img.oakDining,
+    duration: '0:47',
+    productSlug: 'oak-trestle-dining-table',
+  },
+]
+
+export const heroSlides: HeroSlide[] = [
+  {
+    id: 'live-edge',
+    photo: img.liveEdge,
+    eyebrow: { en: 'Furniture & wood work · Addis Ababa', am: 'የቤት ዕቃና የእንጨት ሥራ · አዲስ አበባ' },
+    title: { en: 'Designed for', am: 'ለቤትዎ' },
+    accent: { en: 'your space.', am: 'የተነደፈ።' },
+    copy: {
+      en: 'Solid-wood furniture, made by hand in our workshop and built to stay in your family for decades.',
+      am: 'በዎርክሾፓችን በእጅ የተሠሩ፣ ለአሥርት ዓመታት ከቤተሰብዎ ጋር እንዲቆዩ የተገነቡ የሙሉ እንጨት የቤት ዕቃዎች።',
+    },
+  },
+  {
+    id: 'oak-dining',
+    photo: img.oakDining,
+    eyebrow: { en: 'The dining collection', am: 'የመመገቢያ ስብስብ' },
+    title: { en: 'Made for', am: 'ለመሰባሰብ' },
+    accent: { en: 'gathering.', am: 'የተሠራ።' },
+    copy: {
+      en: 'Tables with room for everyone — joined, oiled and finished by our makers.',
+      am: 'ለሁሉም ቦታ ያላቸው ጠረጴዛዎች — በባለሙያዎቻችን የተገጣጠሙና የተጠናቀቁ።',
+    },
+  },
+  {
+    id: 'workshop',
+    photo: img.sideboard,
+    eyebrow: { en: 'From our workshop', am: 'ከዎርክሾፓችን' },
+    title: { en: 'Built with', am: 'በዓላማ' },
+    accent: { en: 'purpose.', am: 'የተገነባ።' },
+    copy: {
+      en: 'Come and see the material, the joinery and the finish in person at our showroom.',
+      am: 'እንጨቱን፣ አገጣጠሙንና አጨራረሱን በማሳያ ክፍላችን በአካል መጥተው ይመልከቱ።',
+    },
+  },
+]

@@ -2,774 +2,99 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; background: #fdfcf9; }
-html { scroll-behavior: smooth; }
-body { min-width: 320px; margin: 0; background: #fdfcf9; }
-*, *::before, *::after { box-sizing: border-box; }
-button, input, select, textarea { font: inherit; }
-
-/* Dust canvas: the single fixed background layer. Pinned to the viewport, behind
-   everything, and click-through so it never intercepts a tap. The id is the
-   canonical hook; the class is kept because the component also renders it. */
-#particle-canvas,
-.particle-scene {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 0;
+/* ── Base ─────────────────────────────────────────────── */
+@layer base {
+  :root { color-scheme: light; --label-tracking: .22em; }
+  /* Ethiopic script has no capitals and reads poorly with wide letter-spacing. */
+  :lang(am) { --label-tracking: .04em; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    min-width: 320px;
+    @apply bg-cream font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { @apply bg-brand text-white; }
+  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-cream; }
+  img, video { @apply block max-w-full; }
 }
 
-/* Content sits one level above the dust. #root lifts the whole app, and the
-   explicit rule on main + its sections keeps typography, image cards and buttons
-   rendering crisply above the canvas even if an ancestor ever loses its stacking
-   context. */
-#root { position: relative; z-index: 1; }
-main,
-main > section { position: relative; z-index: 1; }
+/* ── Shared components ────────────────────────────────── */
+@layer components {
+  .container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10; }
+  .section { @apply py-16 sm:py-20 lg:py-28; }
 
-/* Navigation is a light frosted glass bar in every state — the same family as
-   the near-white page, so over a pale section there is no seam and no coloured
-   band, just a faint blur. Because the glass is light rather than a dark scrim,
-   the link text is dark throughout, which also keeps it readable over the hero:
-   the hero is a photograph, but the left side of it carries a dark wash, so a
-   small light panel behind dark text is the pairing that survives both. */
-.site-header {
-  background-color: rgba(253, 252, 249, .82);
-  -webkit-backdrop-filter: blur(12px) saturate(1.5);
-  backdrop-filter: blur(12px) saturate(1.5);
-  transition: background-color .35s ease, backdrop-filter .35s ease, box-shadow .35s ease;
-}
-.site-header.is-scrolled {
-  background-color: rgba(253, 252, 249, .82);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: 0 1px 0 rgba(28, 25, 23, .06);
-}
-.site-header .nav-bar { background: transparent; }
+  /* Small uppercase label above a heading. */
+  .kicker { @apply tracking-label text-[11px] font-semibold uppercase text-wood-dark; }
+  .tracking-label { letter-spacing: var(--label-tracking); }
 
-/* Link colours. `!important` is needed because each link also carries its own
-   Tailwind colour utility, which would otherwise win on specificity. */
-.site-header .nav-link,
-.site-header.is-scrolled .nav-link { color: #1c1917 !important; }
-.site-header .nav-link:hover,
-.site-header .nav-link:focus-visible,
-.site-header .nav-link.is-current,
-.site-header.is-scrolled .nav-link:hover,
-.site-header.is-scrolled .nav-link:focus-visible,
-.site-header.is-scrolled .nav-link.is-current { color: #b53029 !important; }
-.site-header button, .site-header.is-scrolled button { color: #1c1917; }
+  .h-display { @apply font-display font-medium leading-[.95] tracking-[-.02em] text-ink; }
+  /* Cormorant's default old-style figures make "12" read like "I2". */
+  .font-display, .h-display { font-variant-numeric: lining-nums; }
+  .lead { @apply text-[15px] leading-7 text-ink-muted sm:text-base sm:leading-8; }
 
-/* CTA: solid red on the light glass, inverting to white fill / red text on
-   hover. Identical in both header states, since the glass no longer changes
-   between them. */
-.nav-cta {
-  border-color: #b53029 !important;
-  background-color: #b53029 !important;
-  color: #fff !important;
-}
-.nav-cta:hover, .nav-cta:focus-visible, .nav-cta:active {
-  border-color: #b53029 !important;
-  background-color: #fff !important;
-  color: #b53029 !important;
-}
-/* Logo mark: the tallest item in the header so it reads at a glance. It bobs on
-   its own while the page is idle, with enough travel (6px each way, 3.2s loop) to
-   be noticed without pulling the eye away from the nav. The animation is
-   transform-only, so it never nudges the links or the CTA off the shared centre
-   line, and the 96px bar leaves room for the 6px without clipping. */
-.brand-mark__img {
-  animation: logo-bob 3.2s ease-in-out infinite;
-  transform-origin: 50% 100%;
-  will-change: transform;
-}
-@keyframes logo-bob {
-  0%, 100% { transform: translateY(-6px) scale(1); }
-  50%      { transform: translateY(6px) scale(1.06); }
-}
-.brand-mark:hover .brand-mark__img { animation-play-state: paused; }
+  /* One button family for the whole site. */
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[13px] font-medium tracking-wide transition duration-300 ease-soft disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-sm { @apply h-10 px-4 text-xs; }
+  .btn-primary { @apply bg-brand text-white shadow-[0_8px_20px_-8px_rgba(181,48,41,.55)] hover:bg-brand-dark hover:-translate-y-px; }
+  .btn-outline { @apply border border-ink/15 bg-white/60 text-ink hover:border-ink hover:bg-white; }
+  .btn-light { @apply bg-white text-ink hover:bg-sand; }
+  .btn-ghost-light { @apply border border-white/40 text-white backdrop-blur-sm hover:border-white hover:bg-white/10; }
 
-/* The link fills the 56px header line so all three items share one centre, but
-   the active underline is anchored a fixed distance above the text block instead
-   of the box bottom - otherwise the rule drifts away from the label. */
-.nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 100%;
-  padding-bottom: 0;
-}
-.nav-link:hover, .nav-link:focus-visible { animation: nav-shake .45s ease-in-out; }
-.nav-link::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  /* Anchored just under the label rather than the bottom of the 56px box. */
-  bottom: 14px;
-  height: 2px;
-  width: 0;
-  background: #b53029;
-  transform: translateX(-50%);
-  transition: width .3s ease;
-}
-.nav-link:hover::after, .nav-link:focus-visible::after, .nav-link.is-current::after { width: 70%; }
-@keyframes nav-shake {
-  0% { transform: scale(1) translateX(0); }
-  25% { transform: scale(1.14) translateX(-2px); }
-  50% { transform: scale(1.14) translateX(2px); }
-  75% { transform: scale(1.14) translateX(-1px); }
-  100% { transform: scale(1) translateX(0); }
-}
-.nav-cta, .nav-cta:hover, .nav-cta:focus-visible, .nav-cta:active {
-  transition: background-color .3s ease, color .3s ease, border-color .3s ease;
-}
+  /* Text link with an animated underline. */
+  .link-arrow { @apply inline-flex items-center gap-2 text-[13px] font-medium text-ink transition-colors hover:text-brand; }
+  .link-arrow svg { @apply transition-transform duration-300 ease-soft; }
+  .link-arrow:hover svg { transform: translateX(3px); }
 
-/* The hero is a crisp image panel, very slightly inset so a thin band of the
-   dust canvas shows down each side and behind the header.
-   No bottom padding: the signature section begins as soon as the hero ends, so no
-   empty band of page background is left showing between the two. */
-#home { background: transparent; }
-.hero-glass {
-  position: relative;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #1c1917;
-  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .5);
-}
-.hero-glass > img { mix-blend-mode: normal; }
-.hero-media { overflow: hidden; background: #1c1917; opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 1s ease; }
-.hero-media.is-active { opacity: 1; visibility: visible; }
-.hero-media > img, .hero-media > video { width: 100%; height: 100%; object-fit: cover; }
-.hero-media.is-active > img { animation: hero-image-cycle 6.5s cubic-bezier(.2, .7, .2, 1) both; }
-.hero-media > video { animation: hero-media-in 1.2s cubic-bezier(.2, .7, .2, 1) both; }
-.hero-media__grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .16; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
-@keyframes hero-media-in { from { opacity: .45; transform: scale(1.045); } to { opacity: 1; transform: scale(1); } }
-@keyframes hero-image-cycle { from { opacity: .4; transform: scale(1.075) translate3d(1.5%, 0, 0); } 18% { opacity: 1; } to { opacity: 1; transform: scale(1) translate3d(-1.5%, 0, 0); } }
-.hero-controls { min-width: 148px; }
-.hero-controls__buttons { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.hero-progress { height: 2px; margin-top: 13px; overflow: hidden; background: rgba(255, 255, 255, .28); }
-.hero-progress span { display: block; width: 33.333%; height: 100%; background: #fff; animation: hero-progress 6.5s linear both; transform-origin: left; }
-@keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  /* Image frame used by every card: one radius, one placeholder tone. */
+  .media-frame { @apply relative overflow-hidden rounded-xl bg-sand-deep; }
+  .media-frame img, .media-frame video { @apply h-full w-full object-cover; }
+  .media-zoom img { @apply transition-transform duration-[900ms] ease-soft; }
+  .group:hover .media-zoom img { transform: scale(1.045); }
 
-/* Hero text: white by default, and red on hover using the SAME tone as the
-   second (accent) headline line, so the two lines stay consistent. */
-.hero-word { display: inline-block; color: #fff; transition: color .3s ease; }
-.hero-word:hover { color: #d77a66; }
-.hero-word--accent { color: #d77a66; font-style: normal; }
-.hero-word--accent:hover { color: #fff; }
-.hero-cta { border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.1); transition: border-color .3s ease, background-color .3s ease, color .3s ease; }
-.hero-cta:hover { border-color: #b53029; background-color: #b53029; color: #fff; }
-.hero-ghost { border: 1px solid rgba(255,255,255,.35); transition: background-color .3s ease, color .3s ease; }
-.hero-ghost:hover { background-color: #fff; color: #1c1917; }
+  .chip {
+    @apply inline-flex h-10 items-center rounded-full border border-ink/10 bg-white/70 px-4 text-[13px] text-ink-soft transition hover:border-ink/40 hover:text-ink;
+  }
+  .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-white; }
 
-@media (prefers-reduced-motion: reduce) {
-  .nav-link:hover, .nav-link:focus-visible { animation: none; }
-  .brand-mark__img { animation: none; }
-}
+  .tag { @apply tracking-label inline-flex items-center rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase text-ink backdrop-blur; }
 
-/* "View All Products" — a showroom navigation control, not a shopping button.
-   At rest it is a solid burgundy block, so it reads as the primary action closing
-   the section. On hover/focus the red fill wipes away and the control resolves to
-   a light surface: the background turns cream-white, the label and arrow turn
-   burgundy, and the border matches. The whole control also lifts 2px and the
-   arrow slides right — motion without any heavy shadow. */
-.view-all-btn {
-  position: relative;
-  overflow: hidden;
-  border-radius: 2px;
-  isolation: isolate;
-  border-color: #b53029;
-  color: #fff;
-  transition: color .35s ease, border-color .35s ease, transform .35s ease;
-}
-.view-all-btn::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  /* Sits behind the label as the resting red field... */
-  background: #b53029;
-  transform: scaleY(1);
-  transform-origin: 50% 0%;
-  transition: transform .35s ease;
-}
-/* ...and the cream surface wipes up over it on hover. */
-.view-all-btn::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: #fdfcf9;
-  transform: scaleY(0);
-  transform-origin: 50% 100%;
-  transition: transform .35s ease;
-}
-.view-all-btn__arrow { transition: transform .35s ease; }
-.view-all-btn:hover,
-.view-all-btn:focus-visible {
-  color: #b53029;
-  border-color: #b53029;
-  transform: translateY(-2px);
-}
-.view-all-btn:hover::after,
-.view-all-btn:focus-visible::after { transform: scaleY(1); }
-.view-all-btn:hover .view-all-btn__arrow,
-.view-all-btn:focus-visible .view-all-btn__arrow { transform: translateX(4px); }
+  .field-label { @apply mb-2 block text-xs font-medium text-ink-soft; }
+  .field {
+    @apply w-full rounded-lg border border-ink/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/70 transition focus:border-ink focus:outline-none focus:ring-0;
+  }
+  .field[aria-invalid='true'] { @apply border-brand; }
+  .field-select {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .view-all-btn, .view-all-btn::before, .view-all-btn::after, .view-all-btn__arrow { transition: none; }
-  .view-all-btn:hover, .view-all-btn:focus-visible { transform: none; }
-}
-
-/* ── New Arrivals rail ───────────────────────────────
-   A self-running marquee, not a scroll container. The card list is printed twice in
-   a flex track that translates -50% on a linear loop: at the moment the first copy
-   has fully left, the second copy sits exactly where it started, so the seam is
-   invisible and the row simply keeps gliding right-to-left. Each card is a fixed
-   436px (336px on mobile) with a 4:5 portrait frame, so the row stays even. */
-.arrivals-rail {
-  overflow: hidden;
-  /* Room for the hover zoom to grow without being clipped by the rail. */
-  padding-top: 8px;
-  padding-bottom: 20px;
-}
-
-.arrivals-rail__track {
-  display: flex;
-  width: max-content;
-  animation: arrivals-rail-glide linear infinite;
-  /* Duration is set from the card count below, so speed stays constant as the rail
-     grows: 34s for the 10-card set (two passes of 10 × 460px ≈ 9200px). */
-  animation-duration: 34s;
-}
-
-.arrivals-rail__group {
-  display: flex;
-  gap: 24px;
-  /* The gap has to sit *inside* each half of the track, otherwise the track is one
-     gap wider than two halves and the -50% loop lands slightly short of the seam. */
-  padding-right: 24px;
-}
-
-/* Exactly -50%, because the track is two identical groups side by side. The optional
-   `--marquee-shift` is the visitor's own wheel/trackpad nudge, composed in here so a
-   manual spin adds to the idle drift instead of fighting the animation for the same
-   transform property. */
-@keyframes arrivals-rail-glide {
-  from { transform: translateX(var(--marquee-shift, 0px)); }
-  to   { transform: translateX(calc(var(--marquee-shift, 0px) - 50%)); }
-}
-
-.arrival-card {
-  flex: 0 0 auto;
-  width: 336px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.arrival-card:focus-visible { outline: 2px solid #b53029; outline-offset: 7px; }
-@media (min-width: 768px) {
-  .arrival-card { width: 436px; }
-}
-
-/* The frame is the clipping container; the image zooms inside it on hover. */
-.arrival-card__frame {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 4px;
-  background: rgba(28, 25, 23, .18);
-}
-.arrival-card__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .7s ease;
-}
-.arrival-card:hover .arrival-card__frame img { transform: scale(1.05); }
-
-/* Corner tag. Sits above the photo, small and restrained so it reads as a
-   detail rather than a shop banner. */
-.discount-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 3;
-  background: #C84B31;
-  color: #fff;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: .04em;
-  border-radius: 2px;
-}
-
-/* Rail arrows: same interaction language as the view-all button — outline at
-   rest, burgundy fill on hover. */
-.rail-btn { transition: color .3s ease, border-color .3s ease, background-color .3s ease; }
-.rail-btn:hover, .rail-btn:focus-visible { border-color: #b53029; background-color: #b53029; color: #fff; }
-
-/* ── New Arrivals title ─────────────────────────
-   Static, solid type — nothing here moves; only the image rail below it travels. It
-   is set in the same woody tone the particle headlines average out to, so the three
-   section titles read as one family even though this one is a real font rather than
-   a particle build. Settled type reads heavier than scattered chips, so the weight is
-   600 rather than 700 — bold enough to match the particle mass without looking
-   heavier than the other two titles. */
-.arrivals-title {
-  text-align: center;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -.02em;
-  color: #a1682f;
-}
-@media (min-width: 768px) {
-  .arrivals-title { font-size: 72px; }
-}
-
-/* ── Who We Are ────────────────────────────────
-   One solid white card wraps the whole copy column — the particle-built section
-   identity, the sentence and the three promises — so every word sits on white
-   rather than on the dust field. On desktop it butts straight against the
-   photograph: square on the side that touches the image, rounded on the outside, and
-   no border or shadow on the shared edge, so the two columns read as one attached
-   panel rather than two cards with a gap. */
-.who-card {
-  padding: 40px 34px 60px;
-  border: 1px solid rgba(28, 25, 23, .07);
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 26px 60px -42px rgba(28, 25, 23, .4);
-}
-@media (min-width: 1024px) {
-  .who-card {
-    padding: 56px 52px 96px;
-    border-left: 0;
-    border-radius: 0 6px 6px 0;
+  .skeleton { @apply relative overflow-hidden rounded-xl bg-sand-deep; }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+    animation: shimmer 1.4s infinite;
   }
 }
 
-/* The lede headline inside the copy card. */
-.who-title {
-  margin: 16px 0 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -.01em;
-  color: #12100E;
-}
-@media (min-width: 768px) {
-  .who-title { font-size: 2rem; }
-}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
 
-/* The supporting paragraph under the title. Same stone tone as the rest of the body
-   copy, one step larger than the promise lines so it reads as the lead-in. */
-.who-lead {
-  margin: 22px 0 0;
-  max-width: 46ch;
-  font-size: 15px;
-  line-height: 1.85;
-  color: #57534e;
-}
-/* The particle headline canvas is decoration only; its words live in a hidden span
-   for assistive tech and search, so the graphic is never read out twice. */
-.particle-headline__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  border: 0;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-}
+/* Hero slide progress bar. */
+.hero-progress { transform-origin: left; animation: progress var(--duration, 7s) linear both; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-.who-tick {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
-  border: 1px solid rgba(197, 160, 89, .55);
-  border-radius: 9999px;
-  color: #C5A059;
-}
+/* Elements revealed as they scroll into view (see useReveal). */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
 
-/* The floating proof card. From lg up it hangs OFF the image: pulled to the left and
-   down past both corner edges, most of the card sitting on the page background with
-   only its top-right corner overlapping the photograph. Below lg the section has no
-   room to hang it out, so it drops back to a plain card inside the image's bottom-left
-   corner — still on the last edge, just not overhanging it. */
-.who-badge {
-  position: absolute;
-  left: 16px;
-  bottom: 20px;
-  z-index: 2;
-  max-width: calc(100% - 32px);
-  background: #fff;
-  padding: 15px 24px;
-  border-radius: 3px;
-  box-shadow: 0 16px 34px rgba(0, 0, 0, .22);
-}
-@media (min-width: 1024px) {
-  /* Hangs off the bottom-left corner of the photograph. The horizontal overhang is
-     kept small (-16px) and the card is nudged down past the image's lower edge, so
-     most of it sits on the page background and only its top-right corner overlaps the
-     photograph. A large negative `left` put the card outside the page gutter entirely,
-     where the container clipped it — this stays inside the margin. */
-  .who-badge {
-    left: -16px;
-    bottom: -34px;
-    max-width: none;
-    white-space: nowrap;
-  }
-}
-.who-badge__value {
-  display: block;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.05;
-  color: #b53029;
-}
-.who-badge__label {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.3;
-  color: #78716c;
-}
+/* Visually hidden but available to screen readers. */
+.sr-only-focusable:not(:focus) { @apply sr-only; }
 
-@media (prefers-reduced-motion: reduce) {
-  .arrival-card__frame img { transition: none; }
-  .arrival-card:hover .arrival-card__frame img { transform: none; }
-}
-
-/* Signature tiles: clean image cards with a soft light that follows the cursor. */
-.signature-tile { display: block; background: transparent; }
-.signature-tile .tile-frame {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 4px;
-  background: rgba(28, 25, 23, .18);
-}
-.signature-tile .tile-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .6s ease;
-}
-.signature-tile:hover .tile-frame img { transform: scale(1.05); }
-
-/* A soft light sheen that trails the cursor and brightens on hover. */
-.cursor-light {
-  position: absolute;
-  z-index: 15;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(.6);
-  transition: opacity .3s ease, transform .3s ease;
-  background: radial-gradient(circle, rgba(255, 240, 220, .55) 0%, rgba(255, 214, 170, .25) 38%, rgba(255, 200, 150, 0) 70%);
-  mix-blend-mode: soft-light;
-}
-.signature-tile:hover .cursor-light { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-@media (prefers-reduced-motion: reduce) {
-  .signature-tile .tile-frame img { transition: none; }
-  .cursor-light { transition: opacity .2s ease; }
-}
-.site-shell { min-height: 100vh; opacity: 0; }
-.site-shell.is-ready { animation: page-arrive .55s ease forwards; }
-
-/* ── One continuous background ─────────────────────────
-   The particle canvas IS the homepage surface. Nothing is layered on top of it:
-   the shell paints no background, and the sections paint no panels either. The
-   content sits directly on the existing background, so the dust field runs
-   unbroken from the hero to the footer and the page reads as one environment.
-
-   Readability is handled per-element (text colour, image frames, buttons) rather
-   than by putting a translucent sheet behind every section. */
-.site-shell { background: transparent; }
-
-@keyframes page-arrive { to { opacity: 1; } }
-@keyframes reveal { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-@media (pointer: fine) {
-  body, body a, body button { cursor: none; }
-  .brand-cursor { position: fixed; z-index: 9999; top: 0; left: 0; display: block; width: 40px; height: 40px; border: 1px solid #b53029; border-radius: 9999px; background: rgb(181 48 41 / 10%); pointer-events: none; transform: translate3d(calc(var(--cursor-x, -80px) - 50%), calc(var(--cursor-y, -80px) - 50%), 0); transition: width .22s ease, height .22s ease, background .22s ease; }
-  .brand-cursor::after { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: #b53029; content: ''; transform: translate(-50%, -50%); }
-  .brand-cursor.is-active { width: 64px; height: 64px; background: rgb(181 48 41 / 18%); }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .site-shell.is-ready { animation-duration: .2s; }
-}
-
-/* ── Modern navigation ─────────────────────────────── */
-.site-header {
-  border-bottom: 1px solid rgba(28, 25, 23, .08);
-  box-shadow: 0 8px 30px rgba(28, 25, 23, .04);
-}
-.site-header.is-scrolled { box-shadow: 0 8px 28px rgba(28, 25, 23, .09); }
-.nav-bar { transition: height .3s ease; }
-.nav-links { padding: 4px; border: 1px solid rgba(28, 25, 23, .1); border-radius: 999px; background: rgba(255, 255, 255, .36); }
-.nav-links .nav-link { height: 38px; padding: 0 15px; color: #57534e !important; }
-.nav-links .nav-link::after { bottom: 5px; height: 2px; width: 0; }
-.nav-links .nav-link:hover::after,
-.nav-links .nav-link:focus-visible::after,
-.nav-links .nav-link.is-current::after { width: 42%; }
-.nav-links .nav-link.is-current { color: #b53029 !important; background: rgba(181, 48, 41, .08); }
-.nav-shop { position: relative; height: 100%; }
-.nav-shop > .nav-link { display: inline-flex; align-items: center; gap: 4px; }
-.shop-mega { position: absolute; top: calc(100% + 15px); left: 50%; display: grid; grid-template-columns: 250px 1fr; width: min(980px, 82vw); overflow: hidden; border: 1px solid rgba(161, 104, 47, .18); border-radius: 8px; background: rgba(253, 252, 249, .96); box-shadow: 0 26px 70px rgba(70, 42, 24, .18); transform: translateX(-50%); backdrop-filter: blur(22px); }
-.shop-mega::before { position: absolute; top: -16px; left: 50%; width: 30px; height: 30px; border-top: 1px solid rgba(161, 104, 47, .18); border-left: 1px solid rgba(161, 104, 47, .18); background: #fdfcf9; content: ''; transform: translateX(-50%) rotate(45deg); }
-.shop-mega__visual { position: relative; min-height: 330px; overflow: hidden; background: #5b3925; color: #fff; }
-.shop-mega__visual img { width: 100%; height: 100%; object-fit: cover; opacity: .82; transition: opacity .3s ease; }
-.shop-mega__visual::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28, 25, 23, .04), rgba(28, 25, 23, .8)); content: ''; }
-.shop-mega__visual > div { position: absolute; right: 22px; bottom: 22px; left: 22px; z-index: 1; }
-.shop-mega__visual small, .shop-mega__visual strong { display: block; }
-.shop-mega__visual small { color: rgba(255, 255, 255, .68); font-size: 9px; letter-spacing: .18em; }
-.shop-mega__visual strong { margin-top: 9px; font-family: Georgia, 'Times New Roman', serif; font-size: 27px; font-weight: 400; }
-.shop-mega__visual a { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; color: #fff; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
-.shop-mega__columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 26px; padding: 34px 30px; }
-.shop-mega__columns > div { display: flex; flex-direction: column; align-items: flex-start; }
-.shop-mega__columns a { color: #1c1917; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
-.shop-mega__columns a.is-active, .shop-mega__columns a:hover { color: #b53029; }
-.shop-mega__columns span { margin-top: 8px; color: #78716c; font-size: 12px; }
-.mobile-shop__links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 3px 10px 13px; }
-.mobile-shop__links a { color: #a1682f; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-.nav-cta { box-shadow: 0 6px 18px rgba(181, 48, 41, .16); }
-.nav-menu { display: none; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(28, 25, 23, .16); border-radius: 999px; transition: background-color .25s ease, color .25s ease, transform .25s ease; }
-.nav-menu:hover, .nav-menu:focus-visible { background: #b53029; color: #fff; transform: rotate(8deg); }
-.mobile-panel { border-color: rgba(181, 48, 41, .18) !important; background: rgba(253, 252, 249, .94) !important; box-shadow: 0 22px 34px rgba(70, 42, 24, .14); backdrop-filter: blur(20px); }
-.site-header .mobile-panel .nav-link { display: flex; width: 100%; height: auto; min-height: 50px; align-items: center; justify-content: space-between; color: #1c1917 !important; border-bottom: 1px solid rgba(181, 48, 41, .1); }
-.mobile-panel .nav-link::after { right: 0; bottom: 7px; left: auto; transform: none; }
-.site-header .mobile-panel .nav-link:hover, .site-header .mobile-panel .nav-link:focus-visible { color: #b53029 !important; }
-.mobile-shop__links { grid-template-columns: 1fr; padding: 2px 0 13px 14px; }
-.mobile-shop__links a { display: block; padding: 8px 0; color: #a1682f; font-size: 10px; letter-spacing: .14em; }
-.nav-menu { color: #b53029 !important; border-color: rgba(181, 48, 41, .35); background: rgba(255, 255, 255, .38); }
-
-/* ── TikTok-style studio feed ──────────────────────── */
-.section-kicker { margin: 0 0 14px; color: #a1682f; font-size: 10px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; }
-.social-feed-section { overflow: hidden; }
-.social-feed__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 42px; }
-.social-feed__title { margin: 0; color: #1c1917; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 7vw, 92px); font-weight: 400; line-height: .9; letter-spacing: -.06em; }
-.social-feed__intro { max-width: 470px; margin: 20px 0 0; color: #57534e; font-size: 15px; line-height: 1.8; }
-.social-feed__profile { display: inline-flex; align-items: center; gap: 12px; min-width: 225px; padding: 13px 15px; border: 1px solid rgba(28, 25, 23, .14); border-radius: 999px; color: #1c1917; transition: border-color .3s ease, color .3s ease, transform .3s ease, box-shadow .3s ease; }
-.social-feed__profile:hover { border-color: #b53029; color: #b53029; transform: translateY(-3px); box-shadow: 0 12px 24px rgba(181, 48, 41, .12); }
-.social-feed__profile-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #b53029; color: #fff; font-size: 17px; font-weight: 700; }
-.social-feed__profile strong, .social-feed__profile small { display: block; }
-.social-feed__profile strong { font-size: 12px; }
-.social-feed__profile small { margin-top: 2px; color: #78716c; font-size: 10px; }
-.social-feed__profile svg { margin-left: auto; }
-.social-feed__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-.social-post { position: relative; min-height: 550px; overflow: hidden; border-radius: 5px; background: #1c1917; color: #fff; box-shadow: 0 22px 50px -28px rgba(28, 25, 23, .65); isolation: isolate; }
-.social-post__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2, .7, .2, 1); }
-.social-post:hover .social-post__image { transform: scale(1.07); }
-.social-post__wash { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 30%, rgba(0, 0, 0, .88) 100%); }
-.social-post__topline, .social-post__copy, .social-post__actions, .social-post__play, .social-post__progress { position: absolute; z-index: 2; }
-.social-post__topline { top: 16px; right: 16px; left: 16px; display: flex; align-items: center; justify-content: space-between; color: rgba(255, 255, 255, .78); font-size: 10px; letter-spacing: .12em; }
-.social-post__pill { padding: 6px 8px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; backdrop-filter: blur(10px); }
-.social-post__play { top: 50%; left: 50%; display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid rgba(255, 255, 255, .7); border-radius: 50%; color: #fff; transform: translate(-50%, -50%); transition: background-color .3s ease, color .3s ease, transform .3s ease; }
-.social-post:hover .social-post__play, .social-post__play:focus-visible { background: #fff; color: #b53029; transform: translate(-50%, -50%) scale(1.08); }
-.social-post__copy { right: 70px; bottom: 27px; left: 18px; }
-.social-post__label { font-size: 15px; font-weight: 600; }
-.social-post__copy p { margin: 6px 0 0; color: rgba(255, 255, 255, .72); font-size: 11px; }
-.social-post__actions { right: 12px; bottom: 18px; display: grid; gap: 12px; }
-.social-post__actions button { display: grid; justify-items: center; gap: 3px; color: #fff; transition: color .25s ease, transform .25s ease; }
-.social-post__actions button:hover, .social-post__actions button:focus-visible, .social-post__actions button.is-liked { color: #ff8177; transform: scale(1.08); }
-.social-post__actions small { font-size: 8px; letter-spacing: .04em; }
-.social-post__progress { right: 17px; bottom: 9px; left: 17px; height: 2px; overflow: hidden; background: rgba(255, 255, 255, .3); }
-.social-post__progress span { display: block; width: 35%; height: 100%; background: #fff; animation: feed-progress 4.5s linear infinite; transform-origin: left; }
-@keyframes feed-progress { from { transform: scaleX(.15); } to { transform: scaleX(1); } }
-
-/* ── Contact card ──────────────────────────────────── */
-.contact-section { padding-bottom: 0; }
-.contact-shell { overflow: hidden; border-radius: 8px; background: #b53029; box-shadow: 0 30px 80px -40px rgba(181, 48, 41, .65); }
-.contact-aside { padding: 48px 34px; color: #fff; background: radial-gradient(circle at 15% 5%, rgba(255, 255, 255, .18), transparent 31%), #b53029; }
-.contact-kicker { color: rgba(255, 255, 255, .62); }
-.contact-title { max-width: 620px; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 5vw, 72px); font-weight: 400; line-height: .95; letter-spacing: -.055em; }
-.contact-supporting { max-width: 34ch; margin: 23px 0 0; color: rgba(255, 255, 255, .78); font-size: 14px; line-height: 1.8; }
-.contact-details { display: grid; gap: 8px; margin-top: 36px; }
-.contact-detail { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(255, 255, 255, .22); color: #fff; transition: padding-left .3s ease, color .3s ease; }
-.contact-detail:hover { padding-left: 6px; color: #ffe3df; }
-.contact-detail span { min-width: 0; flex: 1; font-size: 12px; }
-.contact-detail small { display: block; margin-bottom: 3px; color: rgba(255, 255, 255, .55); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
-.contact-aside__note { display: flex; align-items: flex-start; gap: 10px; max-width: 32ch; margin-top: 36px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .82); font-size: 11px; line-height: 1.6; }
-.contact-form-card { padding: 38px 28px; background: #fff; }
-.contact-form-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
-.contact-form-card__head .section-kicker { margin-bottom: 8px; }
-.contact-form-card__head h3 { margin: 0; color: #1c1917; font-family: Georgia, 'Times New Roman', serif; font-size: 32px; font-weight: 400; letter-spacing: -.035em; }
-.contact-form-card__head > span { color: #b53029; font-size: 10px; letter-spacing: .2em; }
-.contact-field { display: block; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.contact-field input, .contact-field select, .contact-field textarea { font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
-.contact-submit { box-shadow: 0 10px 20px rgba(181, 48, 41, .22); transition: background-color .3s ease, transform .3s ease, box-shadow .3s ease; }
-.contact-submit:hover, .contact-submit:focus-visible { background: #1c1917; transform: translateY(-2px); box-shadow: 0 14px 24px rgba(28, 25, 23, .18); }
-.contact-success { display: flex; align-items: center; gap: 7px; color: #25754c; }
-.contact-map-card { display: grid; grid-template-columns: .8fr 1.2fr; min-height: 260px; overflow: hidden; border: 1px solid rgba(181, 48, 41, .18); border-top: 0; border-radius: 0 0 8px 8px; background: #fff; }
-.contact-map-card__copy { display: flex; flex-direction: column; justify-content: center; padding: 34px; }
-.contact-map-card__copy h3 { margin: 0; color: #1c1917; font-family: Georgia, 'Times New Roman', serif; font-size: 30px; font-weight: 400; line-height: 1; letter-spacing: -.04em; }
-.contact-map-card__copy p:not(.section-kicker) { margin: 16px 0 0; color: #57534e; font-size: 13px; line-height: 1.7; }
-.contact-map-card iframe { width: 100%; height: 100%; min-height: 260px; border: 0; filter: saturate(.72) sepia(.1); }
-.contact-map-card__link { display: inline-flex; align-items: center; gap: 7px; width: fit-content; margin-top: 22px; color: #b53029; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-
-/* ── Footer / bottom navigation ────────────────────── */
-.site-footer { color: #fff; }
-.site-footer__panel { padding: 42px 28px 30px; border: 1px solid rgba(255, 238, 220, .2); border-radius: 8px; background: linear-gradient(135deg, rgba(135, 82, 45, .96), rgba(74, 45, 28, .97)); box-shadow: 0 30px 70px -42px rgba(74, 45, 28, .72); }
-.site-footer__top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 30px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
-.site-footer__brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; }
-.site-footer__brand img { width: 38px; height: 42px; object-fit: contain; }
-.site-footer__brand span { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; }
-.site-footer__top > p { margin: 0; color: rgba(255, 255, 255, .58); font-size: 12px; }
-.site-footer__socials { display: flex; gap: 8px; }
-.site-footer__socials a { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(255, 255, 255, .2); border-radius: 50%; color: #fff; font-size: 10px; transition: background-color .25s ease, border-color .25s ease, transform .25s ease; }
-.site-footer__socials a:hover, .site-footer__socials a:focus-visible { border-color: #b53029; background: #b53029; transform: translateY(-3px); }
-.site-footer__links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; padding: 32px 0 24px; }
-.site-footer__group h3 { margin: 0 0 14px; color: rgba(255, 255, 255, .46); font-size: 9px; letter-spacing: .22em; text-transform: uppercase; }
-.site-footer__group a { display: block; width: fit-content; margin-top: 10px; color: rgba(255, 255, 255, .82); font-size: 12px; transition: color .25s ease, transform .25s ease; }
-.site-footer__group a:hover { color: #ff8177; transform: translateX(3px); }
-.site-footer__bottom { border-top: 1px solid rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .45); }
-.site-footer__bottom a { color: rgba(255, 255, 255, .75); transition: color .25s ease; }
-.site-footer__bottom a:hover { color: #ff8177; }
-.site-footer__contact-strip { gap: 8px; }
-.site-footer__contact-strip { padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .14); }
-.site-footer__contact-strip a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid rgba(161, 104, 47, .38); border-radius: 999px; color: rgba(255, 255, 255, .84); font-size: 10px; transition: background-color .25s ease, color .25s ease, border-color .25s ease; }
-.site-footer__contact-strip a:hover { border-color: #e6b6a8; background: rgba(181, 48, 41, .34); color: #fff; }
-.site-footer__contact-strip strong { color: #fff; font-weight: 500; }
-.nav-cta { white-space: nowrap; }
-.page-intro { background: linear-gradient(180deg, rgba(241, 232, 220, .72), rgba(253, 252, 249, 0)); }
-.page-intro__title { max-width: 1000px; }
-.page-intro__copy { max-width: 570px; margin: 20px 0 0; color: #57534e; font-size: 16px; line-height: 1.8; }
-.social-feed__eyebrow { margin: 0 0 13px; color: #a1682f; font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
-.social-feed__title { margin: 0; color: #a1682f; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(40px, 6vw, 72px); font-weight: 600; line-height: 1.05; letter-spacing: -.04em; text-align: left; }
-.about-section { background: linear-gradient(135deg, rgba(237, 225, 208, .72), rgba(253, 252, 249, .25) 55%, rgba(197, 160, 89, .08)); }
-.about-section__bar { color: #a1682f; font-size: 9px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
-.about-section__bar span:last-child { color: #78716c; }
-.about-section .who-card { border-color: rgba(161, 104, 47, .16); }
-.about-title { font-size: clamp(38px, 5vw, 68px); text-align: left; }
-.about-values { background: rgba(255, 255, 255, .45); }
-.about-values__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 34px; }
-.about-values__head .arrivals-title { font-size: clamp(38px, 5vw, 68px); }
-.about-values__head > p { max-width: 360px; margin: 0 0 5px; color: #57534e; font-size: 14px; line-height: 1.8; }
-.about-values__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(161, 104, 47, .25); }
-.about-values__grid article { min-height: 190px; padding: 22px 22px 22px 0; border-right: 1px solid rgba(161, 104, 47, .2); }
-.about-values__grid article + article { padding-left: 22px; }
-.about-values__grid article:last-child { border-right: 0; }
-.about-values__grid span { color: #b53029; font-size: 10px; letter-spacing: .16em; }
-.about-values__grid h3 { margin: 28px 0 8px; color: #1c1917; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 400; }
-.about-values__grid p { max-width: 30ch; margin: 0; color: #57534e; font-size: 13px; line-height: 1.7; }
-.catalog-section { background: linear-gradient(180deg, rgba(253, 252, 249, 0), rgba(237, 225, 208, .32)); }
-.catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 35px; }
-.catalog-heading h2 { max-width: 560px; margin: 0; color: #1c1917; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(30px, 4vw, 48px); font-weight: 400; line-height: .98; letter-spacing: -.04em; }
-.catalog-heading__link { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 11px 15px; border: 1px solid rgba(181, 48, 41, .28); border-radius: 999px; color: #b53029; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; transition: background-color .25s ease, color .25s ease, transform .25s ease; }
-.catalog-heading__link:hover, .catalog-heading__link:focus-visible { background: #b53029; color: #fff; transform: translateY(-2px); }
-.catalog-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
-.catalog-card { grid-column: span 4; min-width: 0; text-align: left; }
-.catalog-card--1, .catalog-card--4 { grid-column: span 5; }
-.catalog-card--2 { grid-column: span 3; }
-.catalog-card__image { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 5px; background: #e8ded1; }
-.catalog-card--1 .catalog-card__image, .catalog-card--4 .catalog-card__image { aspect-ratio: 1 / 1.12; }
-.catalog-card--2 .catalog-card__image { aspect-ratio: 3 / 4; }
-.catalog-card__image img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
-.catalog-card:hover .catalog-card__image img { transform: scale(1.06); }
-.catalog-card__info { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 15px 2px 4px; color: #1c1917; }
-.catalog-card__info strong, .catalog-card__info small { display: block; }
-.catalog-card__info strong { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; font-weight: 400; }
-.catalog-card__info small { margin-top: 5px; color: #78716c; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-.product-detail-backdrop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(28, 25, 23, .7); backdrop-filter: blur(12px); }
-.product-detail { position: relative; display: grid; width: min(100%, 1050px); max-height: min(760px, 92vh); overflow: auto; grid-template-columns: 1.05fr .95fr; background: #fdfcf9; box-shadow: 0 35px 90px rgba(0, 0, 0, .32); }
-.product-detail__close { position: absolute; top: 15px; right: 15px; z-index: 2; display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: rgba(253, 252, 249, .8); color: #1c1917; }
-.product-detail__gallery { padding: 18px; background: #eadfd2; }
-.product-detail__gallery > img { width: 100%; aspect-ratio: 1 / .88; object-fit: cover; }
-.product-detail__gallery > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-.product-detail__gallery button { overflow: hidden; border: 2px solid transparent; }
-.product-detail__gallery button.is-active { border-color: #b53029; }
-.product-detail__gallery button img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.product-detail__copy { display: flex; flex-direction: column; justify-content: center; padding: 48px; }
-.product-detail__copy h2 { margin: 0; color: #1c1917; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(32px, 4vw, 54px); font-weight: 400; line-height: .98; letter-spacing: -.05em; }
-.product-detail__meta { margin: 13px 0 0; color: #a1682f; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
-.product-detail__description { margin: 28px 0 0; color: #57534e; font-size: 14px; line-height: 1.8; }
-.product-detail__copy dl { display: grid; gap: 13px; margin: 27px 0 0; padding-top: 18px; border-top: 1px solid rgba(28, 25, 23, .13); }
-.product-detail__copy dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
-.product-detail__copy dt { color: #78716c; text-transform: uppercase; }
-.product-detail__copy dd { margin: 0; color: #1c1917; text-align: right; }
-.product-detail__cta { display: inline-flex; align-items: center; gap: 8px; width: fit-content; margin-top: 30px; padding: 12px 17px; border-radius: 999px; background: #b53029; color: #fff; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
-.contact-title-particle { width: min(100%, 550px); height: 78px; margin-bottom: 6px; }
-.contact-title { font-size: clamp(30px, 3.5vw, 50px); }
-.furniture-landing { background: linear-gradient(180deg, rgba(241, 232, 220, .78), rgba(253, 252, 249, 0)); }
-.furniture-landing__title { max-width: 600px; font-size: clamp(52px, 8vw, 112px); line-height: .85; }
-.furniture-landing__copy { max-width: 440px; margin: 25px 0 0; color: #57534e; font-size: 15px; line-height: 1.8; }
-.furniture-landing__image { position: relative; overflow: hidden; min-height: 370px; border-radius: 5px; background: #5b3925; }
-.furniture-landing__image img { width: 100%; height: 100%; min-height: 370px; object-fit: cover; transition: transform 1s cubic-bezier(.2, .7, .2, 1); }
-.furniture-landing__image:hover img { transform: scale(1.04); }
-.furniture-landing__image span { position: absolute; right: 18px; bottom: 18px; padding: 7px 9px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 999px; color: #fff; font-size: 9px; letter-spacing: .14em; }
-
-@media (max-width: 1100px) {
-  .nav-cta { display: none !important; }
-}
-@media (max-width: 900px) {
-  .nav-links { display: none !important; }
-  .nav-menu { display: grid !important; }
-  .mobile-panel { display: block !important; }
-}
-
-@media (max-width: 900px) {
-  .social-feed__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .social-post { min-height: 520px; }
-  .contact-aside { padding: 42px 28px; }
-  .signature-gallery { max-width: 980px !important; }
-  .catalog-heading { display: block; }
-  .catalog-heading__link { margin-top: 20px; }
-  .catalog-card, .catalog-card--1, .catalog-card--2, .catalog-card--4 { grid-column: span 6; }
-  .about-values__head { display: block; }
-  .about-values__head > p { margin-top: 20px; }
-}
-@media (max-width: 640px) {
-  .nav-bar { height: 72px; }
-  .brand-mark__img { height: 58px; }
-  .social-feed__head { display: block; }
-  .social-feed__profile { margin-top: 25px; }
-  .social-feed__grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .social-post { min-height: 430px; }
-  .social-post__topline { top: 11px; right: 10px; left: 10px; }
-  .social-post__copy { right: 47px; bottom: 21px; left: 12px; }
-  .social-post__label { font-size: 12px; }
-  .social-post__copy p { font-size: 9px; }
-  .social-post__actions { right: 7px; bottom: 12px; gap: 9px; }
-  .social-post__actions small { display: none; }
-  .contact-form-card { padding: 32px 22px; }
-  .contact-map-card { display: block; border-top: 0; }
-  .contact-map-card__copy { padding: 28px 22px; }
-  .contact-map-card iframe { min-height: 210px; }
-  .contact-title-particle { height: 54px; }
-  .contact-title { font-size: 30px; }
-  .about-values__grid { grid-template-columns: 1fr; }
-  .about-values__grid article, .about-values__grid article + article { min-height: 0; padding: 20px 0; border-right: 0; border-bottom: 1px solid rgba(161, 104, 47, .2); }
-  .about-values__grid article:last-child { border-bottom: 0; }
-  .catalog-grid { gap: 12px; }
-  .catalog-card, .catalog-card--1, .catalog-card--2, .catalog-card--4 { grid-column: span 6; }
-  .catalog-card__info strong { font-size: 15px; }
-  .catalog-card__info small { font-size: 8px; }
-  .product-detail { display: block; max-height: 92vh; }
-  .product-detail__gallery { padding: 10px; }
-  .product-detail__copy { padding: 30px 22px 34px; }
-  .product-detail__copy h2 { font-size: 36px; }
-  .about-section__bar { align-items: flex-start; flex-direction: column; gap: 7px; }
-  .site-footer__top { display: grid; }
-  .site-footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-footer__contact-strip { display: grid; grid-template-columns: 1fr; padding-right: 5px; padding-left: 5px; }
-  .site-footer__contact-strip a { justify-content: flex-start; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal { opacity: 1; transform: none; }
 }
