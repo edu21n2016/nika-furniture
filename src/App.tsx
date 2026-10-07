@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Bookmark, CheckCircle2, Clock3, ExternalLink, Heart, Mail, MapPin, Menu, MessageCircle, Phone, Play, Send, Share2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Bookmark, CheckCircle2, ChevronDown, Clock3, ExternalLink, Heart, Mail, MapPin, Menu, MessageCircle, Phone, Play, Send, Share2, X } from 'lucide-react'
 import { ParticleHeadline } from './ParticleHeadline'
 import { PARTICLE_INTRO_COMPLETE } from './ParticleScene'
 import {
@@ -32,8 +32,15 @@ const pagePath = (label: string) => {
 
 const pageFromPathLabel = (label: string): Page => {
   const value = pagePath(label).slice(1)
-  return (value || 'home') as Page
+  return (value === 'shop' ? 'furniture' : value || 'home') as Page
 }
+
+const shopCategories = [
+  { label: 'FURNITURE', category: 'All', image: furniture[4].image, items: ['Signature pieces', 'New arrivals'] },
+  { label: 'LIVING ROOM', category: 'Living', image: furniture[0].image, items: ['Sofas', 'Lounge pieces'] },
+  { label: 'BEDROOM', category: 'Bedroom', image: furniture[1].image, items: ['Beds', 'Quiet frames'] },
+  { label: 'DINING & TABLES', category: 'Dining', image: furniture[2].image, items: ['Dining tables', 'Consoles'] },
+]
 
 function Heading({
   label,
@@ -155,6 +162,7 @@ function BrandCursor() {
 }
 function Header({ page }: { page: Page }) {
   const [open, setOpen] = useState(false)
+  const [shopOpen, setShopOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const onScroll = () => {
@@ -174,13 +182,23 @@ function Header({ page }: { page: Page }) {
       <nav className="nav-bar relative mx-auto flex h-20 max-w-[1500px] items-center justify-between gap-6 px-5 md:h-24 md:px-8">
         <a href="/" aria-label="ANIKA home" className="brand-mark flex h-[64px] shrink-0 items-center overflow-visible md:h-[76px]"><img src="/images/logow-removebg-preview.png" alt="ANIKA" className="brand-mark__img h-[64px] w-auto max-w-none object-contain object-left md:h-[76px]" /></a>
         <div className="nav-links relative hidden h-12 items-center justify-center gap-1 md:absolute md:left-1/2 md:-translate-x-1/2 md:flex">
-          {navItems.map((item) => <a key={item} href={pagePath(item)} className={`nav-link rounded-full px-3 text-[11px] font-semibold tracking-[.16em] uppercase ${page === pageFromPathLabel(item) ? 'is-current' : ''}`}>{item}</a>)}
+          {navItems.map((item) => item === 'Shop' ? <div key={item} className="nav-shop" onMouseEnter={() => setShopOpen(true)} onMouseLeave={() => setShopOpen(false)}><a href="/furniture" onFocus={() => setShopOpen(true)} className={`nav-link rounded-full px-3 text-[11px] font-semibold tracking-[.16em] uppercase ${page === 'furniture' ? 'is-current' : ''}`}>{item}<ChevronDown size={14} /></a>{shopOpen && <ShopMegaMenu />}</div> : <a key={item} href={pagePath(item)} className={`nav-link rounded-full px-3 text-[11px] font-semibold tracking-[.16em] uppercase ${page === pageFromPathLabel(item) ? 'is-current' : ''}`}>{item}</a>)}
         </div>
         <a href="/contact" className="nav-cta hidden shrink-0 items-center gap-2 rounded-full border px-5 py-3 text-[10px] leading-none tracking-[.16em] uppercase md:inline-flex">Start a project <ArrowUpRight size={14} /></a>
         <button className="nav-menu md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}><Menu size={22} /></button>
       </nav>
-      {open && <div className="mobile-panel border-t border-white/10 bg-stone-950/95 px-6 pb-5 pt-2 backdrop-blur-md md:hidden">{navItems.map((item) => <a key={item} href={pagePath(item)} onClick={() => setOpen(false)} className="nav-link block px-2 py-3 text-sm tracking-[.16em] uppercase">{item}</a>)}</div>}
+      {open && <div className="mobile-panel border-t border-white/10 bg-stone-950/95 px-6 pb-5 pt-2 backdrop-blur-md md:hidden">{navItems.map((item) => item === 'Shop' ? <div key={item} className="mobile-shop"><a href="/furniture" onClick={() => setOpen(false)} className="nav-link block px-2 py-3 text-sm tracking-[.16em] uppercase">Shop <ChevronDown size={15} /></a><div className="mobile-shop__links">{shopCategories.map((category) => <a key={category.category} href={`/furniture?category=${category.category}`} onClick={() => setOpen(false)}>{category.label}</a>)}</div></div> : <a key={item} href={pagePath(item)} onClick={() => setOpen(false)} className="nav-link block px-2 py-3 text-sm tracking-[.16em] uppercase">{item}</a>)}</div>}
     </header>
+  )
+}
+
+function ShopMegaMenu() {
+  const [active, setActive] = useState(shopCategories[0])
+  return (
+    <div className="shop-mega" onClick={(event) => event.stopPropagation()}>
+      <div className="shop-mega__visual"><img src={active.image} alt={active.label} /><div><small>ANIKA / SHOP</small><strong>{active.label}</strong><a href={`/furniture?category=${active.category}`}>Explore selection <ArrowUpRight size={14} /></a></div></div>
+      <div className="shop-mega__columns">{shopCategories.map((category) => <div key={category.category} onMouseEnter={() => setActive(category)}><a href={`/furniture?category=${category.category}`} className={active.category === category.category ? 'is-active' : ''}>{category.label}</a>{category.items.map((item) => <span key={item}>{item}</span>)}</div>)}</div>
+    </div>
   )
 }
 function Hero() {
@@ -199,7 +217,7 @@ function Hero() {
     {/* Near-full-width image panel: the frame runs close to the viewport edges so
         only a slim band of dust shows, rather than a wide empty margin each side. */}
     <div className="hero-glass mx-auto flex min-h-[88svh] w-full max-w-[1900px] flex-col justify-center px-5 py-12 md:px-16 md:py-14">
-      {heroSlides.map((item, index) => index === slide && <div key={item.image} className="hero-media absolute inset-0"><div className="hero-media__grain" />{item.video && failedVideoSlide !== slide ? <video key={item.video} autoPlay muted playsInline poster={item.image} onEnded={advance} onError={() => setFailedVideoSlide(slide)}><source src={item.video} type="video/mp4" /></video> : <img src={item.image} alt="ANIKA furniture interior" />}</div>)}
+      {heroSlides.map((item, index) => <div key={item.image} className={`hero-media absolute inset-0 ${index === slide ? 'is-active' : ''}`}><div className="hero-media__grain" />{index === slide && item.video && failedVideoSlide !== slide ? <video key={item.video} autoPlay muted playsInline poster={item.image} onEnded={advance} onError={() => setFailedVideoSlide(slide)}><source src={item.video} type="video/mp4" /></video> : <img src={item.image} alt="ANIKA furniture interior" />}</div>)}
       {/* Readability wash only — concentrated on the left, where the headline and
           copy sit, and almost absent on the right so the photograph reads crisp. */}
       <div className="absolute inset-0 bg-gradient-to-r from-stone-950/55 via-transparent to-transparent" />
@@ -303,16 +321,29 @@ function ProductDetail({ product, onClose }: { product: CatalogProduct; onClose:
 function FurnitureCatalog() {
   const categories = ['All', 'Living', 'Bedroom', 'Dining', 'Tables', 'Workshop']
   const initialProduct = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('product') : null
-  const [category, setCategory] = useState('All')
+  const requestedCategory = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('category') : null
+  const [category, setCategory] = useState(categories.includes(requestedCategory ?? '') ? requestedCategory as string : 'All')
   const [selected, setSelected] = useState<CatalogProduct | null>(() => catalogProducts.find((product) => product.title === initialProduct) ?? null)
   const visible = category === 'All' ? catalogProducts : catalogProducts.filter((product) => product.category === category)
   return (
     <section className="catalog-section px-6 pb-16 md:px-8 md:pb-24">
       <div className="mx-auto max-w-[1280px]">
-        <div className="catalog-toolbar"><div><p className="section-kicker">Browse the collection</p><h2>Pieces with a point of view.</h2></div><div className="catalog-filters" aria-label="Furniture categories">{categories.map((item) => <button type="button" key={item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
+        <div className="catalog-feature"><img src={visible[0].image} alt={visible[0].title} /><div><p className="section-kicker">ANIKA / {category === 'All' ? 'SIGNATURE' : category.toUpperCase()}</p><h2>{category === 'All' ? 'Find the piece that changes the room.' : `Made for ${category.toLowerCase()}.`}</h2><p>Explore considered forms, warm materials and details made to be lived with.</p></div></div>
+        <div className="catalog-toolbar"><div><p className="section-kicker">Choose a category</p><h2>Find your piece.</h2></div><div className="catalog-filters" aria-label="Furniture categories">{categories.map((item) => <button type="button" key={item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
         <div className="catalog-grid">{visible.map((product, index) => <button type="button" key={product.title} className={`catalog-card catalog-card--${index % 4}`} onClick={() => setSelected(product)}><span className="catalog-card__image"><img src={product.image} alt={product.title} /></span><span className="catalog-card__info"><span><strong>{product.title}</strong><small>{product.material}</small></span><ArrowUpRight size={17} /></span></button>)}</div>
       </div>
       {selected && <ProductDetail product={selected} onClose={() => setSelected(null)} />}
+    </section>
+  )
+}
+
+function FurnitureLanding() {
+  return (
+    <section className="furniture-landing px-6 pb-12 pt-28 md:px-8 md:pb-18 md:pt-40">
+      <div className="mx-auto grid max-w-[1280px] items-end gap-8 lg:grid-cols-[.9fr_1.1fr]">
+        <div><p className="section-kicker">ANIKA / SHOP</p><h1 className="arrivals-title furniture-landing__title text-left">SIGNATURE<br />PIECES.</h1><p className="furniture-landing__copy">Choose a room, find a form, and make it yours. Every piece is designed with a clear purpose and finished by hand in Addis Ababa.</p></div>
+        <div className="furniture-landing__image"><img src={signaturePieces[2].image} alt="Bespoke dining table" /><span>01 / 05</span></div>
+      </div>
     </section>
   )
 }
@@ -742,7 +773,7 @@ function PageIntro({ kicker, title, copy }: { kicker: string; title: string; cop
 
 function PageContent({ page }: { page: Page }) {
   if (page === 'furniture') {
-    return <><PageIntro kicker="The collection" title="FURNITURE" copy="Considered pieces for living, resting and gathering — made in our Addis Ababa workshop." /><FurnitureCatalog /><NewArrivals /><Contact /></>
+    return <><FurnitureLanding /><FurnitureCatalog /><NewArrivals /><Contact /></>
   }
   if (page === 'about') {
     return <><PageIntro kicker="The studio" title="ABOUT ANIKA" copy="A furniture studio rooted in material, proportion and the quiet pleasure of making something properly." /><Craftsmanship /><AboutValues /></>

@@ -14,7 +14,7 @@ export type HeroSlide = {
 
 export type Caption = [image: string, label: string]
 
-export const navItems = ['Home', 'About', 'Furniture', 'Contact'] as const
+export const navItems = ['Home', 'About', 'Shop', 'Contact'] as const
 
 export const furniture: Item[] = [
   { title: 'Sofas', text: 'Comfort shaped with character.', image: '/images/funture4.png' },
