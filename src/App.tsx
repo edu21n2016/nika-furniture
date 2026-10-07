@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Menu, Play, Send, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Bookmark, CheckCircle2, Clock3, ExternalLink, Heart, Mail, MapPin, Menu, MessageCircle, Phone, Play, Send, Share2, X } from 'lucide-react'
 import { ParticleHeadline } from './ParticleHeadline'
+import { PARTICLE_INTRO_COMPLETE } from './ParticleScene'
 import {
   achievements,
   contact,
@@ -14,7 +15,25 @@ import {
   workshopCaptions,
 } from './content'
 
-const slug = (value: string) => `#${value.toLowerCase().replace(' ', '-')}`
+type Page = 'home' | 'about' | 'furniture' | 'contact'
+
+const pageFromPath = (): Page => {
+  const path = window.location.pathname.replace(/\/$/, '')
+  if (path === '/about') return 'about'
+  if (path === '/furniture') return 'furniture'
+  if (path === '/contact') return 'contact'
+  return 'home'
+}
+
+const pagePath = (label: string) => {
+  const value = label.toLowerCase()
+  return value === 'home' ? '/' : `/${value}`
+}
+
+const pageFromPathLabel = (label: string): Page => {
+  const value = pagePath(label).slice(1)
+  return (value || 'home') as Page
+}
 
 function Heading({
   label,
@@ -134,19 +153,11 @@ function BrandCursor() {
   }, [])
   return <div ref={cursor} className="brand-cursor" aria-hidden="true" />
 }
-function Header() {
+function Header({ page }: { page: Page }) {
   const [open, setOpen] = useState(false)
-  const [current, setCurrent] = useState('home')
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const ids = navItems.map(x => x.toLowerCase().replace(' ', '-'))
     const onScroll = () => {
-      let active = ids[0]
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top <= 140) active = id
-      }
-      setCurrent(active)
       setScrolled(window.scrollY > 40)
     }
     onScroll()
@@ -158,7 +169,20 @@ function Header() {
   // 56px line, so all three share one centre line down the 96px bar. The links sit
   // in their own absolutely-centred group so the set is centred on the page, not
   // merely balanced between the logo and the CTA.
-  return <header className={`site-header fixed inset-x-0 top-0 z-50${scrolled ? ' is-scrolled' : ''}`}><nav className="nav-bar relative mx-auto flex h-24 max-w-[1400px] items-center justify-between gap-6 px-6 md:px-8"><a href="#home" aria-label="ANIKA home" className="brand-mark flex h-[76px] shrink-0 items-center overflow-visible"><img src="/images/logow-removebg-preview.png" alt="ANIKA" className="brand-mark__img h-[76px] w-auto max-w-none object-contain object-left" /></a><div className="relative hidden h-14 items-center justify-center gap-2 md:absolute md:left-1/2 md:-translate-x-1/2 md:flex">{navItems.map(x => <a key={x} href={slug(x)} className={`nav-link rounded-full px-4 text-sm font-medium tracking-wide uppercase transition-colors duration-300 ${current === x.toLowerCase().replace(' ', '-') ? 'is-current' : ''}`}>{x}</a>)}</div><a href="#contact" className="nav-cta hidden shrink-0 items-center border border-white/50 bg-white/10 px-7 py-3 text-[11px] leading-none tracking-widest uppercase transition-colors duration-300 md:inline-flex">Explore Our Work</a><button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}><Menu /></button></nav>{open && <div className="mobile-panel border-t border-white/10 bg-stone-950/90 px-6 pb-5 backdrop-blur-md md:hidden">{navItems.map(x => <a key={x} href={slug(x)} className="nav-link block px-2 py-3 text-base tracking-wide uppercase">{x}</a>)}</div>}</header> }
+  return (
+    <header className={`site-header fixed inset-x-0 top-0 z-50${scrolled ? ' is-scrolled' : ''}`}>
+      <nav className="nav-bar relative mx-auto flex h-20 max-w-[1500px] items-center justify-between gap-6 px-5 md:h-24 md:px-8">
+        <a href="/" aria-label="ANIKA home" className="brand-mark flex h-[64px] shrink-0 items-center overflow-visible md:h-[76px]"><img src="/images/logow-removebg-preview.png" alt="ANIKA" className="brand-mark__img h-[64px] w-auto max-w-none object-contain object-left md:h-[76px]" /></a>
+        <div className="nav-links relative hidden h-12 items-center justify-center gap-1 md:absolute md:left-1/2 md:-translate-x-1/2 md:flex">
+          {navItems.map((item) => <a key={item} href={pagePath(item)} className={`nav-link rounded-full px-3 text-[11px] font-semibold tracking-[.16em] uppercase ${page === pageFromPathLabel(item) ? 'is-current' : ''}`}>{item}</a>)}
+        </div>
+        <a href="/contact" className="nav-cta hidden shrink-0 items-center gap-2 rounded-full border px-5 py-3 text-[10px] leading-none tracking-[.16em] uppercase md:inline-flex">Start a project <ArrowUpRight size={14} /></a>
+        <button className="nav-menu md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}><Menu size={22} /></button>
+      </nav>
+      {open && <div className="mobile-panel border-t border-white/10 bg-stone-950/95 px-6 pb-5 pt-2 backdrop-blur-md md:hidden">{navItems.map((item) => <a key={item} href={pagePath(item)} onClick={() => setOpen(false)} className="nav-link block px-2 py-3 text-sm tracking-[.16em] uppercase">{item}</a>)}</div>}
+    </header>
+  )
+}
 function Hero() {
   const [slide, setSlide] = useState(0)
   useEffect(() => { const timer = window.setInterval(() => setSlide((value) => (value + 1) % heroSlides.length), 6500); return () => window.clearInterval(timer) }, [])
@@ -177,7 +201,7 @@ function Hero() {
           the photo runs bright. Fades out well above the headline. */}
       <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-stone-950/60 to-transparent" />
       <div className="absolute right-8 bottom-8 z-10 flex items-center gap-3 md:right-12 md:bottom-10"><button onClick={() => setSlide((slide + heroSlides.length - 1) % heroSlides.length)} aria-label="Previous image" className="hero-ghost grid h-11 w-11 place-items-center rounded-full border-white/40"><ArrowLeft size={18}/></button><span className="w-12 text-center text-[10px] tracking-[.18em] text-white">0{slide + 1} / 0{heroSlides.length}</span><button onClick={() => setSlide((slide + 1) % heroSlides.length)} aria-label="Next image" className="hero-ghost grid h-11 w-11 place-items-center rounded-full border-white/40"><ArrowRight size={18}/></button></div>
-      <motion.div key={current.title[0]} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65 }} className="relative w-full"><p className="mb-5 text-[10px] tracking-[.25em] text-stone-300 uppercase">{current.eyebrow}</p><h1 className="font-serif text-6xl leading-[.9] font-light tracking-tighter md:text-8xl"><span className="hero-word">{current.title[0]}</span><br /><em className="hero-word hero-word--accent">{current.title[1]}</em></h1><p className="mt-7 max-w-md text-sm leading-7 text-stone-200">{current.copy}</p><div className="mt-9 flex flex-wrap gap-4"><a href="#furniture" className="hero-cta border-white/60 bg-white/10 px-6 py-3 text-xs tracking-widest uppercase">Explore Our Work</a><a href="#about" className="hero-ghost border-white/35 px-6 py-3 text-xs tracking-widest uppercase">Discover ANIKA</a></div></motion.div>
+      <motion.div key={current.title[0]} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65 }} className="relative w-full"><p className="mb-5 text-[10px] tracking-[.25em] text-stone-300 uppercase">{current.eyebrow}</p><h1 className="font-serif text-6xl leading-[.9] font-light tracking-tighter md:text-8xl"><span className="hero-word">{current.title[0]}</span><br /><em className="hero-word hero-word--accent">{current.title[1]}</em></h1><p className="mt-7 max-w-md text-sm leading-7 text-stone-200">{current.copy}</p><div className="mt-9 flex flex-wrap gap-4"><a href="/furniture" className="hero-cta border-white/60 bg-white/10 px-6 py-3 text-xs tracking-widest uppercase">Explore Our Work</a><a href="/about" className="hero-ghost border-white/35 px-6 py-3 text-xs tracking-widest uppercase">Discover ANIKA</a></div></motion.div>
     </div>
   </section>
 }
@@ -213,7 +237,7 @@ function Signature() {
             right — three wide tiles
             Every tile in a column shares that column's width, so both outer
             edges run perfectly straight even though the tiles differ in height. */}
-        <div className="mx-auto grid max-w-[1560px] gap-4 md:grid-cols-2 md:gap-5">
+        <div className="signature-gallery mx-auto grid max-w-[1280px] gap-4 md:grid-cols-2 md:gap-5">
           {/* Left column: wide tile on top, tall feature below. */}
           <div className="grid gap-4 md:gap-5">
             <SignatureTile item={signaturePieces[4]} onOpen={() => open(signaturePieces[4])} ratio="aspect-[16/10]" />
@@ -231,7 +255,7 @@ function Signature() {
             hover, the fill wipes to burgundy, and the arrow shifts with it. */}
         <div className="mt-10 flex justify-center md:mt-12">
           <a
-            href="#furniture"
+            href="/furniture"
             className="view-all-btn inline-flex items-center gap-3 border border-stone-900/25 bg-transparent px-9 py-4 text-[10px] tracking-[.25em] text-stone-900 uppercase"
           >
             View All Products
@@ -387,7 +411,8 @@ function Craftsmanship() {
   return (
     // Only a small inset above: the rail already closes with its own bottom padding,
     // so a large value here stacks a dead white band between the two sections.
-    <section className="relative px-6 pb-16 pt-6 md:px-8 md:pb-24 md:pt-8">
+    <section id="about" className="about-section relative px-6 pb-16 pt-10 md:px-8 md:pb-24 md:pt-14">
+      <div className="about-section__bar mx-auto mb-8 flex max-w-[1500px] items-center justify-between"><span>ANIKA / ABOUT</span><span>ADDIS ABABA — EST. 2014</span></div>
       {/* Two columns pressed together: the photograph on the left and the white copy
           card on the right, with no gap at all between them. The columns are equal
           width now (`1fr 1fr`), so the white panel is as large as the image rather
@@ -465,32 +490,51 @@ function Craftsmanship() {
   )
 }
 
-// Video-first workshop strip. Structure is ready to swap in real TikTok embeds.
+// A TikTok-style studio feed. It stays fast and self-contained with the local image
+// set, while the profile and each post still lead visitors to the real account.
 function Workshop() {
+  const [liked, setLiked] = useState<number[]>([])
+
+  const toggleLike = (index: number) => {
+    setLiked((current) => current.includes(index) ? current.filter((item) => item !== index) : [...current, index])
+  }
+
   return (
-    <section className="relative px-6 py-24 md:px-8 md:py-32">
-      <div className="mx-auto max-w-7xl">
-        <Heading label="06 / Follow the craft" title="FROM OUR WORKSHOP" />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-          {workshopCaptions.map(([image, label]) => (
-            <article key={label} className="group relative aspect-[9/16] overflow-hidden bg-stone-900">
-              <img src={image} alt={label} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-              <span className="absolute top-5 left-5 grid h-10 w-10 place-items-center rounded-full border-white/40 text-white transition group-hover:bg-[#b53029]">
-                <Play size={15} fill="currentColor" />
-              </span>
-              <p className="absolute right-5 bottom-5 left-5 text-sm text-white">{label}</p>
-            </article>
-          ))}
+    <section id="wood-work" className="social-feed-section relative px-6 py-24 md:px-8 md:py-32">
+      <div className="mx-auto max-w-[1500px]">
+        <div className="social-feed__head">
+          <div>
+            <p className="social-feed__eyebrow">Studio journal / @anikafurniture</p>
+            <h2 className="arrivals-title social-feed__title">ANIKA ON TIKTOK</h2>
+            <p className="social-feed__intro">Short stories from the bench, the showroom and the homes our pieces become part of.</p>
+          </div>
+          <a href="https://www.tiktok.com/@anikafurniture" target="_blank" rel="noreferrer" className="social-feed__profile">
+            <span className="social-feed__profile-mark">@</span>
+            <span><strong>@anikafurniture</strong><small>Follow the making</small></span>
+            <ExternalLink size={16} />
+          </a>
         </div>
-        <a
-          href="https://www.tiktok.com/@anikafurniture"
-          target="_blank"
-          rel="noreferrer"
-          className="mt-12 inline-flex items-center gap-2 border-b border-stone-400 pb-1 text-[10px] tracking-widest text-stone-900 uppercase transition hover:border-[#b53029] hover:text-[#b53029]"
-        >
-          Follow us on TikTok <ArrowUpRight size={14} />
-        </a>
+        <div className="social-feed__grid">
+          {workshopCaptions.map(([image, label], index) => {
+            const isLiked = liked.includes(index)
+            return (
+              <article key={label} className="social-post group">
+                <img src={image} alt={label} className="social-post__image" />
+                <div className="social-post__wash" />
+                <div className="social-post__topline"><span className="social-post__pill">ANIKA / FYP</span><span>0{index + 1}</span></div>
+                <button type="button" className="social-post__play" aria-label={`Play ${label}`}><Play size={20} fill="currentColor" /></button>
+                <div className="social-post__copy"><span className="social-post__label">{label}</span><p>Made slowly. Made to stay.</p></div>
+                <div className="social-post__actions">
+                  <button type="button" onClick={() => toggleLike(index)} className={isLiked ? 'is-liked' : ''} aria-label={isLiked ? 'Unlike post' : 'Like post'}><Heart size={18} fill={isLiked ? 'currentColor' : 'none'} /><small>{isLiked ? 'Liked' : 'Like'}</small></button>
+                  <button type="button" aria-label="Comment on post"><MessageCircle size={18} /><small>Talk</small></button>
+                  <button type="button" aria-label="Save post"><Bookmark size={18} /><small>Save</small></button>
+                  <button type="button" aria-label="Share post"><Share2 size={18} /><small>Share</small></button>
+                </div>
+                <div className="social-post__progress"><span /></div>
+              </article>
+            )
+          })}
+        </div>
       </div>
     </section>
   )
@@ -507,41 +551,26 @@ function Contact() {
   }
 
   return (
-    <section id="contact" className="relative scroll-mt-24 px-6 py-24 md:px-12 md:py-32">
-      <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2">
-        <div>
-          <Heading label="07 / Contact" title={contact.heading} />
-          <p className="max-w-md text-sm leading-7 text-stone-600">{contact.supporting}</p>
-          <dl className="mt-10 space-y-5 text-sm text-stone-600">
-            <div>
-              <dt className="text-[10px] tracking-widest text-stone-500 uppercase">Phone</dt>
-              <dd className="mt-1">
-                <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="hover:text-[#b53029]">{contact.phone}</a>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[10px] tracking-widest text-stone-500 uppercase">Email</dt>
-              <dd className="mt-1">
-                <a href={`mailto:${contact.email}`} className="hover:text-[#b53029]">{contact.email}</a>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[10px] tracking-widest text-stone-500 uppercase">Location</dt>
-              <dd className="mt-1">{contact.location}</dd>
-            </div>
-            <div>
-              <dt className="text-[10px] tracking-widest text-stone-500 uppercase">Opening hours</dt>
-              <dd className="mt-1">{contact.hours}</dd>
-            </div>
-          </dl>
-          <a href="#contact" className="mt-10 inline-flex items-center gap-2 rounded-sm bg-[#b53029] px-6 py-3 text-[10px] tracking-widest text-white uppercase transition hover:bg-stone-900">
-            Contact Us <ArrowUpRight size={14} />
-          </a>
+    <section id="contact" className="contact-section relative scroll-mt-24 px-6 py-20 md:px-8 md:py-28">
+      <div className="contact-shell mx-auto grid max-w-[1500px] lg:grid-cols-[.9fr_1.1fr]">
+        <div className="contact-aside">
+          <p className="section-kicker contact-kicker">07 / Start a conversation</p>
+          <ParticleHeadline text="CONTACT US" mode="assemble" maxFontSize={76} weight={500} palette="light" className="contact-title-particle" />
+          <h2 className="contact-title">LET&rsquo;S MAKE ROOM FOR SOMETHING BEAUTIFUL.</h2>
+          <p className="contact-supporting">{contact.supporting}</p>
+          <div className="contact-details">
+            <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="contact-detail"><Phone size={17} /><span><small>Call the studio</small>{contact.phone}</span><ArrowUpRight size={15} /></a>
+            <a href={`mailto:${contact.email}`} className="contact-detail"><Mail size={17} /><span><small>Write to us</small>{contact.email}</span><ArrowUpRight size={15} /></a>
+            <div className="contact-detail"><MapPin size={17} /><span><small>Find us</small>{contact.location}</span></div>
+            <div className="contact-detail"><Clock3 size={17} /><span><small>Studio hours</small>{contact.hours}</span></div>
+          </div>
+          <div className="contact-aside__note"><CheckCircle2 size={17} /><span>Tell us what you&rsquo;re imagining. We&rsquo;ll help shape the first sketch.</span></div>
         </div>
-        <form onSubmit={submit} className="rounded-sm border border-stone-900/10 bg-[rgba(253,252,249,.35)] p-7">
+        <form onSubmit={submit} className="contact-form-card">
+          <div className="contact-form-card__head"><div><p className="section-kicker">Private showroom / Addis Ababa</p><h3>Bring us your space.</h3></div><span>01—04</span></div>
           <div className="grid gap-5 sm:grid-cols-2">
             {(['name', 'email'] as const).map((field) => (
-              <label key={field} className="text-xs text-stone-500 capitalize">
+              <label key={field} className="contact-field text-xs text-stone-500 capitalize">
                 {field}
                 <input
                   required
@@ -553,7 +582,7 @@ function Contact() {
               </label>
             ))}
           </div>
-          <label className="mt-6 block text-xs text-stone-500">
+          <label className="contact-field mt-6 block text-xs text-stone-500">
             Furniture Category
             <select
               value={form.category}
@@ -564,7 +593,7 @@ function Contact() {
               {furniture.map((item) => <option key={item.title}>{item.title}</option>)}
             </select>
           </label>
-          <label className="mt-6 block text-xs text-stone-500">
+          <label className="contact-field mt-6 block text-xs text-stone-500">
             Project Details
             <textarea
               rows={4}
@@ -573,10 +602,10 @@ function Contact() {
               className="mt-2 w-full border-b border-stone-900/20 bg-transparent py-3 outline-none focus:border-[#b53029]"
             />
           </label>
-          <button type="submit" className="mt-8 inline-flex items-center gap-2 rounded-sm bg-[#b53029] px-6 py-3 text-[10px] tracking-widest text-white uppercase transition hover:bg-stone-900">
+          <button type="submit" className="contact-submit mt-8 inline-flex items-center gap-2 rounded-sm bg-[#b53029] px-6 py-3 text-[10px] tracking-widest text-white uppercase transition hover:bg-stone-900">
             <Send size={14} /> Send Inquiry
           </button>
-          {sent && <p className="mt-4 text-xs text-stone-600">Thank you — we will be in touch shortly.</p>}
+          {sent && <p className="contact-success mt-4 text-xs text-stone-600"><CheckCircle2 size={15} /> Thank you — we will be in touch shortly.</p>}
         </form>
       </div>
     </section>
@@ -592,18 +621,24 @@ function Footer() {
     ['Categories', ['Sofas', 'Beds', 'Dining', 'Tables']],
   ]
   return (
-    <footer className="relative px-6 py-16 md:px-8">
-      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-4">
+    <footer className="site-footer relative px-6 py-8 md:px-8 md:py-12">
+      <div className="site-footer__panel mx-auto max-w-[1500px]">
+        <div className="site-footer__top">
+          <a href="/" className="site-footer__brand" aria-label="ANIKA home"><img src="/images/logow-removebg-preview.png" alt="ANIKA" /><span>Furniture &amp; Woodwork</span></a>
+          <p>Objects with a point of view, made for the way you live.</p>
+          <div className="site-footer__socials"><a href="https://www.tiktok.com/@anikafurniture" target="_blank" rel="noreferrer" aria-label="ANIKA on TikTok"><span>TK</span></a><a href="https://www.instagram.com/anikafurniture" target="_blank" rel="noreferrer" aria-label="ANIKA on Instagram"><AtSign size={17} /></a><a href="/contact" aria-label="Contact ANIKA"><ArrowUpRight size={17} /></a></div>
+        </div>
+        <div className="site-footer__links">
         {groups.map(([title, links]) => (
-          <div key={title}>
-            <h3 className="text-[10px] tracking-widest text-stone-900 uppercase">{title}</h3>
-            {links.map((link) => <p className="mt-4 text-sm" key={link}>{link}</p>)}
+          <div key={title} className="site-footer__group">
+            <h3>{title}</h3>
+            {links.map((link) => <a href={link === 'About' ? '/about' : link === 'Furniture' ? '/furniture' : link === 'Contact' ? '/contact' : '/'} key={link}>{link}</a>)}
           </div>
         ))}
-        <div>
-          <h3 className="text-[10px] tracking-widest text-stone-900 uppercase">Newsletter</h3>
+        <div className="site-footer__group site-footer__newsletter">
+          <h3>Newsletter</h3>
           <form
-            className="mt-5 flex border-b border-stone-900/20"
+            className="mt-5 flex border-b border-white/20"
             onSubmit={(event) => { event.preventDefault(); if (email.trim()) setSubscribed(true) }}
           >
             <input
@@ -613,37 +648,80 @@ function Footer() {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Your email"
               aria-label="Your email"
-              className="w-full bg-transparent py-3 outline-none"
+              className="w-full bg-transparent py-3 text-white outline-none placeholder:text-white/50"
             />
-            <button type="submit" aria-label="Subscribe" className="mt-3 text-stone-500 transition hover:text-[#b53029]">
+            <button type="submit" aria-label="Subscribe" className="mt-3 text-white/60 transition hover:text-white">
               <ArrowUpRight size={18} />
             </button>
           </form>
-          {subscribed && <p className="mt-3 text-xs text-stone-500">Thanks for subscribing.</p>}
+          {subscribed && <p className="mt-3 text-xs text-white/70">Thanks for subscribing.</p>}
+        </div>
         </div>
       </div>
-      <div className="mx-auto mt-14 flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-stone-900/10 pt-6 text-[10px] tracking-widest text-stone-500 uppercase">
-        <p>© {new Date().getFullYear()} NIKA Furniture & Wood Work</p>
-        <p>{contact.location}</p>
+      <div className="site-footer__bottom mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 pt-6 text-[10px] tracking-widest uppercase">
+        <p>© {new Date().getFullYear()} NIKA Furniture &amp; Wood Work</p><p>{contact.location}</p><a href="/">Back to top ↑</a>
       </div>
     </footer>
   )
 }
 
-export function App() {
+function MobileBottomNav() {
+  const links = [['Home', '/'], ['Furniture', '/furniture'], ['About', '/about'], ['Contact', '/contact']]
   return (
-    <div className="site-shell text-stone-900">
+    <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+      {links.map(([label, href], index) => <a key={label} href={href}><span>0{index + 1}</span>{label}</a>)}
+    </nav>
+  )
+}
+
+function PageIntro({ kicker, title, copy }: { kicker: string; title: string; copy: string }) {
+  return (
+    <section className="page-intro px-6 pb-10 pt-32 md:px-8 md:pb-16 md:pt-44">
+      <div className="mx-auto max-w-[1280px]">
+        <p className="section-kicker">{kicker}</p>
+        <ParticleHeadline text={title} mode="assemble" maxFontSize={112} weight={500} className="page-intro__title h-[70px] w-full md:h-[120px]" />
+        <p className="page-intro__copy">{copy}</p>
+      </div>
+    </section>
+  )
+}
+
+function PageContent({ page }: { page: Page }) {
+  if (page === 'furniture') {
+    return <><PageIntro kicker="The collection" title="FURNITURE" copy="Considered pieces for living, resting and gathering — made in our Addis Ababa workshop." /><Signature /><NewArrivals /></>
+  }
+  if (page === 'about') {
+    return <><PageIntro kicker="The studio" title="ABOUT ANIKA" copy="A furniture studio rooted in material, proportion and the quiet pleasure of making something properly." /><Craftsmanship /><Workshop /></>
+  }
+  if (page === 'contact') {
+    return <><PageIntro kicker="The next piece" title="CONTACT" copy="Bring us a room, a sketch or simply an idea. We will help you find its shape." /><Contact /></>
+  }
+  return <><Hero /><Signature /><NewArrivals /><Workshop /></>
+}
+
+export function App() {
+  const [introComplete, setIntroComplete] = useState(false)
+  const [page, setPage] = useState<Page>(() => pageFromPath())
+
+  useEffect(() => {
+    const complete = () => setIntroComplete(true)
+    window.addEventListener(PARTICLE_INTRO_COMPLETE, complete)
+    return () => window.removeEventListener(PARTICLE_INTRO_COMPLETE, complete)
+  }, [])
+
+  useEffect(() => {
+    const syncPage = () => setPage(pageFromPath())
+    window.addEventListener('popstate', syncPage)
+    return () => window.removeEventListener('popstate', syncPage)
+  }, [])
+
+  return (
+    <div className={`site-shell text-stone-900${introComplete ? ' is-ready' : ''}`}>
       <BrandCursor />
-      <Header />
-      <main>
-        <Hero />
-        <Signature />
-        <NewArrivals />
-        <Craftsmanship />
-        <Workshop />
-        <Contact />
-      </main>
+      <Header page={page} />
+      <main><PageContent page={page} /></main>
       <Footer />
+      <MobileBottomNav />
     </div>
   )
 }

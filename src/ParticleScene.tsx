@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react'
 type BackgroundDust = { x: number; y: number; speed: number; size: number; length: number; alpha: number; wave: number; phase: number; color: string }
 type LogoDust = { startX: number; startY: number; targetX: number; targetY: number; outX: number; outY: number; size: number; alpha: number }
 
+export const PARTICLE_INTRO_COMPLETE = 'nika:particle-intro-complete'
+
 const random = (min: number, max: number) => min + Math.random() * (max - min)
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const easeOut = (value: number) => 1 - Math.pow(1 - value, 3)
@@ -91,7 +93,6 @@ type Scene = {
   background: BackgroundDust[]
   logoParticles: LogoDust[]
   logoImage: HTMLImageElement
-  reducedMotion: boolean
   startedAt: number
 }
 
@@ -137,11 +138,11 @@ function drawBackground(scene: Scene, time: number) {
 }
 
 function drawLogo(scene: Scene, elapsed: number) {
-  const { context, logoImage, reducedMotion } = scene
+  const { context, logoImage } = scene
   const { width, height } = scene.size
-  const gatherDuration = reducedMotion ? 1 : 2500
-  const holdDuration = reducedMotion ? 350 : 2200
-  const breakDuration = reducedMotion ? 1 : 1050
+  const gatherDuration = 2500
+  const holdDuration = 2200
+  const breakDuration = 1050
   const total = gatherDuration + holdDuration + breakDuration
   if (elapsed > total) return
   const gather = clamp(elapsed / gatherDuration, 0, 1)
@@ -191,10 +192,10 @@ export function ParticleScene() {
       background: [],
       logoParticles: [],
       logoImage,
-      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       startedAt: performance.now(),
     }
     let frame = 0
+    let introComplete = false
     const handleResize = () => {
       resizeScene(scene, canvas)
       if (logoImage.complete && logoImage.naturalWidth) {
@@ -205,12 +206,19 @@ export function ParticleScene() {
     const render = (time: number) => {
       frame = requestAnimationFrame(render)
       if (document.hidden) return
-      const { context: draw, size, reducedMotion, startedAt } = scene
+      const { context: draw, size, startedAt } = scene
       draw.clearRect(0, 0, size.width, size.height)
       const elapsed = time - startedAt
-      const backgroundStart = reducedMotion ? 700 : 6400
-      if (elapsed < backgroundStart) drawLogo(scene, elapsed)
-      else drawBackground(scene, time)
+      const backgroundStart = 6400
+      if (elapsed < backgroundStart) {
+        drawLogo(scene, elapsed)
+      } else {
+        drawBackground(scene, time)
+        if (!introComplete) {
+          introComplete = true
+          window.dispatchEvent(new Event(PARTICLE_INTRO_COMPLETE))
+        }
+      }
       draw.globalAlpha = 1
     }
 

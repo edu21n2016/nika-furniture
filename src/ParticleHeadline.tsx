@@ -118,6 +118,7 @@ export function ParticleHeadline({
   maxFontSize = 220,
   weight = 300,
   driftSpeed = 14,
+  palette = 'wood',
 }: {
   text: string
   className?: string
@@ -125,6 +126,7 @@ export function ParticleHeadline({
   maxFontSize?: number
   weight?: number
   driftSpeed?: number
+  palette?: 'wood' | 'light'
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -135,7 +137,6 @@ export function ParticleHeadline({
     if (!wrap || !canvas) return undefined
     const context = canvas.getContext('2d')
     if (!context) return undefined
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const drift = mode === 'drift'
     const options: Options = { text, mode, maxFontSize, weight, driftSpeed }
 
@@ -161,7 +162,8 @@ export function ParticleHeadline({
       chips = buildChips(text, width, height, options)
       // One wood tone per chip, assigned once at build time so it never flickers
       // between frames.
-      colors = chips.map(() => WOOD[Math.floor(Math.random() * WOOD.length)])
+      const tones = palette === 'light' ? ['255, 255, 255', '255, 232, 224', '255, 196, 186'] : WOOD
+      colors = chips.map(() => tones[Math.floor(Math.random() * tones.length)])
     }
 
     // The whole headline glides right-to-left. Every chip keeps its exact position
@@ -195,22 +197,11 @@ export function ParticleHeadline({
       const delta = lastTime ? time - lastTime : 16
       lastTime = time
       if (drift) {
-        if (reducedMotion) {
-          // Reduced motion gets the settled letters and nothing else.
-          for (let index = 0; index < chips.length; index += 1) {
-            const chip = chips[index]
-            context.globalAlpha = chip.alpha
-            context.fillStyle = `rgb(${colors[index]})`
-            context.fillRect(chip.targetX, chip.targetY, chip.size, chip.size)
-          }
-          context.globalAlpha = 1
-          return
-        }
         drawDrift(delta)
         frame = requestAnimationFrame(render)
         return
       }
-      const elapsed = reducedMotion ? 1 : time - startedAt
+      const elapsed = time - startedAt
       context.clearRect(0, 0, size.width, size.height)
       for (let index = 0; index < chips.length; index += 1) {
         const chip = chips[index]
@@ -241,46 +232,41 @@ export function ParticleHeadline({
         window.removeEventListener('resize', handleResize)
       }
     }
-    if (!reducedMotion) {
-      // Replay the build every time the section scrolls back into view: clearing the
-      // canvas when it leaves, then re-firing the chips when it returns.
-      const start = () => {
-        context.clearRect(0, 0, size.width, size.height)
-        startedAt = performance.now()
-        if (!building) {
-          building = true
-          cancelAnimationFrame(frame)
-          frame = requestAnimationFrame(render)
-        }
-      }
-      const stop = () => {
-        building = false
+    // Replay the build every time the section scrolls back into view: clearing the
+    // canvas when it leaves, then re-firing the chips when it returns.
+    const start = () => {
+      context.clearRect(0, 0, size.width, size.height)
+      startedAt = performance.now()
+      if (!building) {
+        building = true
         cancelAnimationFrame(frame)
-        frame = 0
-        context.clearRect(0, 0, size.width, size.height)
-      }
-      const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) start()
-          else stop()
-        }
-      }, { threshold: 0.3 })
-      observer.observe(wrap)
-      const handleResize = () => {
-        resize()
-        if (building) startedAt = performance.now()
-      }
-      window.addEventListener('resize', handleResize)
-      return () => {
-        observer.disconnect()
-        cancelAnimationFrame(frame)
-        window.removeEventListener('resize', handleResize)
+        frame = requestAnimationFrame(render)
       }
     }
-    // Reduced motion: draw the settled text once, no animation.
-    render(performance.now())
-    return undefined
-  }, [text, mode, maxFontSize, weight, driftSpeed])
+    const stop = () => {
+      building = false
+      cancelAnimationFrame(frame)
+      frame = 0
+      context.clearRect(0, 0, size.width, size.height)
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) start()
+        else stop()
+      }
+    }, { threshold: 0.3 })
+    observer.observe(wrap)
+    const handleResize = () => {
+      resize()
+      if (building) startedAt = performance.now()
+    }
+    window.addEventListener('resize', handleResize)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [text, mode, maxFontSize, weight, driftSpeed, palette])
 
   return (
     <div ref={wrapRef} className={`particle-headline relative ${className}`} role="img" aria-label={text}>
