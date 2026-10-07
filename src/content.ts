@@ -6,6 +6,7 @@ export type Item = { title: string; text: string; image: string }
 
 export type HeroSlide = {
   image: string
+  video?: string
   eyebrow: string
   title: [string, string]
   copy: string
@@ -24,6 +25,9 @@ export const furniture: Item[] = [
 ]
 
 export const heroSlides: HeroSlide[] = [
+  // Add the optional `video` path when the admin/backend has a client film ready.
+  // The image remains the poster and the current local fallback, so content never
+  // breaks while media is being uploaded.
   { image: furniture[2].image, eyebrow: 'ANIKA / FURNITURE & WOODWORK', title: ['DESIGNED FOR', 'YOUR SPACE.'], copy: 'Furniture shaped by thoughtful design, quality materials, and skilled craftsmanship.' },
   { image: furniture[0].image, eyebrow: 'THE LIVING COLLECTION', title: ['TIMELESS', 'WOOD CRAFTSMANSHIP'], copy: 'Warm materials, considered proportions, and enduring comfort.' },
   { image: furniture[1].image, eyebrow: 'MADE FOR YOUR SPACE', title: ['BUILT WITH', 'PURPOSE'], copy: 'Thoughtful furniture and woodwork for contemporary living.' },

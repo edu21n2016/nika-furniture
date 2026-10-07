@@ -185,22 +185,28 @@ function Header({ page }: { page: Page }) {
 }
 function Hero() {
   const [slide, setSlide] = useState(0)
-  useEffect(() => { const timer = window.setInterval(() => setSlide((value) => (value + 1) % heroSlides.length), 6500); return () => window.clearInterval(timer) }, [])
+  const [failedVideoSlide, setFailedVideoSlide] = useState<number | null>(null)
   const current = heroSlides[slide]
+  const advance = () => setSlide((value) => (value + 1) % heroSlides.length)
+  useEffect(() => {
+    if (current.video && failedVideoSlide !== slide) return undefined
+    const timer = window.setTimeout(advance, 6500)
+    return () => window.clearTimeout(timer)
+  }, [slide, current.video, failedVideoSlide])
   // No bottom padding: the hero runs straight into the signature section so no
   // empty strip of page background shows underneath it.
-  return <section id="home" className="relative flex min-h-svh flex-col justify-center px-2 pt-24 text-white md:px-4 md:pt-28">
+  return <section id="home" className="relative flex min-h-svh flex-col justify-center px-2 pt-20 text-white md:px-4 md:pt-28">
     {/* Near-full-width image panel: the frame runs close to the viewport edges so
         only a slim band of dust shows, rather than a wide empty margin each side. */}
-    <div className="hero-glass mx-auto flex min-h-[86svh] w-full max-w-[1900px] flex-col justify-center px-8 py-12 md:px-16 md:py-14">
-      {heroSlides.map((item, index) => <img key={item.image} src={item.image} alt="ANIKA furniture interior" className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${index === slide ? 'scale-100' : 'scale-105 opacity-0'}`} />)}
+    <div className="hero-glass mx-auto flex min-h-[88svh] w-full max-w-[1900px] flex-col justify-center px-5 py-12 md:px-16 md:py-14">
+      {heroSlides.map((item, index) => index === slide && <div key={item.image} className="hero-media absolute inset-0"><div className="hero-media__grain" />{item.video && failedVideoSlide !== slide ? <video key={item.video} autoPlay muted playsInline poster={item.image} onEnded={advance} onError={() => setFailedVideoSlide(slide)}><source src={item.video} type="video/mp4" /></video> : <img src={item.image} alt="ANIKA furniture interior" />}</div>)}
       {/* Readability wash only — concentrated on the left, where the headline and
           copy sit, and almost absent on the right so the photograph reads crisp. */}
       <div className="absolute inset-0 bg-gradient-to-r from-stone-950/55 via-transparent to-transparent" />
       {/* Narrow band at the very top: gives the header something to sit on where
           the photo runs bright. Fades out well above the headline. */}
       <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-stone-950/60 to-transparent" />
-      <div className="absolute right-8 bottom-8 z-10 flex items-center gap-3 md:right-12 md:bottom-10"><button onClick={() => setSlide((slide + heroSlides.length - 1) % heroSlides.length)} aria-label="Previous image" className="hero-ghost grid h-11 w-11 place-items-center rounded-full border-white/40"><ArrowLeft size={18}/></button><span className="w-12 text-center text-[10px] tracking-[.18em] text-white">0{slide + 1} / 0{heroSlides.length}</span><button onClick={() => setSlide((slide + 1) % heroSlides.length)} aria-label="Next image" className="hero-ghost grid h-11 w-11 place-items-center rounded-full border-white/40"><ArrowRight size={18}/></button></div>
+      <div className="hero-controls absolute right-5 bottom-6 z-10 md:right-12 md:bottom-10"><div className="hero-controls__buttons"><button onClick={() => setSlide((slide + heroSlides.length - 1) % heroSlides.length)} aria-label="Previous feature" className="hero-ghost grid h-10 w-10 place-items-center rounded-full border-white/40"><ArrowLeft size={17}/></button><span className="w-12 text-center text-[10px] tracking-[.18em] text-white">0{slide + 1} / 0{heroSlides.length}</span><button onClick={advance} aria-label="Next feature" className="hero-ghost grid h-10 w-10 place-items-center rounded-full border-white/40"><ArrowRight size={17}/></button></div><div className="hero-progress"><span key={slide} /></div></div>
       <motion.div key={current.title[0]} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65 }} className="relative w-full"><p className="mb-5 text-[10px] tracking-[.25em] text-stone-300 uppercase">{current.eyebrow}</p><h1 className="font-serif text-6xl leading-[.9] font-light tracking-tighter md:text-8xl"><span className="hero-word">{current.title[0]}</span><br /><em className="hero-word hero-word--accent">{current.title[1]}</em></h1><p className="mt-7 max-w-md text-sm leading-7 text-stone-200">{current.copy}</p><div className="mt-9 flex flex-wrap gap-4"><a href="/furniture" className="hero-cta border-white/60 bg-white/10 px-6 py-3 text-xs tracking-widest uppercase">Explore Our Work</a><a href="/about" className="hero-ghost border-white/35 px-6 py-3 text-xs tracking-widest uppercase">Discover ANIKA</a></div></motion.div>
     </div>
   </section>
@@ -554,7 +560,7 @@ function Workshop() {
       <div className="mx-auto max-w-[1500px]">
         <div className="social-feed__head">
           <div>
-            <p className="social-feed__eyebrow">Studio journal / @anikafurniture</p>
+            <p className="social-feed__eyebrow">LATEST / @anikafurniture</p>
             <h2 className="arrivals-title social-feed__title">ANIKA ON TIKTOK</h2>
             <p className="social-feed__intro">Short stories from the bench, the showroom and the homes our pieces become part of.</p>
           </div>
@@ -604,10 +610,8 @@ function Contact() {
     <section id="contact" className="contact-section relative scroll-mt-24 px-6 py-20 md:px-8 md:py-28">
       <div className="contact-shell mx-auto grid max-w-[1500px] lg:grid-cols-[.9fr_1.1fr]">
         <div className="contact-aside">
-          <p className="section-kicker contact-kicker">07 / Start a conversation</p>
           <ParticleHeadline text="CONTACT US" mode="assemble" maxFontSize={76} weight={500} palette="light" className="contact-title-particle" />
-          <h2 className="contact-title">LET&rsquo;S MAKE ROOM FOR SOMETHING BEAUTIFUL.</h2>
-          <p className="contact-supporting">{contact.supporting}</p>
+          <p className="contact-supporting">{contact.supporting} Tell us what you&rsquo;re building, and the studio will help you find the right material, scale and finish.</p>
           <div className="contact-details">
             <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="contact-detail"><Phone size={17} /><span><small>Call the studio</small>{contact.phone}</span><ArrowUpRight size={15} /></a>
             <a href={`mailto:${contact.email}`} className="contact-detail"><Mail size={17} /><span><small>Write to us</small>{contact.email}</span><ArrowUpRight size={15} /></a>
@@ -724,15 +728,6 @@ function Footer() {
   )
 }
 
-function MobileBottomNav() {
-  const links = [['Home', '/'], ['Furniture', '/furniture'], ['About', '/about'], ['Contact', '/contact']]
-  return (
-    <nav className="mobile-bottom-nav" aria-label="Quick navigation">
-      {links.map(([label, href], index) => <a key={label} href={href}><span>0{index + 1}</span>{label}</a>)}
-    </nav>
-  )
-}
-
 function PageIntro({ kicker, title, copy }: { kicker: string; title: string; copy: string }) {
   return (
     <section className="page-intro px-6 pb-10 pt-32 md:px-8 md:pb-16 md:pt-44">
@@ -780,7 +775,6 @@ export function App() {
       <Header page={page} />
       <main><PageContent page={page} /></main>
       <Footer />
-      <MobileBottomNav />
     </div>
   )
 }
