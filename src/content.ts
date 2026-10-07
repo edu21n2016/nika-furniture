@@ -91,6 +91,7 @@ export const contact = {
   phone: '+251 (0) 000 000 000',
   email: 'studio@anikafurniture.com',
   location: 'Addis Ababa, Ethiopia',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Addis+Ababa+Ethiopia',
   hours: 'Monday – Saturday, 9:00 AM – 6:00 PM · By appointment',
 }
 

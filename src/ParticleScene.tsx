@@ -93,6 +93,7 @@ type Scene = {
   background: BackgroundDust[]
   logoParticles: LogoDust[]
   logoImage: HTMLImageElement
+  homeIntro: boolean
   startedAt: number
 }
 
@@ -186,12 +187,15 @@ export function ParticleScene() {
     const context = canvas.getContext('2d')
     if (!context) return undefined
     const logoImage = new Image()
+    const homePath = window.location.pathname.replace(/\/$/, '') === ''
+    const homeIntro = homePath && window.sessionStorage.getItem('nika-home-intro-seen') !== '1'
     const scene: Scene = {
       context,
       size: { width: 0, height: 0, density: 1 },
       background: [],
       logoParticles: [],
       logoImage,
+      homeIntro,
       startedAt: performance.now(),
     }
     let frame = 0
@@ -209,13 +213,14 @@ export function ParticleScene() {
       const { context: draw, size, startedAt } = scene
       draw.clearRect(0, 0, size.width, size.height)
       const elapsed = time - startedAt
-      const backgroundStart = 6400
+      const backgroundStart = scene.homeIntro ? 6400 : 80
       if (elapsed < backgroundStart) {
         drawLogo(scene, elapsed)
       } else {
         drawBackground(scene, time)
         if (!introComplete) {
           introComplete = true
+          if (scene.homeIntro) window.sessionStorage.setItem('nika-home-intro-seen', '1')
           window.dispatchEvent(new Event(PARTICLE_INTRO_COMPLETE))
         }
       }

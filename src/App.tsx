@@ -205,9 +205,12 @@ function Hero() {
     </div>
   </section>
 }
-function Signature() {
+function Signature({ preview = false }: { preview?: boolean }) {
   const [active, setActive] = useState<Item | null>(null)
-  const open = (item: Item) => setActive(item)
+  const open = (item: Item) => {
+    if (preview) window.location.href = `/furniture?product=${encodeURIComponent(item.title)}`
+    else setActive(item)
+  }
   return (
     <section id="furniture" className="relative scroll-mt-24 px-6 pb-6 pt-12 md:px-8 md:pb-8 md:pt-14">
       {/* Wider than the text column on purpose, so the gallery reads as the hero of
@@ -264,6 +267,46 @@ function Signature() {
         </div>
       </div>
       <PieceLightbox item={active} onClose={() => setActive(null)} />
+    </section>
+  )
+}
+
+type CatalogProduct = Item & { category: string; material: string; dimensions: string; gallery: string[] }
+
+const catalogProducts: CatalogProduct[] = [
+  { ...signaturePieces[0], category: 'Living', material: 'Upholstery / Solid wood', dimensions: '240 × 92 × 82 cm', gallery: [signaturePieces[0].image, furniture[4].image, furniture[3].image] },
+  { ...signaturePieces[1], category: 'Bedroom', material: 'Walnut / Hand finished', dimensions: '210 × 220 × 105 cm', gallery: [signaturePieces[1].image, furniture[3].image, furniture[4].image] },
+  { ...signaturePieces[2], category: 'Dining', material: 'Solid wood / Made to order', dimensions: '220 × 100 × 76 cm', gallery: [signaturePieces[2].image, furniture[4].image, furniture[0].image] },
+  { ...signaturePieces[3], category: 'Workshop', material: 'Carved detail / Natural oil', dimensions: 'Custom commission', gallery: [signaturePieces[3].image, furniture[2].image, furniture[1].image] },
+  { ...signaturePieces[4], category: 'Tables', material: 'Oak / Oil finish', dimensions: '180 × 74 × 42 cm', gallery: [signaturePieces[4].image, furniture[2].image, furniture[3].image] },
+]
+
+function ProductDetail({ product, onClose }: { product: CatalogProduct; onClose: () => void }) {
+  const [image, setImage] = useState(product.gallery[0])
+  return (
+    <div className="product-detail-backdrop" role="dialog" aria-modal="true" aria-label={product.title} onClick={onClose}>
+      <div className="product-detail" onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="product-detail__close" onClick={onClose} aria-label="Close product details"><X size={20} /></button>
+        <div className="product-detail__gallery"><img src={image} alt={product.title} /><div>{product.gallery.map((galleryImage, index) => <button key={galleryImage} type="button" className={image === galleryImage ? 'is-active' : ''} onClick={() => setImage(galleryImage)}><img src={galleryImage} alt={`${product.title} view ${index + 1}`} /></button>)}</div></div>
+        <div className="product-detail__copy"><p className="section-kicker">{product.category} / ANIKA collection</p><h2>{product.title}</h2><p className="product-detail__meta">{product.material}</p><p className="product-detail__description">A considered piece shaped around proportion, comfort and the character of solid wood. Talk to the studio about finishes, sizing and a version made for your room.</p><dl><div><dt>Dimensions</dt><dd>{product.dimensions}</dd></div><div><dt>Made in</dt><dd>Addis Ababa workshop</dd></div></dl><a href="/contact" className="product-detail__cta">Ask about this piece <ArrowUpRight size={15} /></a></div>
+      </div>
+    </div>
+  )
+}
+
+function FurnitureCatalog() {
+  const categories = ['All', 'Living', 'Bedroom', 'Dining', 'Tables', 'Workshop']
+  const initialProduct = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('product') : null
+  const [category, setCategory] = useState('All')
+  const [selected, setSelected] = useState<CatalogProduct | null>(() => catalogProducts.find((product) => product.title === initialProduct) ?? null)
+  const visible = category === 'All' ? catalogProducts : catalogProducts.filter((product) => product.category === category)
+  return (
+    <section className="catalog-section px-6 pb-16 md:px-8 md:pb-24">
+      <div className="mx-auto max-w-[1280px]">
+        <div className="catalog-toolbar"><div><p className="section-kicker">Browse the collection</p><h2>Pieces with a point of view.</h2></div><div className="catalog-filters" aria-label="Furniture categories">{categories.map((item) => <button type="button" key={item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
+        <div className="catalog-grid">{visible.map((product, index) => <button type="button" key={product.title} className={`catalog-card catalog-card--${index % 4}`} onClick={() => setSelected(product)}><span className="catalog-card__image"><img src={product.image} alt={product.title} /></span><span className="catalog-card__info"><span><strong>{product.title}</strong><small>{product.material}</small></span><ArrowUpRight size={17} /></span></button>)}</div>
+      </div>
+      {selected && <ProductDetail product={selected} onClose={() => setSelected(null)} />}
     </section>
   )
 }
@@ -452,13 +495,7 @@ function Craftsmanship() {
               edges and assemble the words every time the block scrolls into view. It
               is larger here than the old text version — the chip mass is what gives it
               equal weight to the other two section titles. */}
-          <ParticleHeadline
-            text="WHO WE ARE"
-            mode="assemble"
-            maxFontSize={72}
-            weight={700}
-            className="mb-4 h-[44px] w-full max-w-[400px] md:mb-5 md:h-[66px]"
-          />
+          <h2 className="arrivals-title about-title mb-4 text-left md:mb-5">WHO WE ARE</h2>
           <h2 className="who-title">Let us turn your home into a sanctuary.</h2>
           {/* One added sentence of breathing room: the copy column now carries the
               same weight as the photograph beside it instead of ending abruptly
@@ -486,6 +523,19 @@ function Craftsmanship() {
           </ul>
         </div>
       </div>
+    </section>
+  )
+}
+
+function AboutValues() {
+  const values = [
+    ['01', 'Our mission', 'To make furniture with warmth, clarity and lasting usefulness — pieces that make a house feel like home.'],
+    ['02', 'Our vision', 'To grow an Addis Ababa design studio known for thoughtful proportions, honest materials and careful making.'],
+    ['03', 'Our people', 'Designers, makers and finishers working closely together from the first sketch to the final delivery.'],
+  ]
+  return (
+    <section className="about-values px-6 pb-20 pt-4 md:px-8 md:pb-28 md:pt-8">
+      <div className="mx-auto max-w-[1500px]"><div className="about-values__head"><div><p className="section-kicker">What guides us</p><h2 className="arrivals-title text-left">DESIGNED TO LAST.</h2></div><p>ANIKA is a small studio with a generous idea of home: thoughtful objects, honest materials and spaces that feel like your own.</p></div><div className="about-values__grid">{values.map(([number, title, copy]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
     </section>
   )
 }
@@ -608,6 +658,10 @@ function Contact() {
           {sent && <p className="contact-success mt-4 text-xs text-stone-600"><CheckCircle2 size={15} /> Thank you — we will be in touch shortly.</p>}
         </form>
       </div>
+      <div className="contact-map-card mx-auto max-w-[1500px]">
+        <div className="contact-map-card__copy"><p className="section-kicker">Visit the studio</p><h3>Come see the material in person.</h3><p>{contact.location}<br />{contact.hours}</p><a href={contact.mapUrl} target="_blank" rel="noreferrer" className="contact-map-card__link"><MapPin size={15} /> Open the address in Maps <ExternalLink size={14} /></a></div>
+        <iframe title="ANIKA studio location" loading="lazy" src="https://www.google.com/maps?q=Addis%20Ababa%2C%20Ethiopia&output=embed" />
+      </div>
     </section>
   )
 }
@@ -658,6 +712,11 @@ function Footer() {
         </div>
         </div>
       </div>
+      <div className="site-footer__contact-strip mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 pt-4">
+        <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} /><span>Call <strong>{contact.phone}</strong></span></a>
+        <a href={`mailto:${contact.email}`}><Mail size={14} /><span>Email <strong>{contact.email}</strong></span></a>
+        <a href={contact.mapUrl} target="_blank" rel="noreferrer"><MapPin size={14} /><span>Visit <strong>{contact.location}</strong></span></a>
+      </div>
       <div className="site-footer__bottom mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 pt-6 text-[10px] tracking-widest uppercase">
         <p>© {new Date().getFullYear()} NIKA Furniture &amp; Wood Work</p><p>{contact.location}</p><a href="/">Back to top ↑</a>
       </div>
@@ -679,7 +738,7 @@ function PageIntro({ kicker, title, copy }: { kicker: string; title: string; cop
     <section className="page-intro px-6 pb-10 pt-32 md:px-8 md:pb-16 md:pt-44">
       <div className="mx-auto max-w-[1280px]">
         <p className="section-kicker">{kicker}</p>
-        <ParticleHeadline text={title} mode="assemble" maxFontSize={112} weight={500} className="page-intro__title h-[70px] w-full md:h-[120px]" />
+        <h1 className="arrivals-title page-intro__title text-left">{title}</h1>
         <p className="page-intro__copy">{copy}</p>
       </div>
     </section>
@@ -688,15 +747,15 @@ function PageIntro({ kicker, title, copy }: { kicker: string; title: string; cop
 
 function PageContent({ page }: { page: Page }) {
   if (page === 'furniture') {
-    return <><PageIntro kicker="The collection" title="FURNITURE" copy="Considered pieces for living, resting and gathering — made in our Addis Ababa workshop." /><Signature /><NewArrivals /></>
+    return <><PageIntro kicker="The collection" title="FURNITURE" copy="Considered pieces for living, resting and gathering — made in our Addis Ababa workshop." /><FurnitureCatalog /><NewArrivals /><Contact /></>
   }
   if (page === 'about') {
-    return <><PageIntro kicker="The studio" title="ABOUT ANIKA" copy="A furniture studio rooted in material, proportion and the quiet pleasure of making something properly." /><Craftsmanship /><Workshop /></>
+    return <><PageIntro kicker="The studio" title="ABOUT ANIKA" copy="A furniture studio rooted in material, proportion and the quiet pleasure of making something properly." /><Craftsmanship /><AboutValues /></>
   }
   if (page === 'contact') {
     return <><PageIntro kicker="The next piece" title="CONTACT" copy="Bring us a room, a sketch or simply an idea. We will help you find its shape." /><Contact /></>
   }
-  return <><Hero /><Signature /><NewArrivals /><Workshop /></>
+  return <><Hero /><Signature preview /><NewArrivals /><Contact /><Workshop /></>
 }
 
 export function App() {
