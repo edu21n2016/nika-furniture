@@ -61,21 +61,26 @@ check('Data references are valid', () => {
     if (video.productSlug) assert.ok(slugs.includes(video.productSlug), `video ${video.id} links to unknown product "${video.productSlug}"`)
   }
   for (const room of mock.rooms) assert.ok(mock.products.some((product) => product.room === room.slug), `room "${room.slug}" has no products`)
+  for (const product of mock.products) {
+    if (product.offer) assert.ok(product.offer.percent > 0 && product.offer.percent < 100, `${product.slug} has an invalid offer`)
+  }
 })
 
 // 4. Every local photo the data uses exists in public/.
 check('Photos exist', () => {
   const paths = JSON.stringify(mock).match(/"\/media\/[^"]+"/g) ?? []
+  assert.ok(paths.some((path) => path.endsWith('.mp4"')), 'no demo videos referenced')
   for (const path of new Set(paths)) assert.ok(existsSync(join(root, 'public', JSON.parse(path))), `missing file public${JSON.parse(path)}`)
 })
 
-// 5. Wording: a showroom, not a shop; one brand name.
+// 5. Wording: a showroom, not a shop (limited-time discounts are fine, prices and
+//    carts are not); one brand name.
 const files = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? files(join(dir, name)) : [join(dir, name)]))
 const sources = [...files(src).filter((file) => /\.(ts|tsx)$/.test(file)), join(root, 'index.html')]
 check('No shop wording or misspelled brand', () => {
   for (const file of sources) {
     const text = readFileSync(file, 'utf8')
-    for (const term of [/buy now/i, /add to cart/i, /checkout/i, /\d+\s*% off/i, /\bprice\b/i]) assert.ok(!term.test(text), `${file.replace(root, '')} contains "${term.source}"`)
+    for (const term of [/buy now/i, /add to cart/i, /checkout/i, /\bprice\b/i]) assert.ok(!term.test(text), `${file.replace(root, '')} contains "${term.source}"`)
     assert.ok(!/(?<![A\w])NIKA\b/.test(text), `${file.replace(root, '')} spells the brand "NIKA" — use "ANIKA"`)
   }
 })

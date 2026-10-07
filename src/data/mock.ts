@@ -1,6 +1,6 @@
 // Placeholder content for v1, used until the Python backend is connected
-// (set VITE_API_URL). Photos are the studio's sample images in public/media;
-// the admin will replace them with real product photos and videos.
+// (set VITE_API_URL). Photos and the short demo videos in public/media are
+// placeholders made from the studio's sample images; the admin replaces them.
 import { brandPhoto as photo } from '../config/media'
 import type { HeroSlide, Product, Room, Video } from './types'
 
@@ -57,6 +57,9 @@ export const products: Product[] = [
     photos: [img.liveEdge, img.grain, img.joinery],
     tag: 'limited',
     featured: true,
+    newArrival: true,
+    offer: { percent: 15 },
+    video: { src: '/media/video/live-edge-dining.mp4' },
     madeToOrder: true,
   },
   {
@@ -74,6 +77,8 @@ export const products: Product[] = [
     photos: [img.oakDining, img.joinery],
     tag: 'new',
     featured: true,
+    newArrival: true,
+    video: { src: '/media/video/oak-dining.mp4' },
     madeToOrder: true,
   },
   {
@@ -91,6 +96,8 @@ export const products: Product[] = [
     photos: [img.bed, img.grain],
     tag: 'new',
     featured: true,
+    newArrival: true,
+    offer: { percent: 10 },
     madeToOrder: true,
   },
   {
@@ -106,6 +113,8 @@ export const products: Product[] = [
     dimensions: { en: 'Ø 45 × 55 cm', am: 'ዲያሜትር 45 × 55 ሴ.ሜ' },
     finish: { en: 'Natural oil', am: 'የተፈጥሮ ዘይት' },
     photos: [img.bed],
+    newArrival: true,
+    offer: { percent: 20 },
     madeToOrder: true,
   },
   {
@@ -122,6 +131,7 @@ export const products: Product[] = [
     finish: { en: 'Satin oil', am: 'ለስላሳ ዘይት' },
     photos: [img.sideboard, img.grain],
     featured: true,
+    newArrival: true,
     madeToOrder: true,
   },
   {
@@ -139,6 +149,9 @@ export const products: Product[] = [
     photos: [img.cabinet, img.joinery],
     tag: 'new',
     featured: true,
+    newArrival: true,
+    offer: { percent: 15 },
+    video: { src: '/media/video/fluted-cabinet.mp4' },
     madeToOrder: true,
   },
   {
@@ -154,6 +167,7 @@ export const products: Product[] = [
     dimensions: { en: 'Made to measure', am: 'በልኬት የሚሠራ' },
     finish: { en: 'Oil or wax', am: 'ዘይት ወይም ሰም' },
     photos: [img.joinery, img.grain],
+    newArrival: true,
     madeToOrder: true,
   },
   {
@@ -178,54 +192,60 @@ export const videos: Video[] = [
     id: 'workshop-dovetails',
     title: { en: 'Cutting dovetails by hand', am: 'መገጣጠሚያን በእጅ መቁረጥ' },
     caption: { en: 'How a strong corner joint is made, step by step.', am: 'ጠንካራ መገጣጠሚያ እንዴት እንደሚሠራ፣ ደረጃ በደረጃ።' },
+    src: '/media/video/dovetail-joinery.mp4',
     kind: 'workshop',
     poster: img.joinery,
-    duration: '0:52',
+    duration: '0:08',
     productSlug: 'dovetail-storage-chest',
   },
   {
     id: 'workshop-fluting',
     title: { en: 'Fluting a walnut cabinet', am: 'የዋልነት ቁም ሳጥን መቅረጽ' },
     caption: { en: 'Every line on the front is cut by hand.', am: 'በፊት ለፊቱ ያለው እያንዳንዱ መስመር በእጅ ይቀረጻል።' },
+    src: '/media/video/fluted-cabinet.mp4',
     kind: 'workshop',
     poster: img.cabinet,
-    duration: '1:10',
+    duration: '0:08',
     productSlug: 'fluted-walnut-cabinet',
   },
   {
     id: 'showroom-dining',
     title: { en: 'The live-edge table, up close', am: 'የተፈጥሮ ጠርዝ ጠረጴዛው በቅርበት' },
     caption: { en: 'A slow walk around our largest dining table.', am: 'በትልቁ የመመገቢያ ጠረጴዛችን ዙሪያ የቀረበ እይታ።' },
+    src: '/media/video/live-edge-dining.mp4',
     kind: 'showroom',
     poster: img.liveEdge,
-    duration: '0:38',
+    duration: '0:08',
     productSlug: 'live-edge-dining-table',
   },
   {
     id: 'showroom-bedroom',
     title: { en: 'A calm walnut bedroom', am: 'ሰላማዊ የዋልነት መኝታ ክፍል' },
     caption: { en: 'The platform bed and bedside table together.', am: 'አልጋውና የአልጋ ጎን ጠረጴዛው አብረው።' },
+    src: '/media/video/walnut-bed.mp4',
     kind: 'showroom',
     poster: img.bed,
-    duration: '0:41',
+    duration: '0:08',
     productSlug: 'walnut-platform-bed',
   },
   {
     id: 'delivery-sideboard',
     title: { en: 'Sideboard delivery in Bole', am: 'ቦሌ ውስጥ የቡፌ ርክክብ' },
     caption: { en: 'From the workshop to a family home.', am: 'ከዎርክሾፕ እስከ ቤተሰብ ቤት።' },
+    src: '/media/video/walnut-sideboard.mp4',
     kind: 'delivery',
     poster: img.sideboard,
-    duration: '1:05',
+    duration: '0:08',
     productSlug: 'walnut-sideboard',
   },
   {
     id: 'delivery-oak-table',
     title: { en: 'Setting up an oak table', am: 'የኦክ ጠረጴዛ መግጠም' },
     caption: { en: 'Assembled and levelled in the client’s dining room.', am: 'በደንበኛው የመመገቢያ ክፍል ተገጣጥሞ ተስተካከለ።' },
+    src: '/media/video/oak-dining.mp4',
     kind: 'delivery',
     poster: img.oakDining,
-    duration: '0:47',
+    duration: '0:08',
     productSlug: 'oak-trestle-dining-table',
   },
 ]
@@ -234,6 +254,7 @@ export const heroSlides: HeroSlide[] = [
   {
     id: 'live-edge',
     photo: img.liveEdge,
+    video: '/media/video/live-edge-dining.mp4',
     eyebrow: { en: 'Furniture & wood work · Addis Ababa', am: 'የቤት ዕቃና የእንጨት ሥራ · አዲስ አበባ' },
     title: { en: 'Designed for', am: 'ለቤትዎ' },
     accent: { en: 'your space.', am: 'የተነደፈ።' },
@@ -256,6 +277,7 @@ export const heroSlides: HeroSlide[] = [
   {
     id: 'workshop',
     photo: img.sideboard,
+    video: '/media/video/walnut-sideboard.mp4',
     eyebrow: { en: 'From our workshop', am: 'ከዎርክሾፓችን' },
     title: { en: 'Built with', am: 'በዓላማ' },
     accent: { en: 'purpose.', am: 'የተገነባ።' },

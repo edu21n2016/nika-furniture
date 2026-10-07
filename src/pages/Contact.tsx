@@ -69,7 +69,7 @@ function InquiryForm() {
       <div role="status">
         <h3 className="font-display text-3xl text-ink">{t.contactPage.handoffTitle}</h3>
         <p className="mt-2 text-sm text-ink-muted">{t.contactPage.handoffLead}</p>
-        <pre className="mt-6 whitespace-pre-wrap rounded-xl bg-sand/70 p-5 font-sans text-sm leading-6 text-ink-soft">{composed}</pre>
+        <pre className="mt-6 whitespace-pre-wrap rounded-md bg-sand/70 p-5 font-sans text-sm leading-6 text-ink-soft">{composed}</pre>
         <div className="mt-6">
           <ContactActions message={composed} channels={['whatsapp', 'telegram', 'email']} />
         </div>
@@ -157,7 +157,7 @@ export function Contact() {
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <div>
             <ContactActions variant="cards" />
-            <div className="mt-10 overflow-hidden rounded-2xl border border-ink/10 bg-white">
+            <div className="mt-10 overflow-hidden rounded-lg border border-ink/10 bg-white">
               <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-64 w-full border-0 grayscale-[.4] sepia-[.15]" />
               <div className="grid gap-5 p-6 sm:grid-cols-2">
                 <div className="flex gap-3">
@@ -181,7 +181,7 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-card sm:p-10 lg:self-start">
+          <div className="rounded-lg bg-white p-6 shadow-card sm:p-10 lg:self-start">
             <h2 className="font-display text-4xl text-ink">{t.contactPage.formTitle}</h2>
             <p className="mt-2 text-sm text-ink-muted">{t.contactPage.formLead}</p>
             <div className="mt-8">

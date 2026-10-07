@@ -23,6 +23,10 @@ npm run images         # rebuild WebP images from media-src/
 | Data loading / backend endpoints | `src/data/api.ts` |
 | Design tokens (colours, fonts) | `tailwind.config.js`, `src/index.css` |
 
+## Placeholder media
+
+The photos in `public/media/` and the short clips in `public/media/video/` are placeholders made from the studio's sample images (the clips are slow pans over the photos). The admin replaces them with real photos and films; hero slides accept a video or an image.
+
 ## Connecting the Python backend
 
 Set `VITE_API_URL` (see `.env.example`). The site will then load everything from the backend instead of `mock.ts`. The endpoints and JSON shapes are listed at the top of `src/data/api.ts` and in `src/data/types.ts`. Until then, the inquiry form hands the message to WhatsApp / Telegram / email.

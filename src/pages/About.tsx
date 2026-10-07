@@ -30,7 +30,7 @@ export function About() {
               <div className="media-frame aspect-[3/4]">
                 <Img photo={brandMedia.aboutDetail} alt="" sizes="(min-width: 1024px) 20vw, 40vw" />
               </div>
-              <div className="rounded-xl bg-brand p-5 text-white">
+              <div className="rounded-md bg-brand p-5 text-white">
                 <p className="font-display text-5xl font-medium">{years}+</p>
                 <p className="mt-1 text-sm text-white/80">{t.home.stats.years}</p>
               </div>
@@ -51,7 +51,7 @@ export function About() {
       <section className="section bg-sand/60">
         <div className="container-site">
           <SectionHeading kicker={t.about.valuesKicker} title={t.about.valuesTitle} />
-          <div ref={valuesRef} className="reveal grid gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 md:grid-cols-3">
+          <div ref={valuesRef} className="reveal grid gap-px overflow-hidden rounded-lg border border-ink/10 bg-ink/10 md:grid-cols-3">
             {t.about.values.map((value, index) => (
               <article key={value.title} className="bg-cream p-8 sm:p-10">
                 <span className="text-xs tabular-nums text-brand">{String(index + 1).padStart(2, '0')}</span>

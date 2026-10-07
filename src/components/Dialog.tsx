@@ -44,7 +44,7 @@ export function Dialog({ label, onClose, children, className = '' }: Props) {
         type="button"
         onClick={onClose}
         aria-label={t.common.close}
-        className="absolute -top-12 right-0 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+        className="absolute -top-12 right-0 grid h-10 w-10 place-items-center rounded-ui bg-white/10 text-white transition hover:bg-white/20"
       >
         <X size={20} />
       </button>

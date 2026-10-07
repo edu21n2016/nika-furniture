@@ -1,6 +1,9 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Search, X } from 'lucide-react'
 import { PageHeader } from '../components/SectionHeading'
 import { ProductCard } from '../components/ProductCard'
+import { matchesQuery } from '../components/SearchBox'
 import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
 import { getProducts, getRooms } from '../data/api'
 import { useApi } from '../hooks/useApi'
@@ -11,14 +14,42 @@ const grid = 'grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
 
 export function Showroom() {
   const { t, pick } = useLanguage()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const { hash } = useLocation()
+  const searchRef = useRef<HTMLInputElement>(null)
   const rooms = useApi(getRooms)
   const products = useApi(() => getProducts())
 
   const roomSlug = params.get('room')
+  const query = params.get('q') ?? ''
   const activeRoom = rooms.data?.find((room) => room.slug === roomSlug)
-  const visible = products.data?.filter((product) => !activeRoom || product.room === activeRoom.slug)
+  const visible = products.data?.filter((product) => {
+    if (activeRoom && product.room !== activeRoom.slug) return false
+    if (!query.trim()) return true
+    const room = rooms.data?.find((entry) => entry.slug === product.room)
+    return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query)
+  })
   usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)
+
+  // The header's search button links here with #search.
+  useEffect(() => {
+    if (hash === '#search') searchRef.current?.focus()
+  }, [hash])
+
+  const setQuery = (value: string) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set('q', value)
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }
+  // Room links keep the current search.
+  const roomLink = (slug?: string) => {
+    const next = new URLSearchParams()
+    if (slug) next.set('room', slug)
+    if (query) next.set('q', query)
+    const search = next.toString()
+    return `/showroom${search ? `?${search}` : ''}`
+  }
 
   return (
     <>
@@ -26,25 +57,53 @@ export function Showroom() {
 
       <section className="pb-20 sm:pb-28">
         <div className="container-site">
-          {/* Room filter. Plain links, so every filtered view has its own shareable URL. */}
-          <nav aria-label={t.nav.browseRooms} className="-mx-4 mb-10 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-            <Link to="/showroom" aria-current={!roomSlug ? 'page' : undefined} className="chip shrink-0">
-              {t.showroom.all}
-            </Link>
-            {rooms.data?.map((room) => (
-              <Link key={room.slug} to={`/showroom?room=${room.slug}`} aria-current={roomSlug === room.slug ? 'page' : undefined} className="chip shrink-0">
-                {pick(room.name)}
+          <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Room filter. Plain links, so every filtered view has its own shareable URL. */}
+            <nav aria-label={t.nav.browseRooms} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+              <Link to={roomLink()} aria-current={!roomSlug ? 'page' : undefined} className="chip shrink-0">
+                {t.showroom.all}
               </Link>
-            ))}
-            {visible && <span className="ml-auto hidden self-center text-sm text-ink-muted sm:block">{t.common.pieces(visible.length)}</span>}
-          </nav>
+              {rooms.data?.map((room) => (
+                <Link key={room.slug} to={roomLink(room.slug)} aria-current={roomSlug === room.slug ? 'page' : undefined} className="chip shrink-0">
+                  {pick(room.name)}
+                </Link>
+              ))}
+            </nav>
+
+            <div role="search" className="relative w-full lg:max-w-sm">
+              <label htmlFor="showroom-search" className="sr-only">
+                {t.search.label}
+              </label>
+              <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
+              <input
+                ref={searchRef}
+                id="showroom-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t.search.placeholder}
+                className="field h-11 py-0 pl-11 pr-10"
+              />
+              {query && (
+                <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-ui text-ink-muted hover:text-ink">
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {visible && (
+            <p className="mb-6 text-sm text-ink-muted" aria-live="polite">
+              {query.trim() ? t.search.results(visible.length, query.trim()) : t.common.pieces(visible.length)}
+            </p>
+          )}
 
           {products.error || rooms.error ? (
             <ErrorState />
           ) : !visible ? (
             <CardSkeletons className={grid} />
           ) : visible.length === 0 ? (
-            <EmptyState text={t.showroom.empty} />
+            <EmptyState text={query.trim() ? t.search.noResults(query.trim()) : t.showroom.empty} />
           ) : (
             <div className={grid}>
               {visible.map((product) => (

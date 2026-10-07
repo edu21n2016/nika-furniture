@@ -41,6 +41,10 @@ export type Product = {
   tag?: ProductTag
   /** Shown in the Signature Pieces gallery on the home page. */
   featured?: boolean
+  /** Shown in the New Arrivals rail on the home page. */
+  newArrival?: boolean
+  /** Limited-time discount, e.g. { percent: 15 }. */
+  offer?: { percent: number }
   /** Can be made to other sizes / finishes on request. */
   madeToOrder?: boolean
 }

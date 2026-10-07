@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
 import { Dialog } from '../components/Dialog'
 import { Img } from '../components/Img'
+import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
 import { SectionHeading } from '../components/SectionHeading'
 import { ErrorState } from '../components/States'
@@ -42,17 +43,17 @@ function Gallery({ product }: { product: ProductType }) {
         ) : (
           <>
             <Img key={active} photo={product.photos[current.type === 'photo' ? current.index : 0]} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className="animate-fade-in" />
-            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-card transition group-hover:opacity-100 focus-visible:opacity-100">
+            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-ui bg-white/90 text-ink opacity-0 shadow-card transition group-hover:opacity-100 focus-visible:opacity-100">
               <Expand size={16} />
             </button>
           </>
         )}
         {slides.length > 1 && (
           <>
-            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-card transition hover:bg-white">
+            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-ui bg-white/90 text-ink shadow-card transition hover:bg-white">
               <ArrowLeft size={18} />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-card transition hover:bg-white">
+            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-ui bg-white/90 text-ink shadow-card transition hover:bg-white">
               <ArrowRight size={18} />
             </button>
           </>
@@ -83,7 +84,7 @@ function Gallery({ product }: { product: ProductType }) {
 
       {zoomed && current.type === 'photo' && (
         <Dialog label={name} onClose={() => setZoomed(false)}>
-          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[86svh] w-auto rounded-xl object-contain" />
+          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[86svh] w-auto rounded-md object-contain" />
         </Dialog>
       )}
     </div>
@@ -118,7 +119,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
       </nav>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        {product.tag && <span className="tag bg-brand-soft text-brand">{t.common.tag[product.tag]}</span>}
+        <ProductBadges product={product} className="" />
         {product.madeToOrder && <span className="tag bg-sand">{t.common.madeToOrder}</span>}
       </div>
       <h1 className="h-display mt-4 text-5xl sm:text-6xl">{name}</h1>
@@ -134,8 +135,9 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
         ))}
       </dl>
       {product.madeToOrder && <p className="mt-4 text-sm text-ink-muted">{t.product.madeToOrderNote}</p>}
+      {product.offer && <p className="mt-4 rounded-ui border-l-2 border-brand bg-brand-soft/60 px-4 py-3 text-sm text-brand-dark">{t.product.offerNote(product.offer.percent)}</p>}
 
-      <div className="mt-10 rounded-2xl bg-white p-6 shadow-card sm:p-8">
+      <div className="mt-10 rounded-lg bg-white p-6 shadow-card sm:p-8">
         <h2 className="font-display text-3xl text-ink">{t.product.askTitle}</h2>
         <p className="mt-2 text-sm leading-6 text-ink-muted">{t.product.askLead}</p>
         <div className="mt-6">

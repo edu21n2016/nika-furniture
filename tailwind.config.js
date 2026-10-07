@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: {
         // ANIKA brand red, from the logo.
-        brand: { DEFAULT: '#b53029', dark: '#8f231d', soft: '#f6e4e1' },
+        brand: { DEFAULT: '#b53029', dark: '#8f231d', light: '#e2725b', soft: '#f6e4e1' },
         // Warm timber accent. `wood.dark` is the one to use for small text on cream.
         wood: { DEFAULT: '#a1682f', dark: '#80501f', light: '#d9b98f' },
         ink: { DEFAULT: '#1c1917', soft: '#44403c', muted: '#6b6560' },
@@ -18,6 +18,8 @@ export default {
         sans: ['Inter', '"Noto Sans Ethiopic"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       maxWidth: { site: '1360px' },
+      // One small radius for every button, chip and control: crisp, rectangular.
+      borderRadius: { ui: '3px' },
       boxShadow: {
         card: '0 1px 2px rgba(28,25,23,.04), 0 12px 32px -16px rgba(28,25,23,.18)',
         lift: '0 2px 4px rgba(28,25,23,.05), 0 24px 48px -20px rgba(28,25,23,.28)',

@@ -21,11 +21,11 @@ export function VideoCard({ video, sizes = '(min-width: 1024px) 33vw, (min-width
       <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/20" />
       <span className="tag absolute left-4 top-4">{t.videos.kinds[video.kind]}</span>
       {ready ? (
-        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-lift transition duration-300 ease-soft group-hover:scale-110 group-hover:bg-brand group-hover:text-white">
+        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-ui bg-white/90 text-ink shadow-lift transition duration-300 ease-soft group-hover:scale-110 group-hover:bg-brand group-hover:text-white">
           <Play size={22} fill="currentColor" className="ml-1" />
         </span>
       ) : (
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-white/40 px-4 py-2 text-xs text-white backdrop-blur">
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-ui border border-white/40 px-4 py-2 text-xs text-white backdrop-blur">
           {t.common.comingSoon}
         </span>
       )}
@@ -52,7 +52,7 @@ export function VideoCard({ video, sizes = '(min-width: 1024px) 33vw, (min-width
       )}
       {open && video.src && (
         <Dialog label={title} onClose={() => setOpen(false)}>
-          <div className="overflow-hidden rounded-xl bg-black">
+          <div className="overflow-hidden rounded-md bg-black">
             <video src={video.src} poster={video.poster.src} controls autoPlay playsInline preload="metadata" className="max-h-[78svh] w-full object-contain" />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-white">

@@ -5,6 +5,7 @@ import { getRooms } from '../data/api'
 import { useApi } from '../hooks/useApi'
 import { useLanguage } from '../i18n'
 import { telLink } from '../lib/contact'
+import { SearchBox } from './SearchBox'
 import { FacebookIcon, InstagramIcon, TelegramIcon, TikTokIcon } from './Icons'
 
 export function Footer() {
@@ -21,8 +22,17 @@ export function Footer() {
   const link = 'text-sm text-white/70 transition hover:text-white'
 
   return (
-    <footer className="bg-ink text-white">
-      <div className="container-site grid gap-12 py-16 sm:py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+    <footer className="relative z-10 bg-ink text-white">
+      {/* Statement + "Find a piece" search. */}
+      <div className="container-site grid gap-10 border-b border-white/10 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:gap-20">
+        <p className="font-display text-4xl font-medium leading-[1.05] tracking-[-.02em] sm:text-5xl lg:text-6xl">{t.footer.statement}</p>
+        <div>
+          <h2 className={heading}>{t.search.label}</h2>
+          <SearchBox dark className="mt-5" />
+        </div>
+      </div>
+
+      <div className="container-site grid gap-12 py-14 sm:py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
           <Link to="/" className="inline-flex items-center gap-4" aria-label="ANIKA — home">
             <img src="/media/logo-mark.webp" alt="" width={56} height={48} loading="lazy" className="h-12 w-auto rounded-md" />
@@ -40,7 +50,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={social.label}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
+                className="grid h-10 w-10 place-items-center rounded-ui border border-white/15 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
               >
                 {social.icon}
               </a>

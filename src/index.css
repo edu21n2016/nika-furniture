@@ -7,6 +7,9 @@
   :root { color-scheme: light; --label-tracking: .22em; }
   /* Ethiopic script has no capitals and reads poorly with wide letter-spacing. */
   :lang(am) { --label-tracking: .04em; }
+  /* `clip` (not `hidden`) stops particle canvases near the edges from causing a
+     sideways scroll without breaking sticky positioning. */
+  html, body { overflow-x: clip; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     min-width: 320px;
@@ -34,7 +37,7 @@
 
   /* One button family for the whole site. */
   .btn {
-    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[13px] font-medium tracking-wide transition duration-300 ease-soft disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-ui px-6 text-[13px] font-medium tracking-wide transition duration-300 ease-soft disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-sm { @apply h-10 px-4 text-xs; }
   .btn-primary { @apply bg-brand text-white shadow-[0_8px_20px_-8px_rgba(181,48,41,.55)] hover:bg-brand-dark hover:-translate-y-px; }
@@ -48,21 +51,21 @@
   .link-arrow:hover svg { transform: translateX(3px); }
 
   /* Image frame used by every card: one radius, one placeholder tone. */
-  .media-frame { @apply relative overflow-hidden rounded-xl bg-sand-deep; }
+  .media-frame { @apply relative overflow-hidden rounded-md bg-sand-deep; }
   .media-frame img, .media-frame video { @apply h-full w-full object-cover; }
   .media-zoom img { @apply transition-transform duration-[900ms] ease-soft; }
   .group:hover .media-zoom img { transform: scale(1.045); }
 
   .chip {
-    @apply inline-flex h-10 items-center rounded-full border border-ink/10 bg-white/70 px-4 text-[13px] text-ink-soft transition hover:border-ink/40 hover:text-ink;
+    @apply inline-flex h-10 items-center rounded-ui border border-ink/10 bg-white/70 px-4 text-[13px] text-ink-soft transition hover:border-ink/40 hover:text-ink;
   }
   .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-white; }
 
-  .tag { @apply tracking-label inline-flex items-center rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase text-ink backdrop-blur; }
+  .tag { @apply tracking-label inline-flex items-center rounded-ui bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase text-ink backdrop-blur; }
 
   .field-label { @apply mb-2 block text-xs font-medium text-ink-soft; }
   .field {
-    @apply w-full rounded-lg border border-ink/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/70 transition focus:border-ink focus:outline-none focus:ring-0;
+    @apply w-full rounded-ui border border-ink/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/70 transition focus:border-ink focus:outline-none focus:ring-0;
   }
   .field[aria-invalid='true'] { @apply border-brand; }
   .field-select {
@@ -71,7 +74,7 @@
     background-position: right 1rem center;
   }
 
-  .skeleton { @apply relative overflow-hidden rounded-xl bg-sand-deep; }
+  .skeleton { @apply relative overflow-hidden rounded-md bg-sand-deep; }
   .skeleton::after {
     content: '';
     @apply absolute inset-0 -translate-x-full;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { getRooms } from '../data/api'
 import type { Lang } from '../data/types'
 import { useApi } from '../hooks/useApi'
@@ -12,7 +12,7 @@ function LanguageSwitch({ light = false }: { light?: boolean }) {
   const { lang, setLang, t } = useLanguage()
   const options: Array<[Lang, string]> = [['en', 'EN'], ['am', 'አማ']]
   return (
-    <div role="group" aria-label={t.nav.language} className={`flex rounded-full border p-0.5 text-xs font-medium ${light ? 'border-white/30' : 'border-ink/10'}`}>
+    <div role="group" aria-label={t.nav.language} className={`flex rounded-ui border p-0.5 text-xs font-medium ${light ? 'border-white/30' : 'border-ink/10'}`}>
       {options.map(([value, label]) => (
         <button
           key={value}
@@ -20,7 +20,7 @@ function LanguageSwitch({ light = false }: { light?: boolean }) {
           lang={value}
           aria-pressed={lang === value}
           onClick={() => setLang(value)}
-          className={`h-8 min-w-[2.5rem] rounded-full px-2.5 transition ${
+          className={`h-8 min-w-[2.5rem] rounded-ui px-2.5 transition ${
             lang === value ? (light ? 'bg-white text-ink' : 'bg-ink text-white') : light ? 'text-white/80 hover:text-white' : 'text-ink-soft hover:text-ink'
           }`}
         >
@@ -77,10 +77,11 @@ export function Header() {
     { to: '/about', label: t.nav.about },
     { to: '/contact', label: t.nav.contact },
   ]
+  // Text links with a thin underline that draws in on hover and stays on the current page.
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative inline-flex h-10 items-center rounded-full px-4 text-[13px] font-medium transition ${
-      overHero ? (isActive ? 'bg-white/15 text-white' : 'text-white/85 hover:text-white') : isActive ? 'bg-ink/[.06] text-ink' : 'text-ink-soft hover:text-ink'
-    }`
+    `relative inline-flex h-10 items-center px-4 text-[13px] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-px after:origin-left after:transition-transform after:duration-300 ${
+      isActive ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'
+    } ${overHero ? `after:bg-white ${isActive ? 'text-white' : 'text-white/85 hover:text-white'}` : `after:bg-brand ${isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}`
 
   const openRooms = () => {
     window.clearTimeout(closeTimer.current)
@@ -92,7 +93,7 @@ export function Header() {
 
   return (
     <>
-      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[70] rounded-full bg-ink px-4 py-2 text-sm text-white">
+      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[70] rounded-ui bg-ink px-4 py-2 text-sm text-white">
         {t.nav.skip}
       </a>
       <header
@@ -118,7 +119,7 @@ export function Header() {
                     aria-expanded={roomsOpen}
                     aria-controls="rooms-menu"
                     onClick={() => setRoomsOpen((open) => !open)}
-                    className={`-ml-3 grid h-10 w-8 place-items-center rounded-full ${overHero ? 'text-white/85' : 'text-ink-soft'}`}
+                    className={`-ml-3 grid h-10 w-8 place-items-center rounded-ui ${overHero ? 'text-white/85' : 'text-ink-soft'}`}
                   >
                     <ChevronDown size={14} className={`transition-transform ${roomsOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -131,7 +132,15 @@ export function Header() {
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/showroom#search"
+              aria-label={t.nav.search}
+              title={t.nav.search}
+              className={`grid h-10 w-10 place-items-center rounded-ui border transition ${overHero ? 'border-white/30 text-white hover:bg-white/10' : 'border-ink/10 text-ink hover:border-ink/40'}`}
+            >
+              <Search size={18} />
+            </Link>
             <LanguageSwitch light={overHero} />
             <Link to="/contact" className={`btn btn-sm hidden lg:inline-flex ${overHero ? 'btn-light' : 'btn-primary'}`}>
               {t.nav.cta}
@@ -142,7 +151,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className={`grid h-10 w-10 place-items-center rounded-full border transition lg:hidden ${overHero ? 'border-white/30 text-white' : 'border-ink/10 text-ink'}`}
+              className={`grid h-10 w-10 place-items-center rounded-ui border transition lg:hidden ${overHero ? 'border-white/30 text-white' : 'border-ink/10 text-ink'}`}
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
