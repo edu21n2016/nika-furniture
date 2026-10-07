@@ -36,10 +36,12 @@ const pageFromPathLabel = (label: string): Page => {
 }
 
 const shopCategories = [
-  { label: 'FURNITURE', category: 'All', image: furniture[4].image, items: ['Signature pieces', 'New arrivals'] },
-  { label: 'LIVING ROOM', category: 'Living', image: furniture[0].image, items: ['Sofas', 'Lounge pieces'] },
-  { label: 'BEDROOM', category: 'Bedroom', image: furniture[1].image, items: ['Beds', 'Quiet frames'] },
-  { label: 'DINING & TABLES', category: 'Dining', image: furniture[2].image, items: ['Dining tables', 'Consoles'] },
+  { label: 'FURNITURE', category: 'All', heroTitle: 'SIGNATURE PIECES.', image: furniture[4].image, items: ['Signature pieces', 'New arrivals'] },
+  { label: 'LIVING ROOM', category: 'Living', heroTitle: 'LIVING ROOM.', image: furniture[0].image, items: ['Sofas', 'Lounge pieces'] },
+  { label: 'BEDROOM', category: 'Bedroom', heroTitle: 'BEDS & NIGHT STANDS.', image: furniture[1].image, items: ['Beds', 'Quiet frames'] },
+  { label: 'DINING & KITCHEN', category: 'Dining', heroTitle: 'DINING, MADE WELL.', image: furniture[2].image, items: ['Dining tables', 'Consoles'] },
+  { label: 'TABLES', category: 'Tables', heroTitle: 'TABLES WITH PURPOSE.', image: furniture[4].image, items: ['Center tables', 'Coffee tables'] },
+  { label: 'WORKSHOP', category: 'Workshop', heroTitle: 'MADE BY HAND.', image: furniture[3].image, items: ['Custom woodwork', 'Carved details'] },
 ]
 
 function Heading({
@@ -319,17 +321,15 @@ function ProductDetail({ product, onClose }: { product: CatalogProduct; onClose:
 }
 
 function FurnitureCatalog() {
-  const categories = ['All', 'Living', 'Bedroom', 'Dining', 'Tables', 'Workshop']
   const initialProduct = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('product') : null
   const requestedCategory = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('category') : null
-  const [category, setCategory] = useState(categories.includes(requestedCategory ?? '') ? requestedCategory as string : 'All')
+  const category = ['All', 'Living', 'Bedroom', 'Dining', 'Tables', 'Workshop'].includes(requestedCategory ?? '') ? requestedCategory as string : 'All'
   const [selected, setSelected] = useState<CatalogProduct | null>(() => catalogProducts.find((product) => product.title === initialProduct) ?? null)
   const visible = category === 'All' ? catalogProducts : catalogProducts.filter((product) => product.category === category)
   return (
     <section className="catalog-section px-6 pb-16 md:px-8 md:pb-24">
       <div className="mx-auto max-w-[1280px]">
-        <div className="catalog-feature"><img src={visible[0].image} alt={visible[0].title} /><div><p className="section-kicker">ANIKA / {category === 'All' ? 'SIGNATURE' : category.toUpperCase()}</p><h2>{category === 'All' ? 'Find the piece that changes the room.' : `Made for ${category.toLowerCase()}.`}</h2><p>Explore considered forms, warm materials and details made to be lived with.</p></div></div>
-        <div className="catalog-toolbar"><div><p className="section-kicker">Choose a category</p><h2>Find your piece.</h2></div><div className="catalog-filters" aria-label="Furniture categories">{categories.map((item) => <button type="button" key={item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
+        <div className="catalog-heading"><div><p className="section-kicker">ANIKA / {category === 'All' ? 'SIGNATURE COLLECTION' : category.toUpperCase()}</p><h2>{category === 'All' ? 'Find the piece that changes the room.' : `Made for ${category.toLowerCase()}.`}</h2></div><a href="/furniture" className="catalog-heading__link">Change selection <ArrowUpRight size={15} /></a></div>
         <div className="catalog-grid">{visible.map((product, index) => <button type="button" key={product.title} className={`catalog-card catalog-card--${index % 4}`} onClick={() => setSelected(product)}><span className="catalog-card__image"><img src={product.image} alt={product.title} /></span><span className="catalog-card__info"><span><strong>{product.title}</strong><small>{product.material}</small></span><ArrowUpRight size={17} /></span></button>)}</div>
       </div>
       {selected && <ProductDetail product={selected} onClose={() => setSelected(null)} />}
@@ -338,11 +338,13 @@ function FurnitureCatalog() {
 }
 
 function FurnitureLanding() {
+  const requestedCategory = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('category') : null
+  const selected = shopCategories.find((item) => item.category === requestedCategory) ?? shopCategories[0]
   return (
     <section className="furniture-landing px-6 pb-12 pt-28 md:px-8 md:pb-18 md:pt-40">
       <div className="mx-auto grid max-w-[1280px] items-end gap-8 lg:grid-cols-[.9fr_1.1fr]">
-        <div><p className="section-kicker">ANIKA / SHOP</p><h1 className="arrivals-title furniture-landing__title text-left">SIGNATURE<br />PIECES.</h1><p className="furniture-landing__copy">Choose a room, find a form, and make it yours. Every piece is designed with a clear purpose and finished by hand in Addis Ababa.</p></div>
-        <div className="furniture-landing__image"><img src={signaturePieces[2].image} alt="Bespoke dining table" /><span>01 / 05</span></div>
+        <div><p className="section-kicker">ANIKA / SHOP / {selected.label}</p><h1 className="arrivals-title furniture-landing__title text-left">{selected.heroTitle.split(' ').map((word, index) => <span key={`${word}-${index}`}>{word}{index < selected.heroTitle.split(' ').length - 1 ? ' ' : ''}{index === 1 && <br />}</span>)}</h1><p className="furniture-landing__copy">Choose a room, find a form, and make it yours. Every piece is designed with a clear purpose and finished by hand in Addis Ababa.</p></div>
+        <div className="furniture-landing__image"><img src={selected.image} alt={`${selected.label.toLowerCase()} collection`} /><span>{selected.category === 'All' ? '01 / 05' : selected.label}</span></div>
       </div>
     </section>
   )
@@ -356,6 +358,7 @@ function FurnitureLanding() {
 function NewArrivals() {
   const railRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
+  const [selected, setSelected] = useState<CatalogProduct | null>(null)
 
   // A hand-driven NUDGE on top of the CSS loop.
   //
@@ -455,7 +458,7 @@ function NewArrivals() {
           {[0, 1].map((pass) => (
             <div className="arrivals-rail__group" key={pass} aria-hidden={pass === 1}>
               {newArrivals.map((item, index) => (
-                <article key={`${pass}-${item.title}-${index}`} className="arrival-card">
+                <article key={`${pass}-${item.title}-${index}`} className="arrival-card" role={pass === 0 ? 'button' : undefined} tabIndex={pass === 0 ? 0 : -1} onClick={pass === 0 ? () => setSelected({ ...item, category: 'New arrival', material: item.text, dimensions: 'Made to order', gallery: [item.image] }) : undefined} onKeyDown={pass === 0 ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected({ ...item, category: 'New arrival', material: item.text, dimensions: 'Made to order', gallery: [item.image] }) } } : undefined}>
                   <div className="arrival-card__frame">
                     <img src={item.image} alt={pass === 0 ? item.title : ''} />
                     {item.tag && <span className="discount-badge">{item.tag}</span>}
@@ -470,6 +473,7 @@ function NewArrivals() {
           ))}
         </div>
       </div>
+      {selected && <ProductDetail product={selected} onClose={() => setSelected(null)} />}
     </section>
   )
 }
@@ -746,14 +750,14 @@ function Footer() {
           {subscribed && <p className="mt-3 text-xs text-white/70">Thanks for subscribing.</p>}
         </div>
         </div>
-      </div>
-      <div className="site-footer__contact-strip mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 pt-4">
-        <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} /><span>Call <strong>{contact.phone}</strong></span></a>
-        <a href={`mailto:${contact.email}`}><Mail size={14} /><span>Email <strong>{contact.email}</strong></span></a>
-        <a href={contact.mapUrl} target="_blank" rel="noreferrer"><MapPin size={14} /><span>Visit <strong>{contact.location}</strong></span></a>
-      </div>
-      <div className="site-footer__bottom mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 pt-6 text-[10px] tracking-widest uppercase">
-        <p>© {new Date().getFullYear()} NIKA Furniture &amp; Wood Work</p><p>{contact.location}</p><a href="/">Back to top ↑</a>
+        <div className="site-footer__contact-strip flex flex-wrap items-center gap-3">
+          <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}><Phone size={14} /><span>Call <strong>{contact.phone}</strong></span></a>
+          <a href={`mailto:${contact.email}`}><Mail size={14} /><span>Email <strong>{contact.email}</strong></span></a>
+          <a href={contact.mapUrl} target="_blank" rel="noreferrer"><MapPin size={14} /><span>Visit <strong>{contact.location}</strong></span></a>
+        </div>
+        <div className="site-footer__bottom flex flex-wrap items-center justify-between gap-4 pt-6 text-[10px] tracking-widest uppercase">
+          <p>© {new Date().getFullYear()} NIKA Furniture &amp; Wood Work</p><p>{contact.location}</p><a href="/">Back to top ↑</a>
+        </div>
       </div>
     </footer>
   )
