@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { ShowroomHeader } from '../components/ShowroomHeader'
@@ -16,8 +16,8 @@ const grid = 'grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
 export function Showroom() {
   const { t, pick } = useLanguage()
   const [params, setParams] = useSearchParams()
-  const { hash } = useLocation()
-  const searchRef = useRef<HTMLInputElement>(null)
+  const { hash, key: locationKey } = useLocation()
+  const resultsRef = useRef<HTMLElement>(null)
   const rooms = useApi(getRooms)
   const products = useApi(() => getProducts())
 
@@ -32,12 +32,22 @@ export function Showroom() {
   })
   usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)
 
-  // The header's search button links here with #search.
+  // A search from the header ends with #results: go straight to the pieces.
+  const loaded = Boolean(products.data)
   useEffect(() => {
-    if (hash === '#search') searchRef.current?.focus()
-  }, [hash])
+    if (hash !== '#results' || !loaded) return undefined
+    const frame = requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: 'instant' }))
+    return () => cancelAnimationFrame(frame)
+  }, [hash, locationKey, loaded])
 
+  // The field keeps its own text: the address updates a moment later, which would drop letters typed quickly.
+  const fieldRef = useRef<HTMLInputElement>(null)
+  const [text, setText] = useState(query)
+  useEffect(() => {
+    if (document.activeElement !== fieldRef.current) setText(query)
+  }, [query])
   const setQuery = (value: string) => {
+    setText(value)
     const next = new URLSearchParams(params)
     if (value) next.set('q', value)
     else next.delete('q')
@@ -56,7 +66,7 @@ export function Showroom() {
     <>
       <ShowroomHeader photo={activeRoom?.cover ?? brandMedia.showroom} title={activeRoom ? pick(activeRoom.name) : t.showroom.title} lead={activeRoom ? pick(activeRoom.tagline) : t.showroom.lead} />
 
-      <section className="pb-20 sm:pb-28">
+      <section ref={resultsRef} className="scroll-mt-28 pb-20 sm:pb-28">
         <div className="container-site">
           <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Room filter. Plain links, so every filtered view has its own shareable URL. */}
@@ -77,15 +87,15 @@ export function Showroom() {
               </label>
               <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
               <input
-                ref={searchRef}
+                ref={fieldRef}
                 id="showroom-search"
                 type="search"
-                value={query}
+                value={text}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t.search.placeholder}
                 className="field h-12 py-0 pl-11 pr-12"
               />
-              {query && (
+              {text && (
                 <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
                   <X size={16} />
                 </button>

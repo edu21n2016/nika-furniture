@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Globe, Menu, Search, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Globe, Menu, X } from 'lucide-react'
 import { getRooms } from '../data/api'
 import type { Lang } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { useLanguage } from '../i18n'
 import { ContactActions } from './ContactActions'
+import { HeaderSearch } from './HeaderSearch'
 import { Img } from './Img'
 
 /** One button that names the other language, so the choice is clear at a glance. */
@@ -88,88 +89,81 @@ export function Header() {
       <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[70] rounded-ui bg-ink px-4 py-2 text-sm text-white">
         {t.nav.skip}
       </a>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 bg-white transition-shadow duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}
-      >
-        <nav className="container-site flex h-[72px] items-center justify-between gap-6 lg:h-20">
-          <Link to="/" aria-label="ANIKA — home" className="shrink-0">
-            <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="h-11 w-auto lg:h-12" />
-          </Link>
+      <header className="fixed inset-x-0 top-0 z-50">
+        {/* White only behind the bar itself, so the glass menu below can show the page through it. */}
+        <div className={`bg-white transition-shadow duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}>
+          <nav className="container-site relative flex h-[72px] items-center justify-between gap-6 lg:h-20">
+            <Link to="/" aria-label="ANIKA — home" className="shrink-0">
+              <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="h-11 w-auto lg:h-12" />
+            </Link>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            {/* Contact is the red button on wide screens, so it is not repeated here. */}
-            {links.filter((link) => link.to !== '/contact').map((link) =>
-              link.to === '/showroom' ? (
-                <div key={link.to} className="relative flex items-center" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon}>
-                  <NavLink to={link.to} className={linkClass}>
+            <div className="hidden items-center gap-2 lg:flex">
+              {/* Contact is the red button on wide screens, so it is not repeated here. */}
+              {links.filter((link) => link.to !== '/contact').map((link) =>
+                link.to === '/showroom' ? (
+                  <div key={link.to} className="relative flex items-center" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon}>
+                    <NavLink to={link.to} className={linkClass}>
+                      {link.label}
+                    </NavLink>
+                    <button
+                      type="button"
+                      aria-label={t.nav.browseRooms}
+                      aria-expanded={roomsOpen}
+                      aria-controls="rooms-menu"
+                      onClick={() => setRoomsOpen((open) => !open)}
+                      className="-ml-4 grid h-11 w-8 place-items-center rounded-ui text-ink-soft"
+                    >
+                      <ChevronDown size={14} className={`transition-transform ${roomsOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                  </div>
+                ) : (
+                  <NavLink key={link.to} to={link.to} className={linkClass}>
                     {link.label}
                   </NavLink>
-                  <button
-                    type="button"
-                    aria-label={t.nav.browseRooms}
-                    aria-expanded={roomsOpen}
-                    aria-controls="rooms-menu"
-                    onClick={() => setRoomsOpen((open) => !open)}
-                    className="-ml-4 grid h-11 w-8 place-items-center rounded-ui text-ink-soft"
-                  >
-                    <ChevronDown size={14} className={`transition-transform ${roomsOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                </div>
-              ) : (
-                <NavLink key={link.to} to={link.to} className={linkClass}>
-                  {link.label}
-                </NavLink>
-              ),
-            )}
-          </div>
+                ),
+              )}
+            </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-5">
-            <Link
-              to="/showroom#search"
-              aria-label={t.nav.search}
-              title={t.nav.search}
-              className="btn-wood lg:px-4"
-            >
-              <Search size={19} strokeWidth={2.5} aria-hidden="true" />
-              <span className="hidden lg:inline">{t.search.submit}</span>
-            </Link>
-            <LanguageSwitch />
-            <Link to="/contact" className="btn btn-sm btn-primary hidden rounded-tr-[16px] lg:inline-flex">
-              {t.nav.cta}
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="btn-icon hover:bg-mist lg:hidden"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </nav>
+            <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-5">
+              <HeaderSearch />
+              <LanguageSwitch />
+              <Link to="/contact" className="btn btn-sm btn-primary hidden rounded-tr-[16px] lg:inline-flex">
+                {t.nav.cta}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
+                className="btn-icon hover:bg-mist lg:hidden"
+              >
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
+          </nav>
+        </div>
 
-        {/* Rooms dropdown (desktop). */}
+        {/* Rooms dropdown (desktop): a floating sheet of clear glass. The gap above it still counts as the menu. */}
         {roomsOpen && rooms && (
-          <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden border-t border-ink/10 bg-white lg:block">
-            <div className="container-site grid animate-fade-in grid-cols-[1fr_3fr] gap-10 py-8">
-              <div className="flex flex-col justify-between">
-                <div>
-                  <p className="label">{t.nav.browseRooms}</p>
-                  <p className="mt-3 max-w-xs text-sm leading-6 text-ink-muted">{t.showroom.lead}</p>
-                </div>
-                <Link to="/showroom" className="link-arrow">
-                  {t.nav.allPieces} <ArrowRight size={14} />
+          <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden px-8 pt-3 lg:block">
+            <div className="glass-sheet mx-auto grid max-w-[1516px] animate-fade-in grid-cols-[minmax(0,1fr)_minmax(0,3.6fr)] gap-10 p-7 xl:px-16 xl:py-8">
+              <div className="flex flex-col items-start justify-between gap-8">
+                <p className="h-display text-4xl font-extrabold text-[#3b1f0e] xl:text-[2.75rem]">{t.nav.browseRooms}</p>
+                <Link to="/showroom" className="btn btn-primary">
+                  {t.nav.allPieces} <ArrowRight size={18} />
                 </Link>
               </div>
               <div className="grid grid-cols-4 gap-4">
                 {rooms.map((room) => (
-                  <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="group">
-                    <div className="media-frame media-zoom aspect-[4/3]">
-                      <Img photo={room.cover} alt="" sizes="20vw" />
-                    </div>
-                    <p className="h-title mt-3 text-base transition-colors group-hover:text-brand">{pick(room.name)}</p>
+                  <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="room-tile group">
+                    <Img photo={room.cover} alt="" sizes="22vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" />
+                    <span className="relative flex w-full items-end justify-between gap-2 px-4 pb-4 pt-16">
+                      <span className="h-title on-photo text-xl font-bold">{pick(room.name)}</span>
+                      <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-ui rounded-tr-[12px] bg-brand">
+                        <ArrowRight size={18} />
+                      </span>
+                    </span>
                   </Link>
                 ))}
               </div>
