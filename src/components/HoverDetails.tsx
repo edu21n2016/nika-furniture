@@ -11,7 +11,7 @@ export function HoverDetails({ action, className = '', children }: { action: str
     <div aria-hidden="true" className="hover-details">
       <div className={className}>
         {children}
-        <p className="mt-3 inline-flex items-center gap-2 font-semibold">
+        <p className="mt-3 inline-flex items-center gap-2 rounded-ui bg-brand px-4 py-2 text-[15px] font-semibold shadow-lg">
           {action} <ArrowRight size={18} />
         </p>
       </div>

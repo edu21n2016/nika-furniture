@@ -24,7 +24,9 @@ export function ProductDetailsLine({ product }: { product: Product }) {
   const { pick } = useLanguage()
   return (
     <p className="touch-only mt-1 text-sm text-ink-muted">
-      {pick(product.material)} · {pick(product.dimensions)}
+      {pick(product.material)}
+      <span className="max-sm:hidden"> · </span>
+      <span className="max-sm:block">{pick(product.dimensions)}</span>
     </p>
   )
 }

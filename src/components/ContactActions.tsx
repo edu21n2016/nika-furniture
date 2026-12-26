@@ -87,10 +87,12 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
   }
 
   const bar = variant === 'bar'
+  // Three buttons share one line on phones.
+  const oneLine = channels.length === 3
   return (
     <div>
       {bar && toast}
-      <div className={bar ? 'grid grid-cols-3 gap-2' : 'flex flex-wrap gap-3'}>
+      <div className={bar ? 'grid grid-cols-3 gap-2' : oneLine ? 'grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3' : 'flex flex-wrap gap-3'}>
         {channels.map((channel, index) => {
           const item = items[channel]
           return (
@@ -100,7 +102,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
               onClick={item.onClick}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noreferrer' : undefined}
-              className={`btn ${index === 0 ? 'btn-primary' : 'btn-outline'} ${bar ? 'gap-1.5 px-1 text-sm' : ''}`}
+              className={`btn ${index === 0 ? 'btn-primary' : 'btn-outline'} ${bar ? 'gap-1.5 px-1 text-sm' : oneLine ? 'max-sm:gap-1.5 max-sm:px-1 max-sm:text-sm' : ''}`}
             >
               {icons[channel]}
               {item.label}

@@ -7,6 +7,6 @@ import type { ReactNode } from 'react'
  */
 export function PhotoCaption({ children, large = false }: { children: ReactNode; large?: boolean }) {
   return (
-    <div className={`absolute -bottom-px -left-px max-w-[90%] bg-[var(--surface)] ${large ? 'rounded-tr-[3rem] pr-10 pt-5 sm:pr-14' : 'rounded-tr-[1.75rem] pr-6 pt-3'}`}>{children}</div>
+    <div className={`absolute -bottom-px -left-px max-w-[90%] bg-[var(--surface)] ${large ? 'rounded-tr-[3rem] pr-10 pt-5 sm:pr-14' : 'rounded-tr-[1.5rem] pr-4 pt-2 sm:rounded-tr-[1.75rem] sm:pr-6 sm:pt-3'}`}>{children}</div>
   )
 }

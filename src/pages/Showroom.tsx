@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
+import { ContactActions } from '../components/ContactActions'
 import { ShowroomHeader } from '../components/ShowroomHeader'
 import { ProductCard } from '../components/ProductCard'
 import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
 import { brandMedia } from '../config/media'
 import { getProducts, getRooms } from '../data/api'
+import type { Product } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useLanguage } from '../i18n'
@@ -13,13 +15,22 @@ import { matchesQuery } from '../lib/search'
 
 const grid = 'grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
 
+/** Extra filters beside the rooms, kept in the address as ?show=. */
+const SHOW = {
+  new: (product: Product) => product.tag === 'new',
+  offer: (product: Product) => Boolean(product.offer),
+}
+type Show = keyof typeof SHOW
+const shows = Object.keys(SHOW) as Show[]
+
 type Place = { span: string; shape: string; fill?: boolean }
 
 /** Places on the gallery wall for wide screens. Smaller screens show equal cards. */
 const TALL = 'aspect-square sm:aspect-[4/5] lg:aspect-auto lg:h-[34rem]'
 const SMALL = 'aspect-square sm:aspect-[4/5] lg:aspect-auto lg:h-80'
 const BIG = 'aspect-square sm:aspect-[4/5]'
-const SINGLE: Place[] = [{ span: 'lg:col-span-7', shape: TALL }]
+/** One result alone stands in the middle. */
+const SINGLE: Place[] = [{ span: 'sm:col-span-2 lg:col-span-8 lg:col-start-3', shape: TALL }]
 const PAIRS: Place[][] = [
   [{ span: 'lg:col-span-7 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],
   [{ span: 'lg:col-span-5 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-7', shape: TALL }],
@@ -54,9 +65,11 @@ export function Showroom() {
 
   const roomSlug = params.get('room')
   const query = params.get('q') ?? ''
+  const show = shows.find((value) => value === params.get('show'))
   const activeRoom = rooms.data?.find((room) => room.slug === roomSlug)
   const visible = products.data?.filter((product) => {
     if (activeRoom && product.room !== activeRoom.slug) return false
+    if (show && !SHOW[show](product)) return false
     if (!query.trim()) return true
     const room = rooms.data?.find((entry) => entry.slug === product.room)
     return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query)
@@ -85,10 +98,11 @@ export function Showroom() {
     else next.delete('q')
     setParams(next, { replace: true })
   }
-  // Room links keep the current search.
-  const roomLink = (slug?: string) => {
+  // Every filter link keeps the other choices.
+  const filterLink = (slug?: string | null, nextShow?: Show) => {
     const next = new URLSearchParams()
     if (slug) next.set('room', slug)
+    if (nextShow) next.set('show', nextShow)
     if (query) next.set('q', query)
     const search = next.toString()
     return `/showroom${search ? `?${search}` : ''}`
@@ -100,14 +114,14 @@ export function Showroom() {
 
       <section ref={resultsRef} className="scroll-mt-28 pb-20 sm:pb-28">
         <div className="container-site">
-          <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Room filter. Plain links, so every filtered view has its own shareable URL. */}
             <nav aria-label={t.nav.browseRooms} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-              <Link to={roomLink()} aria-current={!roomSlug ? 'page' : undefined} className="chip shrink-0">
+              <Link to={filterLink(null, show)} aria-current={!roomSlug ? 'page' : undefined} className="chip shrink-0">
                 {t.showroom.all}
               </Link>
               {rooms.data?.map((room) => (
-                <Link key={room.slug} to={roomLink(room.slug)} aria-current={roomSlug === room.slug ? 'page' : undefined} className="chip shrink-0">
+                <Link key={room.slug} to={filterLink(room.slug, show)} aria-current={roomSlug === room.slug ? 'page' : undefined} className="chip shrink-0">
                   {pick(room.name)}
                 </Link>
               ))}
@@ -136,9 +150,20 @@ export function Showroom() {
           </div>
 
           {visible && (
-            <p className="mb-6 text-sm text-ink-muted" aria-live="polite">
-              {query.trim() ? t.search.results(visible.length, query.trim()) : t.common.pieces(visible.length)}
-            </p>
+            <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <p className="text-sm text-ink-muted" aria-live="polite">
+                {query.trim() ? t.search.results(visible.length, query.trim()) : t.common.pieces(visible.length)}
+              </p>
+              {/* New and on offer. A second press takes the filter off. */}
+              <div className="flex gap-2">
+                {shows.filter((value) => value === show || products.data?.some(SHOW[value])).map((value) => (
+                  <Link key={value} to={filterLink(roomSlug, value === show ? undefined : value)} aria-current={value === show ? 'page' : undefined} className="chip chip-brand gap-2">
+                    {t.showroom.show[value]}
+                    {value === show && <X size={14} aria-hidden="true" />}
+                  </Link>
+                ))}
+              </div>
+            </div>
           )}
 
           {products.error || rooms.error ? (
@@ -146,7 +171,7 @@ export function Showroom() {
           ) : !visible ? (
             <CardSkeletons className={grid} />
           ) : visible.length === 0 ? (
-            <EmptyState text={query.trim() ? t.search.noResults(query.trim()) : t.showroom.empty} />
+            <EmptyState text={query.trim() ? t.search.noResults(query.trim()) : show ? t.showroom.emptyFilter : t.showroom.empty} />
           ) : (
             <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-14">
               {visible.map((product, index) => (
@@ -162,6 +187,18 @@ export function Showroom() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="on-mist py-14 sm:py-20">
+        <div className="container-site flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.showroom.askTitle}</h2>
+            <p className="lead mt-4 max-w-xl">{t.showroom.askLead}</p>
+          </div>
+          <div className="lg:shrink-0">
+            <ContactActions channels={['call', 'telegram', 'whatsapp']} />
+          </div>
         </div>
       </section>
     </>

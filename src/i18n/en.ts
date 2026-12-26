@@ -97,6 +97,10 @@ export const en = {
     lead: 'Browse our furniture by room. Every piece can be made to your size and finish — ask us about any of them.',
     all: 'All pieces',
     empty: 'No pieces in this room yet. Ask us — we can make it for you.',
+    show: { new: 'New', offer: 'On offer' },
+    emptyFilter: 'Nothing here right now. Try another room, or see all pieces.',
+    askTitle: 'Did not find your piece?',
+    askLead: 'Send us a photo or a size. We will make it for you in our workshop.',
   },
   product: {
     breadcrumb: 'Showroom',

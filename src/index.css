@@ -363,7 +363,7 @@
   .btn-sm { @apply h-11 px-5 text-sm; }
   .btn-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-ui transition-colors duration-200; }
   .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
-  .btn-outline { @apply border border-ink/25 bg-card text-ink hover:border-ink; }
+  .btn-outline { @apply border border-ink/25 bg-card text-ink hover:border-brand hover:bg-brand hover:text-white; }
   /* Second button on photos. Dark glass keeps the label readable on any picture. */
   .btn-glass { @apply border border-white/60 bg-night/45 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-night; }
   /* On photos and dark areas. */
@@ -380,9 +380,10 @@
   .arch-sm { border-top-right-radius: var(--arch-sm); }
 
   .chip {
-    @apply inline-flex h-11 items-center rounded-ui border border-ink/15 bg-card px-4 text-sm font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink;
+    @apply inline-flex h-11 items-center rounded-ui border border-ink/15 bg-card px-4 text-sm font-medium text-ink-soft transition-colors hover:border-brand hover:text-accent;
   }
   .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-page; }
+  .chip-brand[aria-current='page'] { @apply border-brand bg-brand text-white; }
 
   .tag { @apply inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-night; }
   .tag-brand { @apply bg-brand text-white; }
