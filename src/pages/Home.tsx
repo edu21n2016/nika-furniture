@@ -19,10 +19,11 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
-/** The rooms, four to a screen. */
+/** The rooms, at most four to a screen and shared evenly: five rooms are three and two. */
 function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
   const { t } = useLanguage()
-  const screens = Array.from({ length: Math.ceil(rooms.length / 4) }, (_, i) => rooms.slice(i * 4, i * 4 + 4))
+  const count = Math.ceil(rooms.length / 4)
+  const screens = Array.from({ length: count }, (_, i) => rooms.slice(Math.ceil((i * rooms.length) / count), Math.ceil(((i + 1) * rooms.length) / count)))
   return (
     <section className="section overflow-x-clip">
       <div className="container-site">
@@ -50,12 +51,23 @@ const SIDE_PLACES: Record<number, string[]> = {
 }
 const LEAD_PLACES: Record<number, string> = { 0: 'lg:col-span-3', 1: 'lg:col-span-2 lg:col-start-1' }
 
-/** The main piece under a picture lamp in the middle, with the others at both sides. */
+/** Most pieces in this section. The first featured piece is the main one. */
+const FEATURED_MAX = 9
+
+/**
+ * The main piece under a picture lamp in the middle, with up to four at both sides. When the shop
+ * features more, the rest stand in a row below, never one alone. Any number from 1 to 9 fills the section.
+ */
 function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
   const { t, pick } = useLanguage()
   const ref = useReveal<HTMLDivElement>()
-  const [lead, ...rest] = products.filter((product) => product.featured).slice(0, 5)
+  const [lead, ...rest] = products.filter((product) => product.featured).slice(0, FEATURED_MAX)
   if (!lead) return null
+  const sideCount = rest.length <= 4 ? rest.length : rest.length === 5 ? 2 : 4
+  const side = rest.slice(0, sideCount)
+  const below = rest.slice(sideCount)
+  // On phones and tablets the others stand two by two; an odd last one takes the full line.
+  const lastAlone = (index: number) => rest.length % 2 === 1 && index === rest.length - 1
   const roomOf = (product: Product) => rooms.find((room) => room.slug === product.room)
   return (
     <section className="section on-mist lamp-wall">
@@ -65,7 +77,7 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
           <p className="lead mt-4">{t.home.signatureLead}</p>
         </div>
         <div ref={ref} className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-[1fr_1.4fr_1fr] lg:grid-rows-[repeat(2,minmax(22rem,auto))] lg:gap-x-8">
-          <Link to={`/showroom/${lead.slug}`} className={`group relative col-span-2 flex flex-col lg:row-span-2 lg:row-start-1 ${LEAD_PLACES[rest.length] ?? 'lg:col-span-1 lg:col-start-2'}`}>
+          <Link to={`/showroom/${lead.slug}`} className={`group relative col-span-2 flex flex-col lg:row-span-2 lg:row-start-1 ${LEAD_PLACES[side.length] ?? 'lg:col-span-1 lg:col-start-2'}`}>
             <span aria-hidden="true" className="picture-lamp" />
             <div className="relative lg:flex lg:flex-1">
               <div className="media-frame media-zoom aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
@@ -84,11 +96,20 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
             </div>
             <ProductDetailsLine product={lead} />
           </Link>
-          {rest.map((product, index) => (
-            <div key={product.slug} className={SIDE_PLACES[rest.length][index]}>
-              <ProductCard product={product} room={roomOf(product)} fill sizes="(min-width: 1024px) 30vw, 50vw" />
+          {side.map((product, index) => (
+            <div key={product.slug} className={`${SIDE_PLACES[side.length][index]} ${lastAlone(index) ? 'max-lg:col-span-2' : ''}`}>
+              <ProductCard product={product} room={roomOf(product)} fill shape={lastAlone(index) ? 'aspect-[4/3]' : undefined} sizes="(min-width: 1024px) 30vw, 50vw" />
             </div>
           ))}
+          {below.length > 0 && (
+            <div className="contents lg:col-span-3 lg:row-start-3 lg:mt-4 lg:flex lg:gap-8">
+              {below.map((product, index) => (
+                <div key={product.slug} className={`min-w-0 lg:flex-1 ${lastAlone(sideCount + index) ? 'max-lg:col-span-2' : ''}`}>
+                  <ProductCard product={product} room={roomOf(product)} shape={`${lastAlone(sideCount + index) ? 'aspect-[4/3]' : 'aspect-[4/5]'} lg:aspect-auto lg:h-[22rem]`} sizes="(min-width: 1024px) 33vw, 50vw" />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <p className="mt-12 text-center">
           <Link to="/showroom" className="btn btn-outline">

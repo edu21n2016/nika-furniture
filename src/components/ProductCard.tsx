@@ -13,23 +13,25 @@ type Props = {
   sizes?: string
   /** Shape of the photo. */
   shape?: string
+  /** Width divided by height of the photo, instead of an aspect class in `shape`. */
+  ratio?: number
   /** On wide screens, stretch the photo so the card fills the height of its place. */
   fill?: boolean
 }
 
-export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', shape = 'aspect-[4/5]', fill = false }: Props) {
+export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', shape = 'aspect-[4/5]', ratio, fill = false }: Props) {
   const { pick } = useLanguage()
   const name = pick(product.name)
   return (
     <Link to={`/showroom/${product.slug}`} className={`group block ${fill ? 'lg:flex lg:h-full lg:flex-col' : ''}`}>
       <div className={`relative ${fill ? 'lg:flex lg:flex-1' : ''}`}>
-        <div className={`media-frame media-zoom ${shape} ${fill ? 'lg:aspect-auto lg:flex-1' : ''}`}>
+        <div className={`media-frame media-zoom ${shape} ${fill ? 'lg:aspect-auto lg:flex-1' : ''}`} style={ratio ? { aspectRatio: ratio } : undefined}>
           <Img photo={product.photos[0]} alt={name} sizes={sizes} className={fill ? 'lg:absolute lg:inset-0' : ''} />
           <ProductDetails product={product} />
           <ProductBadges product={product} />
         </div>
         <PhotoCaption>
-          <h3 className="h-title text-base transition-colors group-hover:text-accent sm:text-xl">{name}</h3>
+          <h3 className="h-title line-clamp-2 text-base transition-colors group-hover:text-accent sm:text-xl">{name}</h3>
         </PhotoCaption>
       </div>
       <div className="card-foot mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[15px]">

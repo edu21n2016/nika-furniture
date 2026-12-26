@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { FloatingContact } from './components/FloatingContact'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -14,12 +14,33 @@ import { Showroom } from './pages/Showroom'
 import { Videos } from './pages/Videos'
 
 function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
+  const back = useNavigationType() === 'POP'
+  const places = useRef(new Map<string, number>())
 
-  // New page → start at the top. Filter changes (?room=) keep the scroll position.
+  // New page → start at the top. The Back button returns to the same place, so a long showroom is not started again.
+  // Filter changes (?room=) keep the scroll position.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [pathname])
+    const top = back ? (places.current.get(key) ?? 0) : 0
+    window.scrollTo({ top, behavior: 'instant' })
+    // The page may still be growing: once more when its content is there.
+    const frame = top ? requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' })) : 0
+    return () => cancelAnimationFrame(frame)
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Remember the place on each page. The delay skips the jump when the page is just being replaced.
+  useEffect(() => {
+    let timer: number | undefined
+    const onScroll = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => places.current.set(key, window.scrollY), 100)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [key])
 
   return (
     // Product pages have a fixed contact bar on phones; leave room for it under the footer.

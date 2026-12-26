@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { AskSofa } from '../components/AskSofa'
+import { PieceRows } from '../components/PieceRows'
 import { Price } from '../components/Price'
 import { ProductCard } from '../components/ProductCard'
 import { CardSkeletons, ErrorState } from '../components/States'
@@ -13,6 +14,7 @@ import { useApi } from '../hooks/useApi'
 import { prefersReducedMotion } from '../components/wood/shared'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useLanguage } from '../i18n'
+import { ratioOf } from '../lib/photoRows'
 import { matchesQuery } from '../lib/search'
 
 const grid = 'grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
@@ -25,87 +27,50 @@ const SHOW = {
 type Show = keyof typeof SHOW
 const shows = Object.keys(SHOW) as Show[]
 
-type Place = { span: string; shape: string }
-
-/** On wide screens every row has one height, so a whole piece is always seen at once. */
-const ROW = 'lg:aspect-auto lg:h-[clamp(20rem,62vh,38rem)]'
-const TALL = `aspect-square sm:aspect-[4/5] ${ROW}`
-/** The last of three takes a full line on tablets, so no hole is left beside it. */
-const WIDE = `aspect-square sm:aspect-[8/5] ${ROW}`
-const PAIRS: Place[][] = [
-  [{ span: 'lg:col-span-7', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],
-  [{ span: 'lg:col-span-5', shape: TALL }, { span: 'lg:col-span-7', shape: TALL }],
-  [{ span: 'lg:col-span-8', shape: TALL }, { span: 'lg:col-span-4', shape: TALL }],
-  [{ span: 'lg:col-span-6', shape: TALL }, { span: 'lg:col-span-6', shape: TALL }],
-]
-const TRIOS: Place[][] = [
-  [{ span: 'lg:col-span-4 xl:col-span-3', shape: TALL }, { span: 'lg:col-span-4', shape: TALL }, { span: 'sm:col-span-2 lg:col-span-4 xl:col-span-5', shape: WIDE }],
-  [{ span: 'lg:col-span-4 xl:col-span-5', shape: TALL }, { span: 'lg:col-span-4 xl:col-span-3', shape: TALL }, { span: 'sm:col-span-2 lg:col-span-4', shape: WIDE }],
-]
-
-/** Rows of two and three take turns, and no piece is left alone at the end. Not for one piece alone. */
-function wallPlaces(count: number) {
-  const places: Place[] = []
-  let pairs = 0
-  let trios = 0
-  for (let left = count, pair = true; left > 1; pair = !pair) {
-    let size = Math.min(left, pair ? 2 : 3)
-    if (left - size === 1) size = size === 2 ? 3 : 2
-    places.push(...(size === 2 ? PAIRS[pairs++ % PAIRS.length] : TRIOS[trios++ % TRIOS.length]))
-    left -= size
-  }
-  return places
-}
-
-function Wall({ products, rooms }: { products: Product[]; /** Given when the cards should name their room. */ rooms?: Room[] }) {
+/** One piece alone. On wide screens its details stand beside the photo, so no side is empty. */
+function OnePiece({ product, room }: { product: Product; room?: Room }) {
   const { t, pick } = useLanguage()
-  const places = wallPlaces(products.length)
-  if (products.length === 1) {
-    // One piece alone: on wide screens its details stand beside the photo, so no side is empty.
-    const [product] = products
-    const rows = [
-      [t.product.material, product.material],
-      [t.product.dimensions, product.dimensions],
-      [t.product.finish, product.finish],
-    ] as const
-    return (
-      <div className="lg:grid lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-8 lg:[&_.card-foot]:hidden lg:[&_.hover-details]:hidden">
-          <ProductCard product={product} room={rooms?.find((room) => room.slug === product.room)} shape={WIDE} sizes="(min-width: 1024px) 66vw, 100vw" />
-        </div>
-        <div className="arch-sm hidden flex-col justify-center bg-mist p-8 lg:col-span-4 lg:flex xl:p-10">
-          <p className="h-title text-xl xl:text-2xl">{pick(product.summary)}</p>
-          <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
-            {rows.map(([label, value]) => (
-              <Fragment key={label}>
-                <dt className="text-ink-muted">{label}</dt>
-                <dd className="font-semibold">{pick(value)}</dd>
-              </Fragment>
-            ))}
-          </dl>
-          <Price product={product} className="mt-6 text-2xl" />
-          <Link to={`/showroom/${product.slug}`} className="btn btn-primary mt-6 self-start">
-            {t.common.viewPiece}
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  const tall = ratioOf(product.photos[0]) < 1.1
+  const rows = [
+    [t.product.material, product.material],
+    [t.product.dimensions, product.dimensions],
+    [t.product.finish, product.finish],
+  ] as const
   return (
-    <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
-      {products.map((product, index) => (
-        <div key={product.slug} className={places[index].span}>
-          <ProductCard product={product} room={rooms?.find((room) => room.slug === product.room)} shape={places[index].shape} sizes="(min-width: 1024px) 58vw, (min-width: 640px) 50vw, 100vw" />
-        </div>
-      ))}
+    <div className="lg:grid lg:grid-cols-12 lg:gap-8">
+      <div className={`${tall ? 'lg:col-span-5' : 'lg:col-span-8'} lg:[&_.card-foot]:hidden lg:[&_.hover-details]:hidden`}>
+        <ProductCard product={product} room={room} ratio={Math.max(0.9, ratioOf(product.photos[0]))} shape="w-full lg:h-[64vh] lg:min-h-80 lg:!aspect-auto" sizes="(min-width: 1024px) 66vw, 100vw" />
+      </div>
+      <div className={`arch-sm hidden flex-col justify-center bg-mist p-8 lg:flex xl:p-10 ${tall ? 'lg:col-span-7' : 'lg:col-span-4'}`}>
+        <p className="h-title text-xl xl:text-2xl">{pick(product.summary)}</p>
+        <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
+          {rows.map(([label, value]) => (
+            <Fragment key={label}>
+              <dt className="text-ink-muted">{label}</dt>
+              <dd className="font-semibold">{pick(value)}</dd>
+            </Fragment>
+          ))}
+        </dl>
+        <Price product={product} className="mt-6 text-2xl" />
+        <Link to={`/showroom/${product.slug}`} className="btn btn-primary mt-6 self-start">
+          {t.common.viewPiece}
+        </Link>
+      </div>
     </div>
   )
 }
+
+/** Pieces shown at first, and added by each press of "Show more". */
+const PAGE = 12
+/** How many are open on each visited address, so the Back button returns to the same place. */
+const opened = new Map<string, number>()
 
 export function Showroom() {
   const { t, pick } = useLanguage()
   const [params, setParams] = useSearchParams()
   const { hash, key: locationKey } = useLocation()
+  // The Back button returns to the old place instead (see App.tsx).
+  const toSearch = useNavigationType() !== 'POP' && hash === '#results'
   const resultsRef = useRef<HTMLElement>(null)
   const fieldRef = useRef<HTMLInputElement>(null)
   const rooms = useApi(getRooms)
@@ -126,17 +91,17 @@ export function Showroom() {
 
   // The Search button in the header ends with #results: the search bar is ready to type at once, and the page goes to it when the pieces are there.
   useEffect(() => {
-    if (hash !== '#results') return
+    if (!toSearch) return
     fieldRef.current?.focus({ preventScroll: true })
     // The bar stretches open from its right end.
     if (!prefersReducedMotion()) fieldRef.current?.form?.animate({ clipPath: ['inset(0 0 0 72%)', 'inset(0)'] }, { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' })
-  }, [hash, locationKey])
+  }, [toSearch, locationKey])
   const loaded = Boolean(products.data)
   useEffect(() => {
-    if (hash !== '#results' || !loaded) return undefined
+    if (!toSearch || !loaded) return undefined
     const frame = requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: 'instant' }))
     return () => cancelAnimationFrame(frame)
-  }, [hash, locationKey, loaded])
+  }, [toSearch, locationKey, loaded])
 
   // The field keeps its own text: the address updates a moment later, which would drop letters typed quickly.
   const [text, setText] = useState(query)
@@ -171,6 +136,10 @@ export function Showroom() {
     })),
   ]
   const searching = Boolean(query.trim())
+  const [, redraw] = useState(0)
+  const open = opened.get(locationKey) ?? PAGE
+  // Never leave only one or two behind the button.
+  const limit = visible && visible.length <= open + 3 ? visible.length : open
 
   return (
     <>
@@ -256,7 +225,27 @@ export function Showroom() {
               <AskSofa message={searching ? t.contact.searchMessage(query.trim()) : undefined} note={searching ? t.search.noResults(query.trim()) : show ? t.showroom.emptyFilter : t.showroom.empty} />
             </div>
           ) : (
-            <Wall products={visible} rooms={activeRoom ? undefined : rooms.data} />
+            <>
+              {visible.length === 1 ? (
+                <OnePiece product={visible[0]} room={rooms.data.find((room) => room.slug === visible[0].room)} />
+              ) : (
+                <PieceRows products={visible} rooms={activeRoom ? undefined : rooms.data} limit={limit} />
+              )}
+              {visible.length > limit && (
+                <p className="mt-12 text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      opened.set(locationKey, limit + PAGE)
+                      redraw((value) => value + 1)
+                    }}
+                    className="btn btn-outline"
+                  >
+                    {t.showroom.showMore}
+                  </button>
+                </p>
+              )}
+            </>
           )}
         </div>
       </section>

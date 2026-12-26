@@ -11,6 +11,9 @@ export type Localized = Record<Lang, string>
 export type Photo = {
   src: string
   srcSm?: string
+  /** Size in pixels, saved when the photo is uploaded. The pages use it to show photos of any shape without cutting them. */
+  width?: number
+  height?: number
   alt?: Localized
 }
 

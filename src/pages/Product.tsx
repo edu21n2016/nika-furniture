@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
@@ -8,13 +8,17 @@ import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
 import { SectionHeading } from '../components/SectionHeading'
+import { ShareButton } from '../components/ShareButton'
 import { ErrorState } from '../components/States'
+import { WoodFrame } from '../components/wood/WoodFrame'
+import { WoodSample } from '../components/WoodSample'
 import { site } from '../config/site'
 import { getProduct, getProducts, getRooms } from '../data/api'
 import type { Product as ProductType, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useLanguage } from '../i18n'
+import { ratioOf } from '../lib/photoRows'
 
 type Slide = { type: 'photo'; index: number } | { type: 'video' }
 
@@ -27,42 +31,72 @@ function Gallery({ product }: { product: ProductType }) {
   const current = slides[active]
   const step = (delta: number) => setActive((value) => (value + delta + slides.length) % slides.length)
 
-  return (
-    <div>
-      <div
-        className="media-frame group relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-auto lg:h-[clamp(24rem,calc(100svh-14.5rem),50rem)]"
-        tabIndex={slides.length > 1 ? 0 : undefined}
-        aria-roledescription="carousel"
-        aria-label={name}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowLeft') step(-1)
-          if (event.key === 'ArrowRight') step(1)
-        }}
-      >
-        {current.type === 'video' && product.video ? (
-          <video src={product.video.src} poster={product.video.poster?.src ?? product.photos[0]?.src} controls playsInline preload="metadata" className="bg-black object-contain" />
-        ) : (
-          <>
-            <Img key={active} photo={product.photos[current.type === 'photo' ? current.index : 0]} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className="animate-fade-in" />
-            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="btn-icon absolute right-3 top-3 bg-card hover:bg-mist-deep">
-              <Expand size={16} />
-            </button>
-          </>
-        )}
-        {slides.length > 1 && (
-          <>
-            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="btn-icon absolute bottom-3 right-[3.75rem] bg-card hover:bg-mist-deep">
-              <ArrowLeft size={18} />
-            </button>
-            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="btn-icon absolute bottom-3 right-3 bg-card hover:bg-mist-deep">
-              <ArrowRight size={18} />
-            </button>
-          </>
-        )}
-      </div>
+  const photo = product.photos[current.type === 'photo' ? current.index : 0]
+  // A tall photo is shown whole, with a soft copy of itself filling the sides.
+  const tall = ratioOf(photo) < 1.15
+  const touchX = useRef<number | null>(null)
+  const stripRef = useRef<HTMLDivElement>(null)
 
+  // Keep the chosen small photo in view when there are many.
+  useEffect(() => {
+    const strip = stripRef.current
+    const thumb = strip?.children[active] as HTMLElement | undefined
+    if (strip && thumb) strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2, behavior: 'smooth' })
+  }, [active])
+
+  return (
+    <div className="min-w-0">
+      <WoodFrame>
+        <div
+          className="media-frame group relative aspect-[5/4] sm:max-lg:aspect-[3/2] flat:!max-h-[calc(100svh-170px)] flat:w-full lg:max-h-[clamp(22rem,calc(100svh-15.5rem),46rem)] lg:w-full"
+          tabIndex={slides.length > 1 ? 0 : undefined}
+          aria-roledescription="carousel"
+          aria-label={name}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') step(-1)
+            if (event.key === 'ArrowRight') step(1)
+          }}
+          onTouchStart={(event) => {
+            touchX.current = event.touches.length === 1 ? event.touches[0].clientX : null
+          }}
+          onTouchEnd={(event) => {
+            const moved = touchX.current === null ? 0 : event.changedTouches[0].clientX - touchX.current
+            touchX.current = null
+            if (slides.length > 1 && current.type === 'photo' && Math.abs(moved) > 50) step(moved < 0 ? 1 : -1)
+          }}
+        >
+          {current.type === 'video' && product.video ? (
+            <video src={product.video.src} poster={product.video.poster?.src ?? product.photos[0]?.src} controls playsInline preload="metadata" className="bg-black !object-contain" />
+          ) : (
+            <>
+              {tall && <img src={photo.srcSm ?? photo.src} alt="" aria-hidden="true" className="absolute inset-0 scale-110 opacity-70 blur-xl" />}
+              <Img key={active} photo={photo} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className={`relative animate-fade-in ${tall ? '!object-contain' : ''}`} />
+              <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="btn-icon absolute left-3 top-3 bg-card hover:bg-brand hover:text-white">
+                <Expand size={16} />
+              </button>
+            </>
+          )}
+          {slides.length > 1 && (
+            <div className={`absolute right-3 flex items-center gap-2 ${current.type === 'video' ? 'bottom-16' : 'bottom-3'}`}>
+              <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="btn-icon bg-card hover:bg-brand hover:text-white">
+                <ArrowLeft size={18} />
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="btn-icon bg-card hover:bg-brand hover:text-white">
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          )}
+          {slides.length > 1 && current.type === 'photo' && (
+            <p aria-hidden="true" className="absolute bottom-3 left-3 rounded-ui bg-night/70 px-3 py-1.5 text-sm font-semibold tabular-nums text-white">
+              {active + 1} / {slides.length}
+            </p>
+          )}
+        </div>
+      </WoodFrame>
+
+      {/* One line that scrolls sideways, however many photos there are. */}
       {slides.length > 1 && (
-        <div className="mt-3 grid grid-cols-5 gap-3 lg:flex">
+        <div ref={stripRef} className="relative mt-2 flex gap-2.5 overflow-x-auto p-1 [scrollbar-width:thin] sm:mt-3">
           {slides.map((slide, index) => (
             <button
               key={slide.type === 'photo' ? slide.index : 'video'}
@@ -70,7 +104,7 @@ function Gallery({ product }: { product: ProductType }) {
               onClick={() => setActive(index)}
               aria-label={slide.type === 'video' ? t.product.video : t.product.photo(index + 1, slides.length)}
               aria-current={index === active}
-              className={`media-frame relative aspect-square lg:h-20 ring-offset-2 ring-offset-page transition ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
+              className={`media-frame relative h-14 w-14 shrink-0 ring-offset-2 ring-offset-page transition sm:h-20 sm:w-20 ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
             >
               <Img photo={slide.type === 'photo' ? product.photos[slide.index] : product.video?.poster ?? product.photos[0]} alt="" sizes="120px" />
               {slide.type === 'video' && (
@@ -95,56 +129,44 @@ function Gallery({ product }: { product: ProductType }) {
 function Details({ product, room }: { product: ProductType; room?: Room }) {
   const { t, pick } = useLanguage()
   const name = pick(product.name)
-  const rows: Array<[string, string]> = [
-    [t.product.material, pick(product.material)],
-    [t.product.dimensions, pick(product.dimensions)],
-    [t.product.finish, pick(product.finish)],
-    [t.product.madeIn, t.product.madeInValue],
-  ]
   const url = `${site.url}/showroom/${product.slug}`
 
   return (
-    <div className="lg:sticky lg:top-28">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
-        <Link to="/showroom" className="-my-3 py-3 transition hover:text-ink">
-          {t.product.breadcrumb}
-        </Link>
-        {room && (
-          <>
-            <ChevronRight size={14} />
-            <Link to={`/showroom?room=${room.slug}`} className="-my-3 py-3 transition hover:text-ink">
-              {pick(room.name)}
-            </Link>
-          </>
-        )}
-      </nav>
-
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <ProductBadges product={product} onPhoto={false} />
-        {product.madeToOrder && <span className="tag bg-mist text-ink">{t.common.madeToOrder}</span>}
+    <div className="min-w-0 lg:max-xl:sticky lg:top-28">
+      <div className="flex items-start justify-between gap-4">
+        <nav aria-label="Breadcrumb" className="flex min-h-11 flex-wrap items-center gap-1.5 text-sm text-ink-muted">
+          <Link to="/showroom" className="-my-3 py-3 transition hover:text-ink">
+            {t.product.breadcrumb}
+          </Link>
+          {room && (
+            <>
+              <ChevronRight size={14} aria-hidden="true" />
+              <Link to={`/showroom?room=${room.slug}`} className="-my-3 py-3 transition hover:text-ink">
+                {pick(room.name)}
+              </Link>
+            </>
+          )}
+        </nav>
+        <ShareButton name={name} url={url} />
       </div>
-      <h1 className="h-display mt-4 text-4xl sm:text-5xl">{name}</h1>
-      <Price product={product} className="mt-4 text-2xl" />
-      <p className="lead mt-6">{pick(product.description)}</p>
 
-      <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-6 py-3.5 text-sm">
-            <dt className="text-ink-muted">{label}</dt>
-            <dd className="text-right font-medium text-ink">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {product.madeToOrder && <p className="mt-4 text-sm text-ink-muted">{t.product.madeToOrderNote}</p>}
-      {product.offer && <p className="mt-4 rounded-ui bg-brand-soft px-4 py-3 text-sm text-accent">{t.product.offerNote(product.offer.percent)}</p>}
-
-      <div className="mt-10 bg-mist p-6 sm:p-8">
-        <h2 className="h-title text-2xl">{t.product.askTitle}</h2>
-        <p className="mt-2 text-sm leading-6 text-ink-muted">{t.product.askLead}</p>
-        <div className="mt-6">
-          <ContactActions message={t.contact.productMessage(name, url)} subject={name} channels={['call', 'telegram', 'whatsapp', 'email']} />
+      <h1 className="h-display wood-text mt-3 text-3xl sm:text-5xl lg:mt-5">{name}</h1>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-5">
+        <Price product={product} className="text-2xl sm:text-3xl" />
+        <div className="flex flex-wrap items-center gap-2">
+          <ProductBadges product={product} onPhoto={false} />
+          {product.madeToOrder && <span className="tag bg-mist text-ink">{t.common.madeToOrder}</span>}
         </div>
       </div>
+
+      {/* Phones and tablets have the same buttons in a bar at the bottom of the screen. */}
+      <div className="mt-7 hidden lg:block">
+        <h2 className="h-title mb-3 text-lg">{t.product.askTitle}</h2>
+        <ContactActions message={t.contact.productMessage(name, url)} subject={name} channels={['call', 'telegram', 'whatsapp', 'email']} />
+      </div>
+
+      <p className="lead mt-5 sm:mt-7">{pick(product.description)}</p>
+      {product.offer && <p className="mt-5 rounded-ui bg-brand-soft px-4 py-3 text-sm text-accent">{product.priceBirr ? t.product.offerNote(product.offer.percent) : t.product.offerNoteNoPrice}</p>}
     </div>
   )
 }
@@ -201,9 +223,17 @@ export function Product() {
   const name = pick(item.name)
   return (
     <>
-      <article className="container-site grid gap-10 pb-20 pt-24 sm:pt-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-28">
-        <Gallery key={item.slug} product={item} />
-        <Details product={item} room={room} />
+      {/* The wood sample stands under the photos on small laptops and sideways phones, and under the words on wide screens, so no side is empty. */}
+      <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 xl:grid-rows-[auto_1fr] gap-x-10 gap-y-4 pb-16 pt-[84px] sm:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-24 lg:pt-24 xl:gap-x-16">
+        <div className="min-w-0 xl:row-span-2">
+          <Gallery key={item.slug} product={item} />
+        </div>
+        <div className="min-w-0 flat:row-span-2 lg:row-span-2 xl:row-span-1">
+          <Details product={item} room={room} />
+        </div>
+        <div>
+          <WoodSample product={item} />
+        </div>
       </article>
 
       {related.length > 0 && room && (
