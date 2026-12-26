@@ -8,7 +8,7 @@ export function ProductBadges({ product, onPhoto = true }: { product: Product; o
   return (
     <div className={`flex flex-wrap gap-1.5 ${onPhoto ? 'absolute left-3 top-3' : ''}`}>
       {product.offer && <span className="tag tag-brand">{t.common.offer(product.offer.percent)}</span>}
-      {product.tag && <span className={`tag ${onPhoto ? '' : 'bg-mist'}`}>{t.common.tag[product.tag]}</span>}
+      {product.tag && <span className={`tag ${onPhoto ? '' : 'bg-mist text-ink'}`}>{t.common.tag[product.tag]}</span>}
     </div>
   )
 }

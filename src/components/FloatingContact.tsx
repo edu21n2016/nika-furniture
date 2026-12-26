@@ -17,14 +17,14 @@ export function FloatingContact() {
   if (pathname === '/contact' || pathname.startsWith('/showroom/')) return null
 
   const message = t.contact.generalMessage
-  const item = 'flex h-12 items-center gap-3 rounded-ui bg-white pl-4 pr-5 text-sm font-medium text-ink shadow-lift'
+  const item = 'flex h-12 items-center gap-3 rounded-ui bg-card pl-4 pr-5 text-sm font-medium text-ink shadow-lift'
 
   return (
     <div className="fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2 lg:hidden">
       {open && (
         <div className="flex animate-fade-up flex-col items-end gap-2">
           <a href={telLink()} className={item}>
-            <Phone size={18} className="text-brand" /> {t.contact.call}
+            <Phone size={18} className="text-accent" /> {t.contact.call}
           </a>
           <a href={telegramLink()} target="_blank" rel="noreferrer" onClick={() => void copyText(message)} className={item}>
             <TelegramIcon className="text-[#229ED9]" /> {t.contact.telegram}

@@ -23,7 +23,7 @@ export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, 
           <ProductBadges product={product} />
         </div>
         <PhotoCaption>
-          <h3 className="h-title text-lg transition-colors group-hover:text-brand sm:text-xl">{name}</h3>
+          <h3 className="h-title text-lg transition-colors group-hover:text-accent sm:text-xl">{name}</h3>
         </PhotoCaption>
       </div>
       <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[15px]">

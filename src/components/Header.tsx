@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Globe, Menu, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Globe, Menu, Moon, Sun, X } from 'lucide-react'
 import { getRooms } from '../data/api'
 import type { Lang } from '../data/types'
 import { useApi } from '../hooks/useApi'
+import { useTheme } from '../hooks/useTheme'
 import { useLanguage } from '../i18n'
 import { ContactActions } from './ContactActions'
 import { HeaderSearch } from './HeaderSearch'
@@ -18,10 +19,22 @@ function LanguageSwitch() {
       type="button"
       lang={other}
       onClick={() => setLang(other)}
-      className="flex h-11 items-center gap-2 rounded-ui px-3 font-label text-[15px] font-semibold text-ink transition-colors hover:bg-mist hover:text-brand"
+      className="flex h-11 items-center gap-2 rounded-ui px-3 font-label text-[15px] font-semibold text-ink transition-colors hover:bg-mist hover:text-accent"
     >
       <Globe size={19} aria-hidden="true" />
       {other === 'am' ? 'አማርኛ' : 'English'}
+    </button>
+  )
+}
+
+/** Shows the theme it switches to: a moon in light mode, a sun in dark mode. */
+function ThemeSwitch({ className = '' }: { className?: string }) {
+  const { t } = useLanguage()
+  const { theme, toggle } = useTheme()
+  const label = theme === 'dark' ? t.nav.lightMode : t.nav.darkMode
+  return (
+    <button type="button" onClick={toggle} aria-label={label} title={label} className={`btn-icon text-ink hover:bg-mist hover:text-accent ${className}`}>
+      {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
     </button>
   )
 }
@@ -86,15 +99,15 @@ export function Header() {
 
   return (
     <>
-      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[70] rounded-ui bg-ink px-4 py-2 text-sm text-white">
+      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[70] rounded-ui bg-night px-4 py-2 text-sm text-white">
         {t.nav.skip}
       </a>
       <header className="fixed inset-x-0 top-0 z-50">
         {/* White only behind the bar itself, so the glass menu below can show the page through it. */}
-        <div className={`bg-white transition-shadow duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}>
+        <div className={`bg-page transition-shadow dark:border-b dark:border-ink/10 duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}>
           <nav className="container-site relative flex h-[72px] items-center justify-between gap-6 lg:h-20">
             <Link to="/" aria-label="ANIKA — home" className="shrink-0">
-              <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="h-11 w-auto lg:h-12" />
+              <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="logo-mark h-11 w-auto lg:h-12" />
             </Link>
 
             <div className="hidden items-center gap-2 lg:flex">
@@ -126,7 +139,11 @@ export function Header() {
 
             <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-5">
               <HeaderSearch />
-              <LanguageSwitch />
+              <div className="flex items-center lg:gap-1">
+                <LanguageSwitch />
+                {/* Very narrow phones have it in the menu instead. */}
+                <ThemeSwitch className="hidden min-[350px]:grid" />
+              </div>
               <Link to="/contact" className="btn btn-sm btn-primary hidden rounded-tr-[16px] lg:inline-flex">
                 {t.nav.cta}
               </Link>
@@ -149,7 +166,7 @@ export function Header() {
           <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden px-8 pt-3 lg:block">
             <div className="glass-sheet mx-auto grid max-w-[1516px] animate-fade-in grid-cols-[minmax(0,1fr)_minmax(0,3.6fr)] gap-10 p-7 xl:px-16 xl:py-8">
               <div className="flex flex-col items-start justify-between gap-8">
-                <p className="h-display text-4xl font-extrabold text-[#3b1f0e] xl:text-[2.75rem]">{t.nav.browseRooms}</p>
+                <p className="h-display text-4xl font-extrabold text-[#3b1f0e] dark:text-ink xl:text-[2.75rem]">{t.nav.browseRooms}</p>
                 <Link to="/showroom" className="btn btn-primary">
                   {t.nav.allPieces} <ArrowRight size={18} />
                 </Link>
@@ -174,7 +191,7 @@ export function Header() {
 
       {/* Mobile menu. */}
       {menuOpen && (
-        <div id="mobile-menu" className="fixed inset-0 z-40 overflow-y-auto bg-white pt-[72px] lg:hidden">
+        <div id="mobile-menu" className="fixed inset-0 z-40 overflow-y-auto bg-page pt-[72px] lg:hidden">
           <div className="container-site animate-fade-up pb-10 pt-6">
             <nav className="flex flex-col">
               {[{ to: '/', label: t.nav.home }, ...links].map((link) => (
@@ -182,7 +199,7 @@ export function Header() {
                   key={link.to}
                   to={link.to}
                   end={link.to === '/'}
-                  className={({ isActive }) => `flex items-center justify-between border-b border-ink/[.08] py-4 h-title text-2xl ${isActive ? 'text-brand' : 'text-ink'}`}
+                  className={({ isActive }) => `flex items-center justify-between border-b border-ink/[.08] py-4 h-title text-2xl ${isActive ? 'text-accent' : 'text-ink'}`}
                 >
                   {link.label}
                   <ArrowRight size={18} className="text-ink-muted" />
@@ -201,6 +218,7 @@ export function Header() {
                 </div>
               </div>
             )}
+            <ThemeSwitch className="mt-6 border border-ink/15 min-[350px]:hidden" />
             <div className="mt-10">
               <ContactActions channels={['call', 'telegram', 'whatsapp']} />
             </div>

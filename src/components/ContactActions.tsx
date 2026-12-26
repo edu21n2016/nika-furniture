@@ -67,16 +67,16 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
                 onClick={item.onClick}
                 target={item.external ? '_blank' : undefined}
                 rel={item.external ? 'noreferrer' : undefined}
-                className="group flex items-center gap-4 rounded-ui border border-ink/15 bg-white p-5 transition-colors hover:border-ink"
+                className="group flex items-center gap-4 rounded-ui border border-ink/15 bg-card p-5 transition-colors hover:border-ink"
               >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-ui bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-ui bg-brand-soft text-accent transition group-hover:bg-brand group-hover:text-white">
                   {icons[channel]}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium text-ink">{item.title}</span>
                   <span className="mt-0.5 block truncate text-sm text-ink-muted">{item.detail}</span>
                 </span>
-                <ArrowUpRight size={18} className="text-ink-muted transition group-hover:text-brand" />
+                <ArrowUpRight size={18} className="text-ink-muted transition group-hover:text-accent" />
               </a>
             )
           })}

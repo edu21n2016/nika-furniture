@@ -38,13 +38,13 @@ export function Dialog({ label, onClose, children, className = '' }: Props) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className={`m-auto max-h-[92svh] w-[min(100%-2rem,1100px)] overflow-visible bg-transparent p-0 backdrop:bg-ink/85 open:animate-fade-in ${className}`}
+      className={`m-auto max-h-[92svh] w-[min(100%-2rem,1100px)] overflow-visible bg-transparent p-0 backdrop:bg-night/85 open:animate-fade-in ${className}`}
     >
       <button
         type="button"
         onClick={onClose}
         aria-label={t.common.close}
-        className="btn-icon absolute -top-12 right-0 bg-white text-ink hover:bg-mist-deep"
+        className="btn-icon absolute -top-12 right-0 bg-white text-night hover:bg-white/85"
       >
         <X size={20} />
       </button>

@@ -21,6 +21,8 @@ export const en = {
     skip: 'Skip to content',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    darkMode: 'Switch to dark mode',
+    lightMode: 'Switch to light mode',
     allPieces: 'All pieces',
     browseRooms: 'Browse by room',
     language: 'Language',
@@ -185,7 +187,6 @@ export const en = {
   },
   footer: {
     statement: 'Made by hand in Addis Ababa, built to stay for generations.',
-    tagline: 'Solid-wood furniture, made by hand in Addis Ababa.',
     explore: 'Explore',
     rooms: 'Rooms',
     visit: 'Visit us',

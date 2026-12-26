@@ -16,3 +16,11 @@ export function drawChip(context: CanvasRenderingContext2D, density: number, x: 
   context.setTransform(cos, sin, -sin, cos, x * density, y * density)
   context.fillRect(-length / 2, -thickness / 2, length, thickness)
 }
+
+export const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = reject
+    image.src = src
+  })

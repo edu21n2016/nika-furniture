@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Set the theme before the first paint. Same key and colours as src/hooks/useTheme.ts.
+      (function () {
+        var saved = null
+        try { saved = localStorage.getItem('anika-theme') } catch (e) {}
+        if (saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').content = '#17110d'
+        }
+      })()
+    </script>
     <title>ANIKA Furniture &amp; Wood Work — Addis Ababa</title>
     <meta name="description" content="ANIKA is a furniture and woodwork studio in Addis Ababa. Visit the showroom, watch the workshop and ask about handmade solid-wood pieces." />
     <link rel="icon" type="image/png" href="/favicon.png" />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../i18n'
-import { clamp, drawChip, pixelDensity, prefersReducedMotion, random } from './shared'
+import { clamp, drawChip, loadImage, pixelDensity, prefersReducedMotion, random } from './shared'
 
 const SEEN_KEY = 'anika-intro-seen'
 const LOGO_RATIO = 786 / 900
@@ -46,14 +46,6 @@ function markSeen() {
     // Not remembered; the intro plays again next visit.
   }
 }
-
-const loadImage = (src: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => resolve(image)
-    image.onerror = reject
-    image.src = src
-  })
 
 /**
  * First visit to the home page: wood dust blows in from every side and settles into
@@ -110,6 +102,12 @@ export function WoodIntro() {
       c.fillText(tagline, artWidth / 2, logoHeight + textSize * 1.9)
       c.globalCompositeOperation = 'source-in'
       c.drawImage(grain, 0, 0, artWidth, artHeight)
+      if (document.documentElement.classList.contains('dark')) {
+        // Pale maple letters, readable on the dark page.
+        c.globalCompositeOperation = 'source-atop'
+        c.fillStyle = 'rgba(252, 220, 176, .75)'
+        c.fillRect(0, 0, artWidth, artHeight)
+      }
       c.globalCompositeOperation = 'source-over'
       c.drawImage(logo, (artWidth - logoWidth) / 2, 0, logoWidth, logoHeight)
       return { art, c }
@@ -245,7 +243,7 @@ export function WoodIntro() {
         markSeen()
         setActive(false)
       }}
-      className={`fixed inset-0 z-[100] transition-colors duration-700 ${leaving ? 'bg-transparent' : 'bg-white'}`}
+      className={`fixed inset-0 z-[100] transition-colors duration-700 ${leaving ? 'bg-transparent' : 'bg-page'}`}
     >
       <canvas ref={canvasRef} aria-hidden="true" className="h-full w-full" />
       <button type="button" className={`btn btn-sm btn-outline absolute bottom-6 right-6 transition-opacity ${leaving ? 'opacity-0' : ''}`}>

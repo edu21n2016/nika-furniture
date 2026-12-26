@@ -83,7 +83,7 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
               </div>
             ))}
             {/* Shade only where the words are, so the furniture stays bright. */}
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/45 via-45% to-transparent to-80% lg:bg-gradient-to-tr lg:from-ink/90 lg:via-ink/40 lg:via-35% lg:to-transparent lg:to-60%" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night/90 via-night/45 via-45% to-transparent to-80% lg:bg-gradient-to-tr lg:from-night/90 lg:via-night/40 lg:via-35% lg:to-transparent lg:to-60%" />
           </>
         )}
 

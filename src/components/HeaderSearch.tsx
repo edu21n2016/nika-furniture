@@ -67,7 +67,7 @@ export function HeaderSearch() {
           role="search"
           onSubmit={submit}
           onKeyDown={(event) => event.key === 'Escape' && close()}
-          className="search-bar absolute inset-x-4 top-1/2 z-10 -translate-y-1/2 sm:inset-x-6 lg:inset-x-auto lg:right-0 lg:w-60 xl:w-[300px] 2xl:w-[370px]"
+          className="search-bar absolute inset-x-4 top-1/2 z-10 -translate-y-1/2 sm:inset-x-6 lg:inset-x-auto lg:right-0 lg:w-52 xl:w-[300px] 2xl:w-[370px]"
         >
           <input
             autoFocus

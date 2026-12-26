@@ -89,7 +89,7 @@ function InquiryForm() {
   })
   const error = (key: keyof Form) =>
     errors[key] && (
-      <p id={`inquiry-${key}-error`} className="mt-1.5 text-xs text-brand">
+      <p id={`inquiry-${key}-error`} className="mt-1.5 text-xs text-accent">
         {errors[key]}
       </p>
     )
@@ -134,7 +134,7 @@ function InquiryForm() {
         {error('message')}
       </div>
       {status === 'failed' && (
-        <p role="alert" className="rounded-ui bg-brand-soft px-4 py-3 text-sm text-brand-dark">
+        <p role="alert" className="rounded-ui bg-brand-soft px-4 py-3 text-sm text-accent">
           {t.contactPage.sendFailed}
         </p>
       )}
@@ -157,21 +157,21 @@ export function Contact() {
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <div>
             <ContactActions variant="cards" />
-            <div className="mt-10 overflow-hidden border border-ink/15 bg-white">
-              <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-64 w-full border-0 grayscale" />
+            <div className="mt-10 overflow-hidden border border-ink/15 bg-card">
+              <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-64 w-full border-0 map" />
               <div className="grid gap-5 p-6 sm:grid-cols-2">
                 <div className="flex gap-3">
-                  <MapPin size={18} className="mt-0.5 shrink-0 text-brand" />
+                  <MapPin size={18} className="mt-0.5 shrink-0 text-accent" />
                   <div>
                     <p className="text-xs text-ink-muted">{t.contactPage.address}</p>
                     <p className="mt-1 text-sm font-medium text-ink">{pick(site.address)}</p>
-                    <a href={mapLink} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-brand underline-offset-4 hover:underline">
+                    <a href={mapLink} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
                       {t.contactPage.openMap}
                     </a>
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <Clock size={18} className="mt-0.5 shrink-0 text-brand" />
+                  <Clock size={18} className="mt-0.5 shrink-0 text-accent" />
                   <div>
                     <p className="text-xs text-ink-muted">{t.contactPage.hours}</p>
                     <p className="mt-1 text-sm font-medium text-ink">{pick(site.hours)}</p>

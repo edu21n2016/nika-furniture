@@ -53,7 +53,7 @@ export function About() {
           <SectionHeading title={t.about.valuesTitle} />
           <div ref={valuesRef} className="reveal grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
             {t.about.values.map((value) => (
-              <article key={value.title} className="bg-white p-8 sm:p-10">
+              <article key={value.title} className="bg-card p-8 sm:p-10">
                 <h3 className="h-title text-2xl">{value.title}</h3>
                 <p className="mt-3 text-[15px] leading-7 text-ink-muted">{value.text}</p>
               </article>
@@ -69,7 +69,7 @@ export function About() {
           <ol ref={processRef} className="reveal grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {t.about.process.map((step, index) => (
               <li key={step.title}>
-                <span className="text-3xl font-bold text-brand">{index + 1}</span>
+                <span className="text-3xl font-bold text-accent">{index + 1}</span>
                 <h3 className="mt-4 text-lg font-semibold text-ink">{step.title}</h3>
                 <p className="mt-2 text-[15px] leading-7 text-ink-muted">{step.text}</p>
               </li>

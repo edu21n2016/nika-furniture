@@ -10,15 +10,38 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* Theme colours as r g b, used through tailwind.config.js. */
+    --page: 255 255 255;
+    --card: 255 255 255;
+    --ink: 22 22 22;
+    --ink-soft: 59 59 59;
+    --ink-muted: 102 102 102;
+    --mist: 244 244 244;
+    --mist-deep: 230 230 230;
+    --accent: 169 43 44;
+    --brand-soft: 248 235 235;
     --title-tracking: -.025em;
     --display-leading: 1.02;
     --title-leading: 1.2;
     --lead-leading: 1.65;
     /* Colour behind the content; photo captions are cut out in it. */
-    --surface: #fff;
+    --surface: rgb(var(--page));
     /* The logo's arch: one large rounded top-right corner. */
     --arch: clamp(4rem, 13vw, 12rem);
     --arch-sm: clamp(2.75rem, 6vw, 5.5rem);
+  }
+  /* Dark: a room of dark walnut. Warm espresso surfaces, cream words, and a lighter red where red is text. */
+  .dark {
+    color-scheme: dark;
+    --page: 23 17 13;
+    --card: 35 26 20;
+    --ink: 245 236 224;
+    --ink-soft: 217 204 188;
+    --ink-muted: 174 158 141;
+    --mist: 38 29 23;
+    --mist-deep: 54 42 34;
+    --accent: 240 138 128;
+    --brand-soft: 68 30 27;
   }
   /* Ethiopic letters are taller and need air: more line height, no tightening. */
   :lang(am) {
@@ -31,11 +54,11 @@
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     min-width: 320px;
-    @apply bg-white font-sans text-ink antialiased;
+    @apply bg-page font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
   }
   ::selection { @apply bg-brand text-white; }
-  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-white; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-page; }
   img, video { @apply block max-w-full; }
 }
 
@@ -48,6 +71,7 @@
   .h-display { @apply font-bold text-ink; text-wrap: balance; letter-spacing: var(--title-tracking); line-height: var(--display-leading); }
   /* Looks like --surface on white, but lets the drifting dust show through. */
   .on-mist { background: rgba(22, 22, 22, .047); --surface: #f4f4f4; }
+  .dark .on-mist { background: rgba(255, 238, 220, .04); --surface: #201a15; }
 
   /* ── Wood (images made by `npm run wood`) ── */
   /* Headings cut from wood: grain inside the letters, a dark lower edge for thickness.
@@ -65,6 +89,16 @@
       -webkit-background-clip: text;
       background-clip: text;
       filter: drop-shadow(0 1px 0 #3b1f0e) drop-shadow(0 1px 0 #3b1f0e) drop-shadow(0 3px 3px rgba(59, 31, 14, .28));
+    }
+  }
+  .dark .wood-text { color: #f3d9b4; }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    /* Pale maple on dark: the brown grain alone would disappear. */
+    .dark .wood-text {
+      color: transparent;
+      background-image: linear-gradient(rgba(255, 232, 202, .72), rgba(246, 208, 160, .62)), url('/media/wood/grain.webp');
+      background-size: auto, 1000px auto;
+      filter: drop-shadow(0 2px 0 rgba(10, 5, 2, .9));
     }
   }
   @media (forced-colors: active) { .wood-text { color: CanvasText; background: none; filter: none; } }
@@ -106,7 +140,7 @@
   .wood-frame-inner::after { content: ''; @apply pointer-events-none absolute inset-0; border-radius: inherit; box-shadow: inset 0 2px 6px rgba(20, 8, 2, .55), inset 0 0 0 1px rgba(20, 8, 2, .4); }
   /* Room photo in the showroom menu, its name on a dark shade. */
   .room-tile {
-    @apply relative isolate flex h-[clamp(240px,40vh,320px)] items-end overflow-hidden rounded-ui bg-ink text-white focus-visible:ring-white;
+    @apply relative isolate flex h-[clamp(240px,40vh,320px)] items-end overflow-hidden rounded-ui bg-night text-white focus-visible:ring-white;
     box-shadow: 0 0 0 1px rgba(255, 220, 175, .35), 0 12px 22px -10px rgba(10, 4, 1, .9);
   }
   .room-tile > span { background: linear-gradient(to top, rgba(16, 8, 3, .92) 35%, transparent); }
@@ -128,6 +162,12 @@
     -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
+  .dark .glass-sheet {
+    background: linear-gradient(rgba(74, 53, 38, .6), rgba(44, 31, 22, .66));
+    box-shadow: inset 0 0 22px rgba(255, 226, 190, .1), 0 34px 38px -26px #000, 0 6px 18px -8px rgba(0, 0, 0, .6);
+  }
+  .dark .glass-sheet::before { opacity: .14; }
+  .dark .glass-sheet::after { opacity: .6; }
   .glass-sheet .room-tile { @apply rounded-2xl; }
   /* Showroom page title: smoked glass with the warmth of walnut, no grain, so the photo leads. */
   .glass-panel {
@@ -156,11 +196,24 @@
     box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -2px 1px rgba(30, 13, 5, .5);
     text-shadow: 0 -1px 0 rgba(20, 8, 2, .7);
   }
+  /* On dark, brown shadows would glow: use black, and a thin light edge instead of dark ones. */
+  .dark .wood-board { box-shadow: inset 0 2px 1px rgba(255, 214, 165, .28), inset 0 0 16px 2px rgba(20, 8, 2, .5); filter: url(#live-edge) drop-shadow(0 16px 18px #000); }
+  .dark .wood-frame { box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -2px 2px rgba(30, 13, 5, .55), 0 22px 40px -22px #000; }
   .wood-rail { @apply rounded-full; background: linear-gradient(rgba(255, 225, 185, .25), rgba(20, 8, 2, .6)), url('/media/wood/grain.webp') center / 900px; }
   .rope {
     @apply rounded-full;
     background: linear-gradient(90deg, rgba(60, 35, 12, .6), transparent 35% 60%, rgba(60, 35, 12, .65)), repeating-linear-gradient(-32deg, #c9a26b 0 4px, #8a6335 4px 6px);
     box-shadow: 3px 4px 5px rgba(33, 15, 6, .3);
+  }
+
+  /* Footer: the light of a workshop lamp growing towards the bench. Clear at the top, so the dust drifts through. */
+  .workshop-glow { background: radial-gradient(75% 62% at 50% 100%, rgba(214, 150, 84, .34), transparent), linear-gradient(transparent, rgba(222, 184, 140, .3)); }
+  .dark .workshop-glow { background: radial-gradient(75% 66% at 50% 100%, rgba(190, 112, 48, .34), transparent), linear-gradient(transparent, rgba(8, 4, 2, .5)); }
+  /* The bench the big letters stand on: its lit top, then the front edge with the last line of the page. */
+  .bench-top { background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .22)), #a86a37 url('/media/wood/grain.webp') 50% 60% / max(1500px, 100vw) 420px; }
+  .bench-front {
+    background: linear-gradient(rgba(33, 15, 6, .42), rgba(33, 15, 6, .66)), #4a2912 url('/media/wood/grain.webp') 50% 20% / max(1500px, 100vw) auto;
+    box-shadow: inset 0 1px 0 rgba(255, 224, 184, .6), inset 0 9px 10px -6px rgba(20, 8, 2, .6);
   }
 
   /* Card and panel titles. */
@@ -176,13 +229,13 @@
   .btn-sm { @apply h-11 px-5 text-sm; }
   .btn-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-ui transition-colors duration-200; }
   .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
-  .btn-outline { @apply border border-ink/25 bg-white text-ink hover:border-ink; }
+  .btn-outline { @apply border border-ink/25 bg-card text-ink hover:border-ink; }
   /* Second button on photos. Dark glass keeps the label readable on any picture. */
-  .btn-glass { @apply border border-white/60 bg-ink/45 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-ink; }
+  .btn-glass { @apply border border-white/60 bg-night/45 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-night; }
   /* On photos and dark areas. */
-  .btn-light { @apply bg-white text-ink hover:bg-mist-deep; }
+  .btn-light { @apply bg-white text-night hover:bg-white/85; }
 
-  .link-arrow { @apply inline-flex items-center gap-2 text-[15px] font-semibold text-ink underline-offset-4 transition-colors hover:text-brand hover:underline; }
+  .link-arrow { @apply inline-flex items-center gap-2 text-[15px] font-semibold text-ink underline-offset-4 transition-colors hover:text-accent hover:underline; }
 
   /* Photo frame. Furniture stays in a plain rectangle; add .arch for rooms and brand photos. */
   .media-frame { @apply relative overflow-hidden bg-mist-deep; }
@@ -193,23 +246,29 @@
   .arch-sm { border-top-right-radius: var(--arch-sm); }
 
   .chip {
-    @apply inline-flex h-11 items-center rounded-ui border border-ink/15 bg-white px-4 text-sm font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink;
+    @apply inline-flex h-11 items-center rounded-ui border border-ink/15 bg-card px-4 text-sm font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink;
   }
-  .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-white; }
+  .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-page; }
 
-  .tag { @apply inline-flex items-center rounded-ui bg-white px-2.5 py-1 text-xs font-semibold text-ink; }
+  .tag { @apply inline-flex items-center rounded-ui bg-white px-2.5 py-1 text-xs font-semibold text-night; }
   .tag-brand { @apply bg-brand text-white; }
 
   .field-label { @apply mb-2 block text-sm font-medium text-ink-soft; }
   .field {
-    @apply min-h-12 w-full rounded-ui border border-ink/25 bg-white px-4 py-3 text-base text-ink placeholder:text-ink-muted transition focus:border-ink focus:outline-none focus:ring-0;
+    @apply min-h-12 w-full rounded-ui border border-ink/25 bg-card px-4 py-3 text-base text-ink placeholder:text-ink-muted transition focus:border-ink focus:outline-none focus:ring-0;
   }
-  .field[aria-invalid='true'] { @apply border-brand; }
+  .field[aria-invalid='true'] { @apply border-accent; }
   .field-select {
     @apply appearance-none bg-no-repeat pr-10;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 1rem center;
   }
+
+  /* The logo picture has a thin white edge around its arch; cut it off for dark backgrounds. */
+  .logo-mark { clip-path: inset(3.3% 3% 3.1% 3% round 0 24% 0 0 / 0 27% 0 0); }
+  .map { filter: grayscale(1); }
+  /* The light background turns dark with the map, so there is no bright box while it loads. */
+  .dark .map { background: #e6e6e6; filter: grayscale(1) invert(.9) sepia(.25) contrast(.9); }
 
   .skeleton { @apply animate-pulse bg-mist-deep; }
 }

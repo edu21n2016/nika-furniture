@@ -1,14 +1,25 @@
+// Colours that change between light and dark; the values are in src/index.css.
+const themed = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         // ANIKA red, sampled from the logo. Main actions and small accents only.
-        brand: { DEFAULT: '#a92b2c', dark: '#861f21', soft: '#f8ebeb' },
-        ink: { DEFAULT: '#161616', soft: '#3b3b3b', muted: '#666666' },
+        brand: { DEFAULT: '#a92b2c', dark: '#861f21', soft: themed('brand-soft') },
+        // The red as text and thin lines: lighter on dark.
+        accent: themed('accent'),
+        ink: { DEFAULT: themed('ink'), soft: themed('ink-soft'), muted: themed('ink-muted') },
+        page: themed('page'),
+        // Panels, fields and buttons that sit on the page.
+        card: themed('card'),
+        // Always dark: shades on photos.
+        night: '#161616',
         // The one neutral grey: panels, and `deep` behind photos while they load.
-        mist: { DEFAULT: '#f4f4f4', deep: '#e6e6e6' },
+        mist: { DEFAULT: themed('mist'), deep: themed('mist-deep') },
       },
       fontFamily: {
         // Language button only; see the @font-face in index.css.

@@ -18,10 +18,10 @@ export function VideoCard({ video, sizes = '(min-width: 1024px) 33vw, (min-width
   const poster = (
     <div className="media-frame media-zoom aspect-[4/5]">
       <Img photo={video.poster} alt="" sizes={sizes} />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/10 to-night/20" />
       <span className="tag absolute left-4 top-4">{t.videos.kinds[video.kind]}</span>
       {ready ? (
-        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-ui bg-white text-ink transition-colors group-hover:bg-brand group-hover:text-white">
+        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-ui bg-white text-night transition-colors group-hover:bg-brand group-hover:text-white">
           <Play size={22} fill="currentColor" className="ml-1" />
         </span>
       ) : (

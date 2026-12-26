@@ -44,17 +44,17 @@ function Gallery({ product }: { product: ProductType }) {
         ) : (
           <>
             <Img key={active} photo={product.photos[current.type === 'photo' ? current.index : 0]} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className="animate-fade-in" />
-            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="btn-icon absolute right-3 top-3 bg-white hover:bg-mist-deep">
+            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="btn-icon absolute right-3 top-3 bg-card hover:bg-mist-deep">
               <Expand size={16} />
             </button>
           </>
         )}
         {slides.length > 1 && (
           <>
-            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="btn-icon absolute bottom-3 right-[3.75rem] bg-white hover:bg-mist-deep">
+            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="btn-icon absolute bottom-3 right-[3.75rem] bg-card hover:bg-mist-deep">
               <ArrowLeft size={18} />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="btn-icon absolute bottom-3 right-3 bg-white hover:bg-mist-deep">
+            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="btn-icon absolute bottom-3 right-3 bg-card hover:bg-mist-deep">
               <ArrowRight size={18} />
             </button>
           </>
@@ -70,11 +70,11 @@ function Gallery({ product }: { product: ProductType }) {
               onClick={() => setActive(index)}
               aria-label={slide.type === 'video' ? t.product.video : t.product.photo(index + 1, slides.length)}
               aria-current={index === active}
-              className={`media-frame relative aspect-square ring-offset-2 transition ${index === active ? 'ring-2 ring-brand' : 'opacity-70 hover:opacity-100'}`}
+              className={`media-frame relative aspect-square ring-offset-2 ring-offset-page transition ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
             >
               <Img photo={slide.type === 'photo' ? product.photos[slide.index] : product.video?.poster ?? product.photos[0]} alt="" sizes="120px" />
               {slide.type === 'video' && (
-                <span className="absolute inset-0 grid place-items-center bg-ink/40 text-white">
+                <span className="absolute inset-0 grid place-items-center bg-night/40 text-white">
                   <Play size={18} fill="currentColor" />
                 </span>
               )}
@@ -121,7 +121,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <ProductBadges product={product} onPhoto={false} />
-        {product.madeToOrder && <span className="tag bg-mist">{t.common.madeToOrder}</span>}
+        {product.madeToOrder && <span className="tag bg-mist text-ink">{t.common.madeToOrder}</span>}
       </div>
       <h1 className="h-display mt-4 text-4xl sm:text-5xl">{name}</h1>
       <Price product={product} className="mt-4 text-2xl" />
@@ -136,7 +136,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
         ))}
       </dl>
       {product.madeToOrder && <p className="mt-4 text-sm text-ink-muted">{t.product.madeToOrderNote}</p>}
-      {product.offer && <p className="mt-4 rounded-ui bg-brand-soft px-4 py-3 text-sm text-brand-dark">{t.product.offerNote(product.offer.percent)}</p>}
+      {product.offer && <p className="mt-4 rounded-ui bg-brand-soft px-4 py-3 text-sm text-accent">{t.product.offerNote(product.offer.percent)}</p>}
 
       <div className="mt-10 bg-mist p-6 sm:p-8">
         <h2 className="h-title text-2xl">{t.product.askTitle}</h2>
@@ -223,7 +223,7 @@ export function Product() {
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white px-4 py-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-card px-4 py-3 lg:hidden">
         <ContactActions variant="bar" message={t.contact.productMessage(name, `${site.url}/showroom/${item.slug}`)} channels={['call', 'telegram', 'whatsapp']} />
       </div>
     </>

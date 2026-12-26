@@ -22,6 +22,8 @@ export const am: Dictionary = {
     skip: 'ወደ ይዘቱ ይዝለሉ',
     openMenu: 'ማውጫውን ክፈት',
     closeMenu: 'ማውጫውን ዝጋ',
+    darkMode: 'ወደ ጨለማ ገጽታ ቀይር',
+    lightMode: 'ወደ ብርሃን ገጽታ ቀይር',
     allPieces: 'ሁሉም ዕቃዎች',
     browseRooms: 'በክፍል ይመልከቱ',
     language: 'ቋንቋ',
@@ -186,7 +188,6 @@ export const am: Dictionary = {
   },
   footer: {
     statement: 'በአዲስ አበባ በእጅ የተሠራ፣ ለትውልድ እንዲቆይ የተገነባ።',
-    tagline: 'በአዲስ አበባ በእጅ የተሠሩ የሙሉ እንጨት የቤት ዕቃዎች።',
     explore: 'ይመልከቱ',
     rooms: 'ክፍሎች',
     visit: 'ይጎብኙን',

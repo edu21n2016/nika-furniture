@@ -33,7 +33,7 @@ function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
                   <Img photo={room.cover} alt="" sizes="(min-width: 1024px) 25vw, 50vw" />
                 </div>
                 <PhotoCaption>
-                  <h3 className="h-title text-lg transition-colors group-hover:text-brand sm:text-2xl">{pick(room.name)}</h3>
+                  <h3 className="h-title text-lg transition-colors group-hover:text-accent sm:text-2xl">{pick(room.name)}</h3>
                 </PhotoCaption>
               </div>
               <p className="mt-1 text-[15px] text-ink-muted">{t.common.pieces(products.filter((product) => product.room === room.slug).length)}</p>
@@ -71,7 +71,7 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
                 <ProductBadges product={lead} />
               </div>
               <PhotoCaption large>
-                <h3 className="h-title text-2xl transition-colors group-hover:text-brand sm:text-4xl">{pick(lead.name)}</h3>
+                <h3 className="h-title text-2xl transition-colors group-hover:text-accent sm:text-4xl">{pick(lead.name)}</h3>
               </PhotoCaption>
             </div>
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -125,20 +125,20 @@ export function VisitSection({ title, lead }: { title: string; lead: string }) {
           <p className="lead mt-4 max-w-xl">{lead}</p>
           <ul className="mt-8 space-y-4">
             <li className="flex gap-3">
-              <MapPin size={20} className="mt-0.5 shrink-0 text-brand" />
+              <MapPin size={20} className="mt-0.5 shrink-0 text-accent" />
               <a href={mapLink} target="_blank" rel="noreferrer" className="font-medium underline-offset-4 hover:underline">
                 {pick(site.address)}
               </a>
             </li>
             <li className="flex gap-3">
-              <Clock size={20} className="mt-0.5 shrink-0 text-brand" /> {pick(site.hours)}
+              <Clock size={20} className="mt-0.5 shrink-0 text-accent" /> {pick(site.hours)}
             </li>
           </ul>
           <div className="mt-8">
             <ContactActions channels={['call', 'telegram', 'whatsapp']} />
           </div>
         </div>
-        <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full border-0 bg-mist-deep grayscale lg:h-full lg:min-h-[440px]" />
+        <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full border-0 bg-mist-deep map lg:h-full lg:min-h-[440px]" />
       </div>
     </section>
   )
