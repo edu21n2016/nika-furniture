@@ -12,6 +12,8 @@ import { FILMS } from './timing'
 const makers: Record<(typeof FILMS)[number]['id'], (kit: Kit) => Film> = { block: blockFilm, chair: chairFilm, table: tableFilm, sofa: sofaFilm, bed: bedFilm }
 /** Fade between two films, in ms. */
 const FADE = 450
+/** How long to wait for the graphics card to come back before giving up, in ms. */
+const LOST_WAIT = 2500
 
 export type Player = {
   /** Plays a film from its start. It holds its last picture until the next call. */
@@ -20,8 +22,8 @@ export type Player = {
   stop: () => void
 }
 
-/** One canvas that plays all the films. Rejects when 3D is not possible. */
-export async function createPlayer(stage: HTMLElement, still: boolean): Promise<Player> {
+/** One canvas that plays all the films. Rejects when 3D is not possible; `onBroken` is called when it stops working later. */
+export async function createPlayer(stage: HTMLElement, still: boolean, onBroken: () => void): Promise<Player> {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   const kit = await createKit().catch((error) => {
     renderer.dispose()
@@ -108,7 +110,13 @@ export async function createPlayer(stage: HTMLElement, still: boolean): Promise<
     window.clearTimeout(swap)
     if (!current) return start(index)
     canvas.style.opacity = '0'
-    swap = window.setTimeout(() => start(index), FADE)
+    swap = window.setTimeout(() => {
+      try {
+        start(index)
+      } catch {
+        onBroken()
+      }
+    }, FADE)
   }
 
   const sizes = new ResizeObserver(() => {
@@ -119,15 +127,30 @@ export async function createPlayer(stage: HTMLElement, still: boolean): Promise<
   })
   sizes.observe(stage)
   // Only draw while it can be seen.
-  const seen = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+  const seen = new IntersectionObserver((entries) => {
+    // The last entry is the newest: fast scrolling can deliver several at once.
+    visible = entries[entries.length - 1].isIntersecting
     update()
   })
   seen.observe(stage)
   document.addEventListener('visibilitychange', update)
+  // Phones take 3D away when they need memory. Without it the canvas would stay empty.
+  let lost: number | undefined
+  const onLost = () => {
+    lost = window.setTimeout(onBroken, LOST_WAIT)
+  }
+  const onRestored = () => {
+    window.clearTimeout(lost)
+    update()
+  }
+  canvas.addEventListener('webglcontextlost', onLost)
+  canvas.addEventListener('webglcontextrestored', onRestored)
 
   const stop = () => {
     pause()
+    window.clearTimeout(lost)
+    canvas.removeEventListener('webglcontextlost', onLost)
+    canvas.removeEventListener('webglcontextrestored', onRestored)
     sizes.disconnect()
     seen.disconnect()
     document.removeEventListener('visibilitychange', update)

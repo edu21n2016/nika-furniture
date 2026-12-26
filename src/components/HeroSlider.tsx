@@ -12,6 +12,8 @@ import { WoodFrame } from './wood/WoodFrame'
 
 /** How long each photo stays, in ms. */
 const PHOTO_STAY = 6000
+/** Longest extra time a slide waits for a mouse resting on the words, in ms. */
+const MOUSE_WAIT = 3000
 
 /** True while the opening logo animation covers the page. */
 function useIntroPlaying() {
@@ -29,13 +31,14 @@ function useIntroPlaying() {
 
 /**
  * Short 3D films that follow each other, with the headline and buttons beside them.
- * Phones can swipe. A film holds its last picture while someone points at, touches or tabs to
- * the words and buttons. Devices that cannot show 3D get the photos instead.
+ * Phones can swipe. A film holds its last picture a moment longer under a mouse on the words, and
+ * for as long as someone is on the buttons with the keyboard. Devices that cannot show 3D get the photos instead.
  */
 export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
   const { t, pick } = useLanguage()
   const [index, setIndex] = useState(0)
-  const [waiting, setWaiting] = useState(false)
+  const mouseOn = useRef(false)
+  const keyboardOn = useRef(false)
   const [films, setFilms] = useState<'loading' | 'ready' | 'failed'>('loading')
   const introPlaying = useIntroPlaying()
   const touchX = useRef<number | null>(null)
@@ -47,12 +50,18 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
   const stay = showFilms ? FILMS[index].seconds * 1000 : PHOTO_STAY
 
   useEffect(() => {
-    if (waiting || introPlaying || films === 'loading' || prefersReducedMotion()) return undefined
+    if (introPlaying || films === 'loading' || prefersReducedMotion()) return undefined
+    let shown = 0
+    let last = performance.now()
     const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((current) => (current + 1) % count)
-    }, stay)
+      const now = performance.now()
+      if (!document.hidden) shown += Math.min(now - last, 1000)
+      last = now
+      if (shown < stay || keyboardOn.current || (mouseOn.current && shown < stay + MOUSE_WAIT)) return
+      setIndex((current) => (current + 1) % count)
+    }, 200)
     return () => window.clearInterval(timer)
-  }, [index, waiting, introPlaying, films, count, stay])
+  }, [index, introPlaying, films, count, stay])
 
   return (
     <WoodFrame>
@@ -92,10 +101,18 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
         <div className="px-5 pb-12 sm:px-10 sm:pb-12 flat:!pb-0 lg:px-16 lg:pb-0">
           <div
             className="max-w-xl flat:!max-w-[46vw]"
-            onPointerEnter={(event) => event.pointerType === 'mouse' && setWaiting(true)}
-            onPointerLeave={() => setWaiting(false)}
-            onFocus={(event) => event.target.matches(':focus-visible') && setWaiting(true)}
-            onBlur={() => setWaiting(false)}
+            onPointerEnter={(event) => {
+              mouseOn.current = event.pointerType === 'mouse'
+            }}
+            onPointerLeave={() => {
+              mouseOn.current = false
+            }}
+            onFocus={(event) => {
+              keyboardOn.current = event.target.matches(':focus-visible')
+            }}
+            onBlur={() => {
+              keyboardOn.current = false
+            }}
           >
             <div key={index} className="animate-fade-up">
               <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl flat:!text-3xl">{words.title}</h1>

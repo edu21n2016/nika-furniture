@@ -23,7 +23,7 @@ export function FurnitureFilms({ index, playing, label, onReady, onFail }: Props
     let gone = false
     let made: Player | undefined
     import('./films/player')
-      .then(({ createPlayer }) => (gone || !stageRef.current ? undefined : createPlayer(stageRef.current, prefersReducedMotion())))
+      .then(({ createPlayer }) => (gone || !stageRef.current ? undefined : createPlayer(stageRef.current, prefersReducedMotion(), () => !gone && report.current.onFail())))
       .then((ready) => {
         if (!ready) return
         if (gone) return ready.stop()

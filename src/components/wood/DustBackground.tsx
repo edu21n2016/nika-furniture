@@ -82,8 +82,8 @@ export function DustBackground({ inside = false, faint = false }: { inside?: boo
       if (!document.hidden && onScreen) frame = requestAnimationFrame(draw)
     }
     // Do not draw while scrolled out of view.
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting
+    const observer = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting
       update()
     })
 
