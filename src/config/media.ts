@@ -14,5 +14,4 @@ export const brandMedia = {
   showroom: brandPhoto('walnut-sideboard'),
   aboutTop: brandPhoto('walnut-sideboard'),
   aboutMain: brandPhoto('dovetail-joinery'),
-  aboutDetail: brandPhoto('wood-grain'),
 }

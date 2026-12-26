@@ -149,8 +149,8 @@ function CustomOrder() {
   )
 }
 
-/** Address, hours, contact buttons and map. Also closes the About page. */
-export function VisitSection({ title, lead }: { title: string; lead: string }) {
+/** Address, hours, contact buttons and map. */
+function VisitSection({ title, lead }: { title: string; lead: string }) {
   const { t, pick } = useLanguage()
   return (
     <section className="section">

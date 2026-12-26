@@ -7,7 +7,6 @@ export const site = {
   fullName: 'ANIKA Furniture & Wood Work',
   /** TODO: the real domain once the site is live (used in shared product links). */
   url: typeof window !== 'undefined' ? window.location.origin : 'https://anikafurniture.com',
-  foundedYear: 2014,
   phone: {
     display: '0921 559 767',
     tel: '+251921559767',

@@ -88,9 +88,6 @@ export const en = {
       bed: { title: 'Sleep close to nature.', lead: 'Real wood is warm and quiet, and stays with you for years.', alt: 'A wooden bed opens to show books behind the headboard, clothes in drawers and shoes at the foot.' },
     },
     filmNote: 'Example design. We make yours to your size.',
-    stats: {
-      years: 'Years of making',
-    },
     visitTitle: 'Come and see the wood in person.',
     visitLead: 'Touch the grain, sit at the table and talk to the people who make it. Or send us a message. We usually reply the same day.',
   },
@@ -154,16 +151,16 @@ export const en = {
     lead: 'ANIKA is a furniture and wood work studio in Addis Ababa. We design, build and deliver solid-wood furniture for homes, offices and hotels.',
     storyTitle: 'Started at one workbench',
     story: [
-      'ANIKA began in 2014 with a single workbench and a simple idea: furniture should be made properly, from real wood, by people who care how it is used.',
-      'Today our workshop makes beds, dining tables, cabinets, wardrobes and made-to-measure pieces for families across Addis Ababa. We still choose every board by hand, and every piece still passes through the hands of the person who finishes it.',
+      { title: '2014', text: 'ANIKA began with one workbench and one idea: furniture should be made properly, from real wood.' },
+      { title: 'By hand', text: 'We still choose every board by hand, then cut, join and finish the piece in our own workshop.' },
+      { title: 'Today', text: 'We make beds, dining tables, cabinets and made-to-measure pieces for families across Addis Ababa.' },
     ],
-    valuesTitle: 'Designed to last.',
+    valuesTitle: 'What we work for',
     values: [
-      { title: 'Our mission', text: 'To make furniture with warmth, clarity and lasting usefulness, so that a house feels like home.' },
-      { title: 'Our vision', text: 'To be the Addis Ababa studio known for thoughtful design, honest materials and careful making.' },
-      { title: 'Our people', text: 'Designers, makers and finishers working together from the first sketch to the final delivery.' },
+      { title: 'Our mission', text: 'To make warm, useful furniture that turns a house into a home.' },
+      { title: 'Our vision', text: 'To be known across Addis Ababa for good design, honest wood and careful work.' },
+      { title: 'Our people', text: 'Designers, makers and finishers who work together from the first sketch to your door.' },
     ],
-    processTitle: 'From the first visit to your home',
     process: [
       { title: 'Talk', text: 'Tell us about your room. Visit the showroom, call or send a photo.' },
       { title: 'Design', text: 'We measure, sketch and agree on the wood, size and finish with you.' },

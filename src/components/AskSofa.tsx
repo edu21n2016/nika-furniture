@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useChatAside } from '../hooks/useChatAside'
 import { useLanguage } from '../i18n'
 import { ContactActions } from './ContactActions'
 import { Sofa } from './Sofa'
@@ -6,19 +6,7 @@ import { Sofa } from './Sofa'
 /** Visitors are invited to a sofa: words on its back, and each seat is a way to contact the shop. `title` and `note` replace the usual words (for a piece they did not find), `message` the greeting in the chat. */
 export function AskSofa({ title, note, message }: { title?: string; note?: string; message?: string }) {
   const { t } = useLanguage()
-  const sofaRef = useRef<HTMLDivElement>(null)
-
-  // The seats are the contact buttons, so the floating chat button steps aside while they are on screen.
-  useEffect(() => {
-    if (!sofaRef.current) return undefined
-    const { classList } = document.documentElement
-    const observer = new IntersectionObserver((entries) => classList.toggle('sofa-in-view', entries[entries.length - 1].isIntersecting), { threshold: 0.15 })
-    observer.observe(sofaRef.current)
-    return () => {
-      observer.disconnect()
-      classList.remove('sofa-in-view')
-    }
-  }, [])
+  const sofaRef = useChatAside<HTMLDivElement>()
 
   return (
     <Sofa
