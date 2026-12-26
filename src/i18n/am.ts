@@ -142,6 +142,7 @@ export const am: Dictionary = {
     empty: 'እዚህ ገና ቪዲዮ የለም።',
     showMore: 'ተጨማሪ ቪዲዮዎች ይመልከቱ',
     more: 'ተጨማሪ ቪዲዮዎች',
+    upright: 'አጫጭር ቪዲዮዎች',
     below: (count: number) => (count === 1 ? '1 ተጨማሪ ቪዲዮ' : `${count} ተጨማሪ ቪዲዮዎች`),
     onTikTok: 'ተጨማሪ በቲክቶክ',
     tiktokMore: 'ብዙ ተጨማሪ ቪዲዮዎችን ማየት ይፈልጋሉ?',

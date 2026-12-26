@@ -5,11 +5,13 @@ import { FilmRails } from '../components/FilmRails'
 import { FilmWall } from '../components/FilmWall'
 import { TikTokIcon } from '../components/Icons'
 import { AskSofa } from '../components/AskSofa'
+import { UprightFilms } from '../components/UprightFilms'
+import { filmRatio } from '../components/FilmCard'
 import { TikTokShelf } from '../components/TikTokShelf'
 import { EmptyState, ErrorState } from '../components/States'
 import { site } from '../config/site'
 import { getProducts, getVideos } from '../data/api'
-import type { VideoKind } from '../data/types'
+import type { Video, VideoKind } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useShown } from '../hooks/useShown'
@@ -28,7 +30,13 @@ export function Videos() {
 
   const all = videos.data ?? []
   const films = kind ? all.filter((video) => video.kind === kind) : all
-  const { limit, showMore, more } = useShown(films.length)
+  // The first film hangs large on the wall. Upright phone films get their own wall as soon as there are enough of them.
+  const rest = films.slice(1)
+  const tall = rest.filter((film) => filmRatio(film) < 1)
+  const upright = tall.length >= 4 ? tall : []
+  const mixed = upright.length ? rest.filter((film) => !tall.includes(film)) : rest
+  const play = (film: Video) => setPlaying(films.indexOf(film))
+  const { limit, showMore, more } = useShown(mixed.length)
   const failed = Boolean(videos.error || products.error)
   const ready = Boolean(videos.data && products.data)
   const count = (value: VideoKind) => all.filter((video) => video.kind === value).length
@@ -63,28 +71,32 @@ export function Videos() {
         {!ready && !failed && <div className="skeleton mt-12 aspect-video max-h-[60svh] w-full" aria-hidden="true" />}
       </FilmWall>
 
-      <div id="more-videos" className="container-site scroll-mt-11 pb-14 pt-12 sm:pb-20">
-        {failed ? (
-          <ErrorState />
-        ) : ready && films.length === 0 ? (
-          <EmptyState text={t.videos.empty} />
-        ) : (
-          <>
-            {/* The first film hangs on the wall above. */}
-            {films.length > 1 && <h2 className="sr-only">{t.videos.more}</h2>}
-            <FilmRails films={films.slice(1)} products={products.data ?? []} limit={limit - 1} quiet={playing !== null} onPlay={(index) => setPlaying(index + 1)} />
-            {more && (
-              <p className="mt-12 text-center">
-                <button type="button" onClick={showMore} className="btn btn-outline">
-                  {t.videos.showMore}
-                </button>
-              </p>
+      <div id="more-videos" className="scroll-mt-11">
+        {(mixed.length > 0 || !upright.length) && (
+          <div className={`container-site pt-12 ${upright.length ? 'pb-9 sm:pb-11' : 'pb-8 sm:pb-10'}`}>
+            {failed ? (
+              <ErrorState />
+            ) : ready && films.length === 0 ? (
+              <EmptyState text={t.videos.empty} />
+            ) : (
+              <>
+                {mixed.length > 0 && <h2 className="sr-only">{t.videos.more}</h2>}
+                <FilmRails films={mixed} products={products.data ?? []} limit={limit} quiet={playing !== null} onPlay={(index) => play(mixed[index])} />
+                {more && (
+                  <p className="mt-12 text-center">
+                    <button type="button" onClick={showMore} className="btn btn-outline">
+                      {t.videos.showMore}
+                    </button>
+                  </p>
+                )}
+              </>
             )}
-          </>
+          </div>
         )}
+        {upright.length > 0 && <UprightFilms films={upright} products={products.data ?? []} quiet={playing !== null} onPlay={play} />}
       </div>
 
-      {ready && <TikTokShelf films={all} quiet={playing !== null} />}
+      {ready && <TikTokShelf quiet={playing !== null} />}
 
       <section className="on-mist py-12 sm:py-16">
         <div className="container-site">

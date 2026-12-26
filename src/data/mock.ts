@@ -14,6 +14,9 @@ const img = {
   grain: photo('wood-grain'),
 }
 
+/** Sample films made with an upright phone. */
+const uprightFilm = (name: string) => ({ src: `/media/video/${name}-tall.mp4`, poster: { src: `/media/${name}-tall.webp`, width: 540, height: 960 }, width: 540, height: 960, duration: '0:08' })
+
 export const rooms: Room[] = [
   {
     slug: 'bedroom',
@@ -248,6 +251,54 @@ export const videos: Video[] = [
     poster: img.oakDining,
     duration: '0:08',
     productSlug: 'oak-trestle-dining-table',
+  },
+  {
+    id: 'upright-chisel',
+    title: { en: 'Chisel and walnut', am: 'መሮና ዋልነት' },
+    caption: { en: 'A steady hand cleans the joint.', am: 'የተረጋጋ እጅ መገጣጠሚያውን ያጸዳል።' },
+    kind: 'workshop',
+    ...uprightFilm('dovetail-joinery'),
+    productSlug: 'dovetail-storage-chest',
+  },
+  {
+    id: 'upright-bedside',
+    title: { en: 'Beside the bed', am: 'ከአልጋው አጠገብ' },
+    caption: { en: 'A small table with a warm lamp.', am: 'ሞቅ ያለ መብራት ያለው ትንሽ ጠረጴዛ።' },
+    kind: 'showroom',
+    ...uprightFilm('walnut-bed'),
+    productSlug: 'walnut-platform-bed',
+  },
+  {
+    id: 'upright-planing',
+    title: { en: 'Planing the top', am: 'የላይኛውን ገጽ መላግ' },
+    caption: { en: 'The top is made smooth by hand.', am: 'የላይኛው ገጽ በእጅ ይለሰልሳል።' },
+    kind: 'workshop',
+    ...uprightFilm('walnut-sideboard'),
+    productSlug: 'walnut-sideboard',
+  },
+  {
+    id: 'upright-table-set',
+    title: { en: 'Ready for dinner', am: 'ለእራት ዝግጁ' },
+    caption: { en: 'The oak table in its new home.', am: 'የኦክ ጠረጴዛው በአዲሱ ቤቱ።' },
+    kind: 'delivery',
+    ...uprightFilm('oak-dining'),
+    productSlug: 'oak-trestle-dining-table',
+  },
+  {
+    id: 'upright-front',
+    title: { en: 'Lines cut by hand', am: 'በእጅ የተቀረጹ መስመሮች' },
+    caption: { en: 'Our carpenter at the workbench.', am: 'አናጺያችን በሥራ ጠረጴዛው ላይ።' },
+    kind: 'workshop',
+    ...uprightFilm('fluted-cabinet'),
+    productSlug: 'fluted-walnut-cabinet',
+  },
+  {
+    id: 'upright-one-slab',
+    title: { en: 'One piece of wood', am: 'አንድ ወጥ እንጨት' },
+    caption: { en: 'The table top and its strong foot.', am: 'የጠረጴዛው ገጽና ጠንካራ እግሩ።' },
+    kind: 'showroom',
+    ...uprightFilm('live-edge-dining'),
+    productSlug: 'live-edge-dining-table',
   },
 ]
 

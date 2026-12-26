@@ -314,12 +314,23 @@
   @media (prefers-reduced-motion: no-preference) { .wall-down svg { animation: wall-down 1.6s ease-in-out 6; } }
   @keyframes wall-down { 50% { transform: translateY(4px); } }
   /* The TikTok shelf: its sign carved from walnut and one phone, standing on a thick board. */
+  .tiktok-stage { @apply relative grid gap-x-8 gap-y-10 flat:!grid-cols-2 flat:!items-center; }
   .tiktok-shelf { @apply relative mx-auto flex w-full max-w-[38rem] items-end justify-center gap-[7%] px-[6%] pb-7; }
-  .tiktok-shelf::before { content: ''; @apply absolute inset-x-[4%] -bottom-3 h-8; background: radial-gradient(closest-side, rgba(20, 8, 2, .5), transparent); }
-  .dark .tiktok-shelf::before { background: radial-gradient(closest-side, #000, transparent); }
-  .tiktok-shelf::after { content: ''; @apply absolute inset-x-0 bottom-0 h-7 rounded-[4px]; background: linear-gradient(rgba(255, 222, 178, .5), rgba(120, 66, 32, .2) 30%, rgba(40, 18, 7, .45)), #8a5429 url('/media/wood/grain.webp') 30% 40% / 1000px auto; box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), 0 6px 8px -2px rgba(33, 15, 6, .45); }
+  .tiktok-shelf::before, .tiktok-stage::before { content: ''; @apply absolute inset-x-[4%] -bottom-3 h-8; background: radial-gradient(closest-side, rgba(20, 8, 2, .5), transparent); }
+  .dark .tiktok-shelf::before, .dark .tiktok-stage::before { background: radial-gradient(closest-side, #000, transparent); }
+  .tiktok-shelf::after, .tiktok-stage::after { content: ''; @apply absolute inset-x-0 bottom-0 h-7 rounded-[4px]; background: linear-gradient(rgba(255, 222, 178, .5), rgba(120, 66, 32, .2) 30%, rgba(40, 18, 7, .45)), #8a5429 url('/media/wood/grain.webp') 30% 40% / 1000px auto; box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), 0 6px 8px -2px rgba(33, 15, 6, .45); }
+  @media (max-width: 1023px) { .tiktok-stage::before, .tiktok-stage::after { display: none; } }
   .tiktok-note { @apply relative w-[52%] shrink-0 transition-transform duration-500; filter: drop-shadow(10px 5px 7px rgba(33, 15, 6, .4)); }
   .tiktok-phone { @apply relative block aspect-[9/16] w-[34%] shrink-0 overflow-hidden rounded-[18px] border-[5px] border-black bg-black sm:rounded-[24px] sm:border-[7px]; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3), 12px 4px 16px -4px rgba(33, 15, 6, .5); }
+  .tiktok-badge { @apply absolute bottom-2 left-2 grid h-6 w-6 place-items-center rounded-full bg-black/75 p-1 text-white lg:bottom-3 lg:left-3 lg:h-8 lg:w-8; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+  /* Wide screens: one long board in the middle of the page carries the words, a larger sign and the phone. */
+  @media (min-width: 1024px) {
+    .tiktok-stage { --h: min(clamp(18rem, 100vh - 17rem, 30rem), 30vw); @apply mx-auto flex max-w-[84rem] items-end justify-between gap-8 px-8 pb-7 xl:px-14; }
+    .tiktok-shelf { @apply mx-0 w-auto max-w-none shrink-0 gap-8 px-0 pb-0 xl:gap-12; }
+    .tiktok-shelf::before, .tiktok-shelf::after { display: none; }
+    .tiktok-note { width: auto; height: calc(var(--h) * .94); }
+    .tiktok-phone { width: auto; height: var(--h); }
+  }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiktok-shelf:hover .tiktok-note { transform: translateY(-6px); } }
   /* Groups: one line that slides sideways when it does not fit. */
   .film-tags { @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-4 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:shrink-0 lg:overflow-visible lg:px-0 lg:pb-1 min-[1400px]:gap-3; scrollbar-width: none; }
@@ -330,6 +341,15 @@
     @apply absolute inset-x-0 top-0 h-3.5 rounded-[3px];
     background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .1) 5px, rgba(38, 18, 8, .4)), #8a5429 url('/media/wood/grain.webp') 40% 60% / 1300px auto;
     box-shadow: 0 7px 9px -4px rgba(33, 15, 6, .45);
+  }
+  /* Upright phone films: rows on wide screens, one long sliding rail on phones. */
+  .upright-rail { @apply flex justify-center gap-5 lg:gap-7; }
+  .upright-film { flex: 0 1 calc((100% - (var(--most) - 1) * 1.25rem) / var(--most)); max-width: max(210px, 38vh); }
+  @media (max-width: 639px) {
+    .upright-row { @apply -mx-4 snap-x overflow-x-auto px-4 pb-2; scroll-padding-left: 1rem; scrollbar-width: none; }
+    .upright-row::-webkit-scrollbar { display: none; }
+    .upright-rail { @apply w-max justify-start gap-4; }
+    .upright-film { @apply w-[43vw] shrink-0 snap-start; flex-basis: auto; max-width: none; }
   }
   .film-hang { @apply relative block text-left; transform-origin: 50% -40px; }
   /* A very narrow film has no room for its time beside the play button. */

@@ -141,6 +141,7 @@ export const en = {
     empty: 'No videos here yet.',
     showMore: 'Show more videos',
     more: 'More videos',
+    upright: 'Short videos',
     below: (count: number) => (count === 1 ? '1 more video' : `${count} more videos`),
     onTikTok: 'More on TikTok',
     tiktokMore: 'Want to see many more videos?',
