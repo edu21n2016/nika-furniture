@@ -109,6 +109,7 @@ export const en = {
     offerNote: (percent: number) => `Limited-time offer: ${percent}% off this piece. Ask us for the details.`,
     askTitle: 'Interested in this piece?',
     askLead: 'Send us a message and we will answer your questions about size, wood, finish and delivery.',
+    alsoLike: 'You may also like',
     related: (room: string) => `More from ${room}`,
     notFoundTitle: 'This piece is no longer in the showroom.',
     notFoundLead: 'It may have been sold or renamed. Have a look at what is in the showroom now.',

@@ -27,7 +27,7 @@ export default {
         // Latin first; Ethiopic glyphs fall through to Noto automatically.
         sans: ['"Archivo Variable"', '"Noto Sans Ethiopic Variable"', 'system-ui', 'sans-serif'],
       },
-      maxWidth: { site: '1360px' },
+      maxWidth: { site: '1720px' },
       // Corners are square like the logo, softened just enough to look clean on screen.
       borderRadius: { ui: '2px' },
       boxShadow: { lift: '0 12px 32px -12px rgba(22,22,22,.28)' },

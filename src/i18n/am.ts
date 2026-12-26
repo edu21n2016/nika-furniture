@@ -110,6 +110,7 @@ export const am: Dictionary = {
     offerNote: (percent: number) => `ለተወሰነ ጊዜ የሚቆይ ቅናሽ፦ በዚህ ዕቃ ላይ ${percent}% ቅናሽ። ለዝርዝሩ ይጠይቁን።`,
     askTitle: 'ይህ ዕቃ ይፈልጋሉ?',
     askLead: 'መልዕክት ይላኩልን፤ ስለ መጠን፣ እንጨት፣ አጨራረስና ርክክብ ጥያቄዎችዎን እንመልሳለን።',
+    alsoLike: 'እነዚህንም ይመልከቱ',
     related: (room: string) => `ተጨማሪ ከ${room}`,
     notFoundTitle: 'ይህ ዕቃ አሁን በማሳያ ክፍሉ ውስጥ የለም።',
     notFoundLead: 'ተሽጦ ወይም ስሙ ተቀይሮ ሊሆን ይችላል። አሁን በማሳያ ክፍሉ ያሉትን ይመልከቱ።',

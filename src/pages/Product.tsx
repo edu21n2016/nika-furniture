@@ -158,7 +158,10 @@ export function Product() {
 
   const item = product.data
   const room = item ? rooms.data?.find((entry) => entry.slug === item.room) : undefined
-  const related = item ? (all.data ?? []).filter((entry) => entry.room === item.room && entry.slug !== item.slug).slice(0, 3) : []
+  // Pieces from the same room first, then others, so the row is always full.
+  const others = item ? (all.data ?? []).filter((entry) => entry.slug !== item.slug) : []
+  const sameRoom = others.filter((entry) => entry.room === item?.room)
+  const related = [...sameRoom, ...others.filter((entry) => entry.room !== item?.room)].slice(0, 3)
   usePageMeta(item ? pick(item.name) : product.loading ? undefined : t.meta.notFound, item ? pick(item.summary) : undefined)
 
   if (product.error) {
@@ -207,16 +210,16 @@ export function Product() {
         <section className="section on-mist">
           <div className="container-site">
             <SectionHeading
-              title={t.product.related(pick(room.name))}
+              title={sameRoom.length >= 3 ? t.product.related(pick(room.name)) : t.product.alsoLike}
               action={
-                <Link to={`/showroom?room=${room.slug}`} className="btn btn-outline">
+                <Link to={sameRoom.length >= 3 ? `/showroom?room=${room.slug}` : '/showroom'} className="btn btn-outline">
                   {t.home.viewAll} <ArrowRight size={16} />
                 </Link>
               }
             />
-            <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+            <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 sm:max-lg:[&>:nth-child(3)]:hidden">
               {related.map((entry) => (
-                <ProductCard key={entry.slug} product={entry} room={room} />
+                <ProductCard key={entry.slug} product={entry} room={rooms.data?.find((other) => other.slug === entry.room)} />
               ))}
             </div>
           </div>
