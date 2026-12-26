@@ -40,7 +40,7 @@ function Boards({ boards, active, onPick }: { boards: Board[]; active: string | 
     <ul className="stack">
       {boards.map((board) => (
         <li key={board.slug ?? 'all'}>
-          <Link to={board.to} onClick={onPick} aria-current={board.slug === active ? 'page' : undefined} className="timber">
+          <Link to={board.to} onClick={onPick} aria-current={board.slug === active ? 'page' : undefined} className={`timber ${board.count ? '' : 'timber-empty'}`}>
             <BoardText board={board} />
             {board.slug === active && <span aria-hidden="true" className="timber-dust" />}
           </Link>

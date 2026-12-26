@@ -20,7 +20,7 @@ export function FloatingContact() {
   const item = 'flex h-12 items-center gap-3 rounded-ui bg-card pl-4 pr-5 text-sm font-medium text-ink shadow-lift'
 
   return (
-    <div className="fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2 lg:hidden">
+    <div className="floating-contact fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2 lg:hidden">
       {open && (
         <div className="flex animate-fade-up flex-col items-end gap-2">
           <a href={telLink()} className={item}>

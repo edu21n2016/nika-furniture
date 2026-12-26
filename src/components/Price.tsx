@@ -5,7 +5,7 @@ import { useLanguage } from '../i18n'
 export function Price({ product, className = '' }: { product: Product; className?: string }) {
   const { t } = useLanguage()
   const { priceBirr, offer } = product
-  if (!priceBirr) return <p className={`text-ink-muted ${className}`}>{t.common.askPrice}</p>
+  if (!priceBirr) return <p className={`font-semibold text-accent ${className}`}>{t.common.askPrice}</p>
   const current = offer ? Math.round(priceBirr * (1 - offer.percent / 100)) : priceBirr
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2.5 font-semibold tabular-nums text-ink ${className}`}>

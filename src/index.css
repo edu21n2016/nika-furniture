@@ -318,6 +318,8 @@
     transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .2s;
   }
   .dark .timber { filter: brightness(.86); }
+  /* No pieces for this search or filter. */
+  .timber-empty:not([aria-current='page']) { opacity: .6; }
   .stack > li:nth-child(even) .timber { --cut: 65%; }
   .stack > li:nth-child(3n) .timber { --cut: 90%; }
   /* The sawn end of the board, with its year rings. */
@@ -347,32 +349,85 @@
     animation: timber-dust .9s ease-out .1s;
   }
   @keyframes timber-dust { from { opacity: .95; transform: translate(0, -14px); } to { opacity: 0; transform: translate(-18px, 24px); } }
-  /* Workshop order ticket: a pale board with a hole for its string. */
-  .ticket {
-    @apply relative rounded-[6px];
-    color: #2b1307;
-    border-top-right-radius: var(--arch-sm);
-    background: linear-gradient(rgba(255, 232, 196, .74), rgba(255, 220, 170, .62)), #b47a45 url('/media/wood/grain.webp') 40% 70% / 1300px auto;
-    box-shadow: inset 0 1px 0 rgba(255, 244, 226, .9), inset 0 -3px 2px rgba(70, 34, 12, .4), 0 26px 34px -22px rgba(33, 15, 6, .7);
+  /* The sofa at the end of the Showroom: burgundy fabric on walnut, the right arm with the logo's arch.
+     Its three seat cushions are the contact buttons. */
+  .sofa { --light: radial-gradient(ellipse 75% 60% at 42% 12%, rgba(255, 190, 180, .22), transparent); --arm: 26px; --legs: 34px; @apply relative; padding-bottom: calc(var(--legs) + 18px); }
+  @media (min-width: 640px) { .sofa { --arm: 58px; } }
+  /* The lamp stands at the left here, so the light comes from there. */
+  @media (min-width: 1024px) { .sofa { --light: radial-gradient(ellipse 62% 95% at 0% 22%, rgba(255, 205, 150, .34), transparent); } }
+  .sofa::before { content: ''; @apply absolute -bottom-2 left-[3%] right-[3%] h-6 rounded-[50%]; background: rgba(20, 8, 2, .45); filter: blur(10px); }
+  .dark .sofa::before { background: rgba(0, 0, 0, .85); }
+  /* Small dark shadows where the feet, the lamp and the plant touch the floor. */
+  .sofa::after {
+    content: '';
+    @apply absolute -bottom-1 h-2;
+    left: calc(7% - 12px); right: calc(7% - 12px);
+    background: radial-gradient(closest-side, rgba(20, 8, 2, .7), transparent) 0 0 / 44px 8px no-repeat, radial-gradient(closest-side, rgba(20, 8, 2, .7), transparent) 100% 0 / 44px 8px no-repeat;
   }
-  .dark .ticket { background-image: linear-gradient(rgba(240, 208, 164, .6), rgba(226, 184, 132, .5)), url('/media/wood/grain.webp'); box-shadow: inset 0 1px 0 rgba(255, 244, 226, .6), 0 26px 34px -22px #000; }
-  .ticket-hole { @apply h-5 w-5 rounded-full; background: #1d0e06; box-shadow: 0 0 0 4px #b98a47, 0 0 0 5px rgba(60, 30, 10, .6), inset 0 3px 4px #000; }
+  .on-floor { @apply relative; }
+  .on-floor::before { content: ''; @apply absolute -bottom-2 left-1/2 h-4 w-32 -translate-x-1/2; background: radial-gradient(closest-side, rgba(20, 8, 2, .6), transparent); }
+  .dark .on-floor::before { background: radial-gradient(closest-side, #000, transparent); }
+  .floating-contact { transition: opacity .25s, visibility .25s; }
+  .sofa-in-view .floating-contact { @apply invisible opacity-0; }
+  .sofa-back {
+    @apply relative flex min-h-[13.5rem] flex-col justify-center rounded-tl-[26px] px-5 pb-9 pt-7 text-white sm:min-h-[15.5rem] sm:pl-11 sm:pr-48;
+    margin: 0 calc(var(--arm) * .55);
+    border-top-right-radius: var(--arch-sm);
+    text-shadow: 0 1px 2px rgba(50, 6, 8, .6);
+    background: var(--light), linear-gradient(transparent 62%, rgba(45, 5, 8, .6)), repeating-linear-gradient(45deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), #8d2427;
+    box-shadow: inset 0 3px 3px rgba(255, 196, 186, .35), inset 0 -10px 22px rgba(45, 5, 8, .5), inset 12px 0 20px -12px rgba(45, 5, 8, .7), inset -12px 0 20px -12px rgba(45, 5, 8, .7);
+  }
+  /* Stitching just inside the edge. */
+  .sofa-back::after { content: ''; @apply pointer-events-none absolute inset-2.5 bottom-0 rounded-tl-[18px] border border-b-0 border-dashed border-white/25; border-top-right-radius: calc(var(--arch-sm) - 10px); }
+  .sofa-pillow {
+    @apply absolute bottom-2 right-12 hidden h-32 w-32 rotate-[9deg] place-items-center sm:grid;
+    border-radius: 30% 24% 31% 22% / 24% 31% 23% 29%;
+    background: radial-gradient(ellipse at 38% 28%, #fffaf0, #eadbc4 70%, #cdb897);
+    box-shadow: inset 0 0 0 3px rgba(169, 43, 44, .6), inset -6px -8px 16px rgba(120, 80, 45, .35), 0 12px 16px -6px rgba(30, 3, 5, .7);
+  }
+  /* Dark fabric behind the cushions, so no light comes through between them. */
+  .sofa-seats { @apply relative z-10 -mt-5 rounded-t-[16px]; background: linear-gradient(#4a0d10, #2a0608); margin-left: var(--arm); margin-right: var(--arm); }
+  .sofa-seat {
+    @apply flex h-20 flex-col items-center justify-center gap-1.5 rounded-t-[16px] rounded-b-[9px] px-1 text-center text-sm font-bold sm:h-[5.5rem] sm:flex-row sm:gap-3 sm:text-lg;
+    color: #3a1410;
+    background: linear-gradient(#fff8ec, #f0e2cb 34%, #e2cfb1 74%, #c9b08b);
+    box-shadow: inset 0 2px 1px #fff, inset 0 -4px 7px rgba(110, 70, 35, .4), inset 0 0 0 1px rgba(130, 90, 50, .22), 0 -5px 10px -4px rgba(40, 4, 6, .6);
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s;
+  }
+  .sofa-seat:active { transform: translateY(4px) scaleY(.95); }
+  /* These have their own shadows, which would replace the usual ring. */
+  .sofa-seat:focus-visible, .timber:focus-visible { outline: 3px solid #a92b2c; outline-offset: -6px; }
+  .timber[aria-current='page']:focus-visible, .timber-dark:focus-visible { outline-color: #fbeedd; }
+  .sofa-note { @apply absolute inset-x-0 mx-auto w-fit max-w-full animate-fade-up rounded-lg px-4 py-2 text-center text-sm font-semibold; bottom: calc(100% + 8px); color: #3a1410; background: #fff8ec; box-shadow: 0 8px 18px -4px rgba(30, 3, 5, .7); }
+  /* Under the mouse a cushion turns red and sinks a little, as if someone sat down. */
+  @media (hover: hover) { .sofa-seat:hover { transform: translateY(4px) scaleY(.95); color: #fff; background: linear-gradient(#c94647, #a92b2c 40%, #7d1c1e); } }
+  .sofa-seat svg { @apply shrink-0; }
+  .sofa-arm {
+    @apply absolute z-20 h-[8.6rem] rounded-b-[6px] sm:h-[10rem];
+    bottom: calc(var(--legs) + 16px);
+    width: var(--arm);
+    border-radius: 14px 10px 6px 6px;
+    background: linear-gradient(90deg, rgba(255, 190, 180, .2), transparent 35%, rgba(45, 5, 8, .5)), #8d2427;
+    box-shadow: inset 0 4px 4px rgba(255, 200, 190, .4), inset 0 -3px 3px rgba(30, 3, 5, .6), inset 0 -8px 14px rgba(45, 5, 8, .5), 0 6px 12px -2px rgba(40, 4, 6, .55);
+  }
+  .sofa-arm-right { border-radius: 10px calc(var(--arm) * .8) 6px 6px; }
+  .sofa-base { @apply absolute -inset-x-1 z-20 h-[18px] rounded-[4px]; bottom: var(--legs); background: linear-gradient(rgba(255, 220, 175, .35), rgba(40, 18, 7, .35)), #6b3c1c url('/media/wood/grain.webp') 20% 40% / 1000px auto; box-shadow: 0 4px 6px rgba(33, 15, 6, .4); }
+  .sofa-leg { @apply absolute bottom-0 w-7; height: var(--legs); clip-path: polygon(0 0, 100% 0, 52% 100%, 22% 100%); background: linear-gradient(90deg, #8a5429, #43220f); }
   /* Board on the shop door (Contact). */
   .door-sign {
     @apply rounded-[6px];
     background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto;
     box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -3px 2px rgba(30, 13, 5, .6), inset 0 0 26px rgba(20, 8, 2, .55), 0 26px 36px -20px rgba(33, 15, 6, .65);
   }
-  /* Header search, stretching left from its button. */
+  /* The wooden search bar of the Showroom. It stretches open (Showroom.tsx) when the visitor comes from a Search button. */
   .search-bar {
-    @apply flex h-12 items-center overflow-hidden rounded-ui text-white;
+    @apply flex h-11 items-center overflow-hidden rounded-ui text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent;
     background: linear-gradient(rgba(33, 15, 6, .42), rgba(33, 15, 6, .58)), #6b3c1c url('/media/wood/grain.webp') 72% 32% / 640px auto;
     text-shadow: 0 1px 2px rgba(20, 8, 2, .7);
     border-top-right-radius: 16px;
     box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -2px 1px rgba(30, 13, 5, .5), 0 10px 24px -12px rgba(48, 24, 10, .6);
-    animation: search-open .35s cubic-bezier(.2, .7, .2, 1) both;
   }
-  @keyframes search-open { from { clip-path: inset(0 0 0 72%); } to { clip-path: inset(0); } }
+  .search-bar-button { @apply grid h-full w-11 shrink-0 place-items-center rounded-ui rounded-tr-[13px] bg-brand transition-colors hover:bg-brand-dark focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0; }
   /* Dim workshop wall with one warm lamp, behind the opening block. */
   .workshop-dark { background: radial-gradient(60% 75% at 68% 45%, #6d5341 0, #3a2a20 55%, #211711 100%); }
   /* Search button cut from the same wood. */

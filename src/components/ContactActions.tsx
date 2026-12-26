@@ -10,8 +10,8 @@ type Props = {
   message?: string
   /** Product name, used in the email subject. */
   subject?: string
-  /** `buttons`: a row. `cards`: large tiles for the contact page. `bar`: equal widths, for the fixed bar on phones. */
-  variant?: 'buttons' | 'cards' | 'bar'
+  /** `buttons`: a row. `seats`: the seats of the sofa (AskSofa). `cards`: large tiles for the contact page. `bar`: equal widths, for the fixed bar on phones. */
+  variant?: 'buttons' | 'cards' | 'bar' | 'seats'
   channels?: Channel[]
 }
 
@@ -83,6 +83,29 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
         </div>
         {toast}
       </div>
+    )
+  }
+
+  if (variant === 'seats') {
+    return (
+      <>
+        <div className="grid grid-cols-3 gap-[3px]">
+          {channels.map((channel) => {
+            const item = items[channel]
+            return (
+              <a key={channel} href={item.href} onClick={item.onClick} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="sofa-seat">
+                {icons[channel]}
+                {item.label}
+              </a>
+            )
+          })}
+        </div>
+        {copied && (
+          <p role="status" className="sofa-note">
+            {t.contact.copied}
+          </p>
+        )}
+      </>
     )
   }
 

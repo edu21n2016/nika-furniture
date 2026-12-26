@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
-import { OrderTicket } from '../components/OrderTicket'
+import { AskSofa } from '../components/AskSofa'
+import { Price } from '../components/Price'
 import { ProductCard } from '../components/ProductCard'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { TimberStack, type Board } from '../components/TimberStack'
@@ -9,6 +10,7 @@ import { brandMedia } from '../config/media'
 import { getProducts, getRooms } from '../data/api'
 import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
+import { prefersReducedMotion } from '../components/wood/shared'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useLanguage } from '../i18n'
 import { matchesQuery } from '../lib/search'
@@ -30,7 +32,6 @@ const ROW = 'lg:aspect-auto lg:h-[clamp(20rem,62vh,38rem)]'
 const TALL = `aspect-square sm:aspect-[4/5] ${ROW}`
 /** The last of three takes a full line on tablets, so no hole is left beside it. */
 const WIDE = `aspect-square sm:aspect-[8/5] ${ROW}`
-const SINGLE: Place[] = [{ span: 'sm:col-span-2 lg:col-span-8 lg:col-start-3', shape: WIDE }]
 const PAIRS: Place[][] = [
   [{ span: 'lg:col-span-7', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],
   [{ span: 'lg:col-span-5', shape: TALL }, { span: 'lg:col-span-7', shape: TALL }],
@@ -42,22 +43,54 @@ const TRIOS: Place[][] = [
   [{ span: 'lg:col-span-4 xl:col-span-5', shape: TALL }, { span: 'lg:col-span-4 xl:col-span-3', shape: TALL }, { span: 'sm:col-span-2 lg:col-span-4', shape: WIDE }],
 ]
 
-/** Rows of two and three take turns, and no piece is left alone at the end. */
+/** Rows of two and three take turns, and no piece is left alone at the end. Not for one piece alone. */
 function wallPlaces(count: number) {
   const places: Place[] = []
   let pairs = 0
   let trios = 0
-  for (let left = count, pair = true; left > 0; pair = !pair) {
+  for (let left = count, pair = true; left > 1; pair = !pair) {
     let size = Math.min(left, pair ? 2 : 3)
     if (left - size === 1) size = size === 2 ? 3 : 2
-    places.push(...(size === 1 ? SINGLE : size === 2 ? PAIRS[pairs++ % PAIRS.length] : TRIOS[trios++ % TRIOS.length]))
+    places.push(...(size === 2 ? PAIRS[pairs++ % PAIRS.length] : TRIOS[trios++ % TRIOS.length]))
     left -= size
   }
   return places
 }
 
 function Wall({ products, rooms }: { products: Product[]; /** Given when the cards should name their room. */ rooms?: Room[] }) {
+  const { t, pick } = useLanguage()
   const places = wallPlaces(products.length)
+  if (products.length === 1) {
+    // One piece alone: on wide screens its details stand beside the photo, so no side is empty.
+    const [product] = products
+    const rows = [
+      [t.product.material, product.material],
+      [t.product.dimensions, product.dimensions],
+      [t.product.finish, product.finish],
+    ] as const
+    return (
+      <div className="lg:grid lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-8 lg:[&_.card-foot]:hidden lg:[&_.hover-details]:hidden">
+          <ProductCard product={product} room={rooms?.find((room) => room.slug === product.room)} shape={WIDE} sizes="(min-width: 1024px) 66vw, 100vw" />
+        </div>
+        <div className="arch-sm hidden flex-col justify-center bg-mist p-8 lg:col-span-4 lg:flex xl:p-10">
+          <p className="h-title text-xl xl:text-2xl">{pick(product.summary)}</p>
+          <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
+            {rows.map(([label, value]) => (
+              <Fragment key={label}>
+                <dt className="text-ink-muted">{label}</dt>
+                <dd className="font-semibold">{pick(value)}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          <Price product={product} className="mt-6 text-2xl" />
+          <Link to={`/showroom/${product.slug}`} className="btn btn-primary mt-6 self-start">
+            {t.common.viewPiece}
+          </Link>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
       {products.map((product, index) => (
@@ -74,6 +107,7 @@ export function Showroom() {
   const [params, setParams] = useSearchParams()
   const { hash, key: locationKey } = useLocation()
   const resultsRef = useRef<HTMLElement>(null)
+  const fieldRef = useRef<HTMLInputElement>(null)
   const rooms = useApi(getRooms)
   const products = useApi(() => getProducts())
 
@@ -90,7 +124,13 @@ export function Showroom() {
   const visible = activeRoom ? found?.filter((product) => product.room === activeRoom.slug) : found
   usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)
 
-  // A search from the header ends with #results: go straight to the pieces.
+  // The Search button in the header ends with #results: the search bar is ready to type at once, and the page goes to it when the pieces are there.
+  useEffect(() => {
+    if (hash !== '#results') return
+    fieldRef.current?.focus({ preventScroll: true })
+    // The bar stretches open from its right end.
+    if (!prefersReducedMotion()) fieldRef.current?.form?.animate({ clipPath: ['inset(0 0 0 72%)', 'inset(0)'] }, { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' })
+  }, [hash, locationKey])
   const loaded = Boolean(products.data)
   useEffect(() => {
     if (hash !== '#results' || !loaded) return undefined
@@ -99,7 +139,6 @@ export function Showroom() {
   }, [hash, locationKey, loaded])
 
   // The field keeps its own text: the address updates a moment later, which would drop letters typed quickly.
-  const fieldRef = useRef<HTMLInputElement>(null)
   const [text, setText] = useState(query)
   useEffect(() => {
     if (document.activeElement !== fieldRef.current) setText(query)
@@ -141,7 +180,7 @@ export function Showroom() {
         title={activeRoom ? pick(activeRoom.tagline) : t.showroom.title}
         lead={activeRoom ? undefined : t.showroom.lead}
         photo={activeRoom?.top?.photo ?? activeRoom?.cover ?? brandMedia.showroom}
-        focus={activeRoom?.top?.focus}
+        focus={activeRoom ? activeRoom.top?.focus : '50% 22%'}
         resultsRef={resultsRef}
       />
 
@@ -157,34 +196,51 @@ export function Showroom() {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2 sm:gap-3 lg:w-[min(38rem,55%)] lg:shrink-0">
-            {/* New and on offer. A second press takes the filter off. */}
+            <div className="group/tools flex items-center gap-2 sm:gap-3 lg:w-[min(38rem,55%)] lg:shrink-0">
+            {/* New and on offer. A second press takes the filter off. On phones they make room while someone searches. */}
             {shows.filter((value) => value === show || products.data?.some(SHOW[value])).map((value) => (
-              <Link key={value} to={filterLink(roomSlug, value === show ? undefined : value)} aria-current={value === show ? 'page' : undefined} className="chip chip-brand shrink-0 gap-1.5 max-sm:px-3">
+              <Link key={value} to={filterLink(roomSlug, value === show ? undefined : value)} aria-current={value === show ? 'page' : undefined} className={`chip chip-brand shrink-0 gap-1.5 max-sm:px-3 ${value === show ? '' : text ? 'max-sm:hidden' : 'max-sm:group-has-[input:focus]/tools:hidden'}`}>
                 {t.showroom.show[value]}
                 {value === show && <X size={14} aria-hidden="true" />}
               </Link>
             ))}
-            <div role="search" className="relative min-w-0 flex-1">
-              <label htmlFor="showroom-search" className="sr-only">
-                {t.search.label}
-              </label>
-              <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted sm:left-4" />
-              <input
-                ref={fieldRef}
-                id="showroom-search"
-                type="search"
-                value={text}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t.search.placeholder}
-                className={`field h-11 !min-h-0 text-ellipsis py-0 pl-9 sm:pl-11 ${text ? 'pr-11' : 'pr-3'}`}
-              />
-              {text && (
-                <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="btn-icon absolute right-0 top-0 text-ink-muted hover:text-ink">
-                  <X size={16} />
-                </button>
-              )}
-            </div>
+              <form
+                role="search"
+                onSubmit={(event) => {
+                  // The pieces are already filtered: only put the phone keyboard away.
+                  event.preventDefault()
+                  fieldRef.current?.blur()
+                }}
+                className="search-bar min-w-0 flex-1"
+              >
+                <input
+                  ref={fieldRef}
+                  type="search"
+                  enterKeyHint="search"
+                  aria-label={t.search.label}
+                  value={text}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t.search.placeholder}
+                  className="h-full min-w-0 flex-1 text-ellipsis bg-transparent pl-3 text-base text-white caret-white outline-none placeholder:text-white/85 focus-visible:ring-0 focus-visible:ring-offset-0 sm:pl-4 [&::-webkit-search-cancel-button]:hidden"
+                />
+                {text ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('')
+                      fieldRef.current?.focus()
+                    }}
+                    aria-label={t.search.clear}
+                    className="search-bar-button"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => fieldRef.current?.focus()} aria-label={t.search.submit} className="search-bar-button">
+                    <Search size={18} strokeWidth={2.5} aria-hidden="true" />
+                  </button>
+                )}
+              </form>
             </div>
           </div>
 
@@ -193,8 +249,11 @@ export function Showroom() {
           ) : !visible || !rooms.data ? (
             <CardSkeletons className={grid} />
           ) : visible.length === 0 ? (
-            <div className="py-6 sm:py-10">
-              <OrderTicket note={searching ? t.search.noResults(query.trim()) : show ? t.showroom.emptyFilter : t.showroom.empty} />
+            <div className="grid justify-items-center gap-8 pb-6 pt-2">
+              <Link to="/showroom" className="btn btn-outline">
+                {t.home.viewAll}
+              </Link>
+              <AskSofa message={searching ? t.contact.searchMessage(query.trim()) : undefined} note={searching ? t.search.noResults(query.trim()) : show ? t.showroom.emptyFilter : t.showroom.empty} />
             </div>
           ) : (
             <Wall products={visible} rooms={activeRoom ? undefined : rooms.data} />
@@ -202,11 +261,11 @@ export function Showroom() {
         </div>
       </section>
 
-      {/* An empty result already shows the ticket. */}
+      {/* An empty result already shows the sofa. */}
       {visible?.length !== 0 && (
         <section className="on-mist py-12 sm:py-16">
           <div className="container-site">
-            <OrderTicket />
+            <AskSofa />
           </div>
         </section>
       )}
