@@ -6,6 +6,7 @@ export const brandPhoto = (name: string): Photo => ({ src: `/media/${name}-lg.we
 
 export const brandMedia = {
   showroom: brandPhoto('oak-dining'),
+  aboutTop: brandPhoto('walnut-sideboard'),
   aboutMain: brandPhoto('dovetail-joinery'),
   aboutDetail: brandPhoto('wood-grain'),
 }

@@ -49,7 +49,7 @@ export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[]
   const layout = LAYOUTS[rooms.length] ?? LAYOUTS[4]
   return (
     <div className="tv-wall relative">
-      <div className="relative pb-6">
+      <div className="relative pb-5">
         <div ref={ref} className="tv">
           <div className="tv-screen grid grid-cols-2 gap-1.5 p-1.5 sm:h-full sm:grid-cols-[1.12fr_1.3fr_1fr] sm:grid-rows-[repeat(2,minmax(0,1fr))] sm:gap-2 sm:p-2">
             {rooms.map((room, index) => (
@@ -61,16 +61,16 @@ export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[]
                     <p className="max-w-sm font-semibold leading-snug lg:text-lg">{pick(room.tagline)}</p>
                   </HoverDetails>
                   <div className="tv-label">
-                    <h3 className="h-title text-[15px] sm:text-lg xl:text-xl">{pick(room.name)}</h3>
-                    <p className="whitespace-nowrap text-[13px] text-white/85 sm:text-sm">{t.common.pieces(products.filter((product) => product.room === room.slug).length)}</p>
+                    <h3 className="h-title text-sm sm:text-lg ">{pick(room.name)}</h3>
+                    <p className="whitespace-nowrap text-[13px] text-white/90 sm:text-sm">{t.common.pieces(products.filter((product) => product.room === room.slug).length)}</p>
                   </div>
                 </div>
               </Link>
             ))}
           </div>
         </div>
-        <LampArt className="absolute bottom-0 left-[2.5%] hidden h-[66%] max-w-[110px] xl:block" />
-        <PlantArt className="absolute bottom-0 right-[2.5%] hidden h-[52%] max-w-[112px] xl:block" />
+        <LampArt className="absolute bottom-0 left-[.5%] hidden h-[66%] max-w-[110px] xl:block" />
+        <PlantArt className="absolute bottom-0 right-[.5%] hidden h-[52%] max-w-[112px] xl:block" />
         <span aria-hidden="true" className="absolute bottom-0 left-1/2 h-2.5 w-[34%] -translate-x-1/2 rounded-t-[4px] bg-gradient-to-b from-[#3a3634] to-[#141211]" />
       </div>
       {/* The long walnut stand, with two doors, an open middle and wooden legs. */}
@@ -79,7 +79,7 @@ export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[]
         <span className="tv-leg right-[7%] -scale-x-100" />
         <div className="tv-table">
           <span />
-          <span />
+          <span className="tv-brand">ANIKA</span>
           <span />
         </div>
       </div>

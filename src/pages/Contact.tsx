@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CheckCircle2, Clock, MapPin, Pencil, Send } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
+import { OpenSign } from '../components/OpenSign'
 import { PageHeader } from '../components/SectionHeading'
 import { mapEmbed, mapLink, site } from '../config/site'
 import { getRooms, hasBackend, submitInquiry } from '../data/api'
@@ -151,7 +152,7 @@ export function Contact() {
 
   return (
     <>
-      <PageHeader title={t.contactPage.title} lead={t.contactPage.lead} />
+      <PageHeader title={t.contactPage.title} lead={t.contactPage.lead} aside={<OpenSign />} />
 
       <section className="pb-20 sm:pb-28">
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">

@@ -185,6 +185,8 @@ export const am: Dictionary = {
     visitTitle: 'ማሳያ ክፍሉን ይጎብኙ',
     address: 'አድራሻ',
     hours: 'የሥራ ሰዓት',
+    openNow: 'አሁን ክፍት ነን',
+    closedNow: 'አሁን ዝግ ነን',
     openMap: 'በጉግል ካርታ ይክፈቱ',
   },
   footer: {

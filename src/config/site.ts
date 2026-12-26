@@ -33,6 +33,8 @@ export const site = {
     en: 'Monday – Saturday, 8:30 AM – 6:30 PM',
     am: 'ሰኞ – ቅዳሜ፣ ከጠዋቱ 2:30 – ምሽት 12:30',
   } satisfies Localized,
+  /** The same hours for the "open now" sign: days (0 = Sunday) and times in hours, 18.5 = 6:30 PM. */
+  openTimes: { days: [1, 2, 3, 4, 5, 6], from: 8.5, to: 18.5 },
   /** TODO: replace with the showroom's Google Maps search text or coordinates. */
   mapQuery: 'Addis Ababa, Ethiopia',
 }

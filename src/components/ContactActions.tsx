@@ -57,7 +57,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
   if (variant === 'cards') {
     return (
       <div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 min-[1400px]:grid-cols-2">
           {channels.map((channel) => {
             const item = items[channel]
             return (

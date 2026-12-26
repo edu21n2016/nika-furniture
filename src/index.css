@@ -221,12 +221,12 @@
   }
   .dark .tv { box-shadow: inset 0 0 0 1px rgba(255, 238, 218, .34), inset 0 1.5px 0 rgba(255, 244, 230, .7), 0 26px 40px -22px #000; }
   @media (min-width: 640px) {
-    .tv { aspect-ratio: 2.1; width: min(100%, max(560px, calc((100vh - 226px) * 2.1))); }
-    @supports (height: 1svh) { .tv { width: min(100%, max(560px, calc((100svh - 226px) * 2.1))); } }
+    .tv { --free: max(290px, calc(100vh - 212px)); aspect-ratio: 2.1; width: min(100%, max(560px, calc(var(--free) * 2.5))); max-height: var(--free); }
+    @supports (height: 1svh) { .tv { --free: max(290px, calc(100svh - 212px)); } }
   }
   @media (min-width: 640px) and (orientation: portrait) { .tv { aspect-ratio: 1.65; } }
   /* Room at both sides for the lamp and the plant. */
-  @media (min-width: 1280px) { .tv { max-width: calc(100% - 270px); } }
+  @media (min-width: 1280px) { .tv { max-width: calc(100% - 240px); } }
   /* Light lying across the glass. A photo that comes forward passes in front of it. */
   .tv::after {
     content: '';
@@ -246,9 +246,9 @@
     animation: tv-water 16s ease-in-out infinite alternate;
   }
   .tv-off { @apply pointer-events-none absolute inset-0; background: #06090b; opacity: 0; }
-  /* The room's name on a clear, water-like strip of glass. */
+  /* The room's name on a small clear piece of glass, so the photo stays in view. */
   .tv-label {
-    @apply absolute inset-x-1.5 bottom-1.5 flex flex-wrap items-baseline justify-between gap-x-3 rounded-[8px] px-3 py-1.5 text-white sm:inset-x-2 sm:bottom-2 sm:py-2;
+    @apply absolute bottom-1.5 left-1.5 flex max-w-[calc(100%-.75rem)] flex-wrap items-baseline gap-x-3 rounded-[8px] px-2 py-1 text-white sm:px-3 sm:bottom-2 sm:left-2 sm:py-1.5;
     background: linear-gradient(100deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .14)), rgba(14, 22, 26, .56);
     -webkit-backdrop-filter: blur(9px) saturate(1.5);
     backdrop-filter: blur(9px) saturate(1.5);
@@ -269,6 +269,7 @@
   }
   .tv-table > span { @apply relative rounded-[3px]; background: linear-gradient(rgba(46, 22, 9, .28), rgba(46, 22, 9, .42)), url('/media/wood/grain.webp') 20% 40% / 900px auto; box-shadow: inset 0 1px 0 rgba(255, 226, 184, .3), 0 0 0 1px rgba(26, 11, 3, .55); }
   .tv-table > :nth-child(2) { background: linear-gradient(#150a04, #2c170b); box-shadow: inset 0 8px 14px rgba(0, 0, 0, .7), 0 0 0 1px rgba(26, 11, 3, .55); }
+  .tv-table > .tv-brand { @apply grid place-items-center text-lg font-extrabold leading-none tracking-[.35em] sm:text-2xl; padding-left: .35em; color: #e9c48a; text-shadow: 0 -1px 0 #000, 0 0 14px rgba(255, 196, 116, .55); }
   .tv-table > :nth-child(odd)::after { content: ''; @apply absolute left-1/2 top-2 h-[3px] w-14 -translate-x-1/2 rounded-full; background: linear-gradient(#f0cf94, #a97b3c); }
   /* The featured pieces: a lamp over the main photo lights the wall and the photo. */
   .lamp-wall { @apply relative isolate overflow-hidden; }
@@ -285,6 +286,26 @@
     @apply absolute bottom-0 h-10 w-7 sm:h-12 sm:w-9;
     clip-path: polygon(0 0, 100% 0, 48% 100%, 22% 100%);
     background: linear-gradient(90deg, #7a4a26, #3a1d0c);
+  }
+  /* Films: a thin dark glass frame like the television, a clear glass play button and small glass labels. */
+  .film-screen { @apply block rounded-2xl p-1.5; background: linear-gradient(118deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04) 26%, transparent 52%, rgba(255, 255, 255, .14)), #15110f; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 22px 30px -20px rgba(12, 8, 5, .7); }
+  .dark .film-screen { box-shadow: inset 0 0 0 1px rgba(255, 238, 218, .34), 0 22px 30px -20px #000; }
+  .film-play {
+    @apply grid place-items-center rounded-full text-white transition duration-300;
+    background: linear-gradient(140deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .25)), rgba(20, 14, 10, .45);
+    -webkit-backdrop-filter: blur(8px) saturate(1.4);
+    backdrop-filter: blur(8px) saturate(1.4);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .65), 0 12px 24px -8px rgba(0, 0, 0, .6);
+  }
+  .group:hover .film-play, .group:focus-visible .film-play { @apply scale-110 bg-brand; }
+  .film-chip { @apply rounded-full px-3 py-1; background: rgba(20, 14, 10, .66); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+  .player { width: min(100vw - 2rem, 1100px, (100vh - 200px) * var(--ratio)); min-width: min(100vw - 2rem, 300px); }
+  @supports (height: 1svh) { .player { width: min(100vw - 2rem, 1100px, (100svh - 200px) * var(--ratio)); } }
+  /* Board on the shop door (Contact). */
+  .door-sign {
+    @apply rounded-[6px];
+    background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -3px 2px rgba(30, 13, 5, .6), inset 0 0 26px rgba(20, 8, 2, .55), 0 26px 36px -20px rgba(33, 15, 6, .65);
   }
   /* Header search, stretching left from its button. */
   .search-bar {

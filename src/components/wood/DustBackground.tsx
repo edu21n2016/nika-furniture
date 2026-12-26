@@ -32,9 +32,9 @@ const makeDust = (width: number, height: number, progress: number): Dust => {
 
 /**
  * Fine wood dust that enters thick from the right and vanishes towards the left.
- * It sits behind the page; with `inside` it fills its parent instead, behind the words on a photo.
+ * `faint` is for pages with a lot to read. It sits behind the page; with `inside` it fills its parent instead, behind the words on a photo.
  */
-export function DustBackground({ inside = false }: { inside?: boolean }) {
+export function DustBackground({ inside = false, faint = false }: { inside?: boolean; faint?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -100,5 +100,5 @@ export function DustBackground({ inside = false }: { inside?: boolean }) {
     }
   }, [inside])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none inset-0 h-full w-full ${inside ? 'absolute -z-10' : 'fixed z-0'}`} />
+  return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none inset-0 h-full w-full transition-opacity ${faint ? 'opacity-30' : ''} ${inside ? 'absolute -z-10' : 'fixed z-0'}`} />
 }

@@ -24,7 +24,7 @@ function Layout() {
   return (
     // Product pages have a fixed contact bar on phones; leave room for it under the footer.
     <div id="top" className={`flex min-h-svh flex-col ${pathname.startsWith('/showroom/') ? 'pb-[73px] lg:pb-0' : ''}`}>
-      <DustBackground />
+      <DustBackground faint={pathname.startsWith('/showroom/')} />
       <WoodIntro />
       <Header />
       <main id="main" className="relative z-10 flex-1">

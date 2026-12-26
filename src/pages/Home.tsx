@@ -103,7 +103,7 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
 function CustomOrder() {
   const { t } = useLanguage()
   return (
-    <section className="container-site pt-16 sm:pt-20 lg:pt-28">
+    <section className="container-site pb-8 pt-16 sm:pb-12 sm:pt-20 lg:pb-20 lg:pt-28">
       <WoodSign>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>

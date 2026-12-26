@@ -184,6 +184,8 @@ export const en = {
     visitTitle: 'Visit the showroom',
     address: 'Address',
     hours: 'Opening hours',
+    openNow: 'We are open now',
+    closedNow: 'We are closed now',
     openMap: 'Open in Google Maps',
   },
   footer: {

@@ -30,7 +30,7 @@ function Gallery({ product }: { product: ProductType }) {
   return (
     <div>
       <div
-        className="media-frame group relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]"
+        className="media-frame group relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-auto lg:h-[clamp(24rem,calc(100svh-14.5rem),50rem)]"
         tabIndex={slides.length > 1 ? 0 : undefined}
         aria-roledescription="carousel"
         aria-label={name}
@@ -62,7 +62,7 @@ function Gallery({ product }: { product: ProductType }) {
       </div>
 
       {slides.length > 1 && (
-        <div className="mt-3 grid grid-cols-5 gap-3">
+        <div className="mt-3 grid grid-cols-5 gap-3 lg:flex">
           {slides.map((slide, index) => (
             <button
               key={slide.type === 'photo' ? slide.index : 'video'}
@@ -70,7 +70,7 @@ function Gallery({ product }: { product: ProductType }) {
               onClick={() => setActive(index)}
               aria-label={slide.type === 'video' ? t.product.video : t.product.photo(index + 1, slides.length)}
               aria-current={index === active}
-              className={`media-frame relative aspect-square ring-offset-2 ring-offset-page transition ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
+              className={`media-frame relative aspect-square lg:h-20 ring-offset-2 ring-offset-page transition ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
             >
               <Img photo={slide.type === 'photo' ? product.photos[slide.index] : product.video?.poster ?? product.photos[0]} alt="" sizes="120px" />
               {slide.type === 'video' && (
@@ -85,7 +85,7 @@ function Gallery({ product }: { product: ProductType }) {
 
       {zoomed && current.type === 'photo' && (
         <Dialog label={name} onClose={() => setZoomed(false)}>
-          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[86svh] w-auto object-contain" />
+          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[calc(100svh-128px)] w-auto object-contain" />
         </Dialog>
       )}
     </div>

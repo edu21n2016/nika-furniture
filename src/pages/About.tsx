@@ -17,7 +17,19 @@ export function About() {
 
   return (
     <>
-      <PageHeader title={t.about.title} lead={t.about.lead} />
+      <PageHeader
+        title={t.about.title}
+        lead={t.about.lead}
+        aside={
+          <div className="relative mt-6 lg:mt-4">
+            <span aria-hidden="true" className="picture-lamp" />
+            <div className="media-frame aspect-[4/3] sm:aspect-video lg:aspect-auto lg:h-[clamp(20rem,calc(100svh-18rem),32rem)]">
+              <Img photo={brandMedia.aboutTop} alt="" eager sizes="(min-width: 1024px) 50vw, 100vw" className="object-[50%_60%]" />
+              <span aria-hidden="true" className="lamp-light" />
+            </div>
+          </div>
+        }
+      />
 
       {/* Story: photo pair beside the text. */}
       <section className="pb-20 sm:pb-28">

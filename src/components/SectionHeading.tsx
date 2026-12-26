@@ -20,13 +20,24 @@ export function SectionHeading({ title, lead, action }: Props) {
   )
 }
 
-/** Top-of-page intro for inner pages (Showroom, Videos, About, Contact). */
-export function PageHeader({ title, lead, children }: { title: string; lead?: string; children?: ReactNode }) {
+type PageHeaderProps = {
+  title: string
+  lead?: string
+  children?: ReactNode
+  /** Fills the right side on wide screens; below the words on smaller ones. */
+  aside: ReactNode
+}
+
+/** Top-of-page intro for inner pages (Videos, About, Contact). */
+export function PageHeader({ title, lead, children, aside }: PageHeaderProps) {
   return (
-    <header className="container-site animate-fade-up pb-10 pt-28 sm:pb-14 sm:pt-36">
-      <h1 className="h-display wood-text max-w-4xl text-4xl sm:text-5xl lg:text-6xl">{title}</h1>
-      {lead && <p className="lead mt-5 max-w-2xl">{lead}</p>}
-      {children && <div className="mt-8">{children}</div>}
+    <header className="container-site grid animate-fade-up items-center gap-10 pb-14 pt-28 sm:pt-32 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pb-16">
+      <div>
+        <h1 className="h-display wood-text text-4xl sm:text-5xl xl:text-6xl">{title}</h1>
+        {lead && <p className="lead mt-5 max-w-2xl">{lead}</p>}
+        {children && <div className="mt-8">{children}</div>}
+      </div>
+      {aside}
     </header>
   )
 }
