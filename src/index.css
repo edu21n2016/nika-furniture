@@ -288,6 +288,43 @@
     background: linear-gradient(90deg, #7a4a26, #3a1d0c);
   }
   /* Films (Videos): they hang from a wooden workshop rail by two leather loops. */
+  /* The dark workshop wall for the first film: upright boards, with warm light on the film. */
+  .film-wall {
+    @apply relative text-ink;
+    background:
+      radial-gradient(ellipse 62% 78% at 32% 62%, rgba(255, 190, 120, .3), transparent 72%),
+      repeating-linear-gradient(90deg, rgba(8, 3, 1, .65) 0 2px, rgba(255, 220, 175, .06) 2px 3px, transparent 3px 200px),
+      linear-gradient(rgba(24, 11, 5, .86), rgba(24, 11, 5, .7) 55%, rgba(16, 7, 3, .9)),
+      #2b160c url('/media/wood/grain.webp') 50% 40% / cover;
+    box-shadow: inset 0 -1px 0 rgba(255, 214, 165, .2);
+  }
+  /* The film leaves room below the wall on purpose, so the next films are seen without scrolling. */
+  .wall-film { width: min(100%, calc((100vh - 120px) * 1.78)); }
+  .wall-film-upright { width: 52%; max-width: 300px; }
+  @media (min-width: 1024px) {
+    .wall-film { width: min(60%, calc(clamp(20rem, 100vh - 368px, 38rem) * 1.78)); }
+    .wall-film-upright { width: calc(clamp(20rem, 100vh - 368px, 38rem) * .5625); max-width: none; }
+  }
+  /* The button on the lower edge of the wall. */
+  .wall-down {
+    @apply absolute left-1/2 top-full z-10 flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark;
+    box-shadow: 0 0 0 3px rgba(255, 240, 220, .9), 0 12px 20px -8px rgba(20, 8, 2, .7);
+  }
+  .wall-down:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 5px; }
+  @media (prefers-reduced-motion: no-preference) { .wall-down svg { animation: wall-down 1.6s ease-in-out 6; } }
+  @keyframes wall-down { 50% { transform: translateY(4px); } }
+  /* The TikTok shelf: its sign carved from walnut and one phone, standing on a thick board. */
+  .tiktok-shelf { @apply relative mx-auto flex w-full max-w-[38rem] items-end justify-center gap-[7%] px-[6%] pb-7; }
+  .tiktok-shelf::before { content: ''; @apply absolute inset-x-[4%] -bottom-3 h-8; background: radial-gradient(closest-side, rgba(20, 8, 2, .5), transparent); }
+  .dark .tiktok-shelf::before { background: radial-gradient(closest-side, #000, transparent); }
+  .tiktok-shelf::after { content: ''; @apply absolute inset-x-0 bottom-0 h-7 rounded-[4px]; background: linear-gradient(rgba(255, 222, 178, .5), rgba(120, 66, 32, .2) 30%, rgba(40, 18, 7, .45)), #8a5429 url('/media/wood/grain.webp') 30% 40% / 1000px auto; box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), 0 6px 8px -2px rgba(33, 15, 6, .45); }
+  .tiktok-note { @apply relative w-[52%] shrink-0 transition-transform duration-500; filter: drop-shadow(10px 5px 7px rgba(33, 15, 6, .4)); }
+  .tiktok-phone { @apply relative block aspect-[9/16] w-[34%] shrink-0 overflow-hidden rounded-[18px] border-[5px] border-black bg-black sm:rounded-[24px] sm:border-[7px]; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3), 12px 4px 16px -4px rgba(33, 15, 6, .5); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiktok-shelf:hover .tiktok-note { transform: translateY(-6px); } }
+  /* Groups: one line that slides sideways when it does not fit. */
+  .film-tags { @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-4 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:shrink-0 lg:overflow-visible lg:px-0 lg:pb-1 min-[1400px]:gap-3; scrollbar-width: none; }
+  .film-tags::-webkit-scrollbar { display: none; }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) { .wall-film { width: 54%; } .wall-film-upright { width: 24%; } }
   .film-row { @apply relative pt-11 sm:pt-12; }
   .film-rail {
     @apply absolute inset-x-0 top-0 h-3.5 rounded-[3px];
@@ -314,7 +351,7 @@
   @keyframes film-swing { 20% { transform: rotate(.9deg); } 50% { transform: rotate(-.6deg); } 78% { transform: rotate(.25deg); } }
   /* Wooden tags to choose a group; the chosen one is painted and hangs lower. */
   .film-tag {
-    @apply relative flex min-h-11 items-center gap-3 rounded-[4px] py-2 pl-9 pr-3.5 text-[15px] font-bold transition-transform duration-300 sm:max-lg:gap-2 sm:max-lg:pl-8 sm:max-lg:pr-2.5 sm:max-lg:text-sm flat:!pl-7 flat:!pr-2.5 flat:!text-sm;
+    @apply relative flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-[4px] py-2 pl-9 pr-3.5 text-[15px] font-bold transition-transform duration-300 sm:max-lg:gap-2 sm:max-lg:pl-8 sm:max-lg:pr-2.5 sm:max-lg:text-sm flat:!pl-7 flat:!pr-2.5 flat:!text-sm;
     border-top-right-radius: 16px;
     color: #2b1307;
     background: linear-gradient(rgba(255, 230, 194, .7), rgba(255, 216, 164, .52)), #b47a45 url('/media/wood/grain.webp') 20% 30% / 700px auto;
@@ -323,6 +360,10 @@
   .film-tag::before { content: ''; @apply absolute left-3.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full sm:max-lg:left-3 flat:!left-2; background: #1d0e06; box-shadow: 0 0 0 2px #b98a47, inset 0 2px 2px #000; }
   .film-tag:nth-child(even) { background-position: 0 0, 70% 80%; }
   .film-tag[aria-current='page'] { transform: translateY(6px); color: #fff; background: linear-gradient(rgba(190, 52, 54, .9), rgba(150, 34, 36, .94)), url('/media/wood/grain.webp') 20% 30% / 700px auto; box-shadow: inset 0 1px 0 rgba(255, 200, 190, .55), inset 0 -3px 2px rgba(60, 8, 10, .5), 0 12px 14px -7px rgba(60, 8, 10, .7); }
+  .film-tag-tiktok { @apply gap-2 pl-3.5; color: #fff; background: linear-gradient(rgba(12, 10, 10, .9), rgba(0, 0, 0, .94)), url('/media/wood/grain.webp') 20% 30% / 700px auto; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 9px -5px #000; }
+  .film-tag-tiktok::before { display: none; }
+  /* On phones and tablets the line slides, so TikTok stands right after "All videos", where it is seen. */
+  @media (max-width: 1023px) { .film-tag:first-child { order: -2; } .film-tag-tiktok { order: -1; } }
   .film-tag:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
   @media (hover: hover) { .film-tag:not([aria-current='page']):hover { transform: translateY(3px); } }
   /* The player. Upright screens: the film above, its words below. The film takes the height that is left. */
@@ -420,7 +461,7 @@
   .drawer > * { @apply relative z-[1]; }
   /* The brass knob: at the right on phones, above the words on wide screens. */
   .drawer::before { content: ''; @apply absolute right-5 top-1/2 z-[1] h-6 w-6 -translate-y-1/2 rounded-full lg:left-1/2 lg:right-auto lg:top-5 lg:-translate-x-1/2 lg:translate-y-0; background: radial-gradient(circle at 36% 30%, #fff0cc, #d9a95f 38%, #8d5a26 78%, #5c3714); box-shadow: 0 4px 5px rgba(20, 8, 2, .6), 0 0 0 2px rgba(20, 8, 2, .28); }
-  /* The sofa at the end of the Showroom: burgundy fabric on walnut, the right arm with the logo's arch.
+  /* The sofa at the end of the Showroom and Videos: burgundy fabric on walnut, the right arm with the logo's arch.
      Its three seat cushions are the contact buttons. */
   .sofa { --light: radial-gradient(ellipse 75% 60% at 42% 12%, rgba(255, 190, 180, .22), transparent); --arm: 26px; --legs: 34px; @apply relative; padding-bottom: calc(var(--legs) + 18px); }
   @media (min-width: 640px) { .sofa { --arm: 58px; } }

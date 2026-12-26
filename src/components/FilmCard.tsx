@@ -1,8 +1,9 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import type { Product, Video } from '../data/types'
 import { useLanguage } from '../i18n'
+import { FilmPreview, usePreview } from './FilmPreview'
 import { Img } from './Img'
 import { Price } from './Price'
 
@@ -22,11 +23,13 @@ function Cover({ video, product, sizes, eager }: { video: Video; product?: Produ
   )
 }
 
-type Props = { video: Video; product?: Product; onPlay: () => void; sizes?: string; eager?: boolean; className?: string; style?: CSSProperties }
+type Props = { video: Video; product?: Product; onPlay: () => void; /** Moves by itself as soon as it is seen. */ auto?: boolean; /** No silent preview now, because the player is open. */ quiet?: boolean; sizes?: string; eager?: boolean; className?: string; style?: CSSProperties }
 
 /** A film hanging from the rail by two leather loops. Pressing it opens the player. */
-export function HangingFilm({ video, product, onPlay, sizes = '100vw', eager = false, className = '', style }: Props) {
+export function HangingFilm({ video, product, onPlay, auto = false, quiet = false, sizes = '100vw', eager = false, className = '', style }: Props) {
   const { t, pick } = useLanguage()
+  const ref = useRef<HTMLButtonElement>(null)
+  const moving = usePreview(ref, auto, !quiet)
   const title = pick(video.title)
   const inside = (
     <>
@@ -34,6 +37,7 @@ export function HangingFilm({ video, product, onPlay, sizes = '100vw', eager = f
       <span aria-hidden="true" className="film-loop right-[14%]" />
       <span className="film-face">
         <Cover video={video} product={product} sizes={sizes} eager={eager} />
+        {moving && video.src && <FilmPreview src={video.src} />}
         <span className="absolute inset-0 bg-gradient-to-t from-night/50 via-transparent via-40% to-transparent" />
         {video.src ? (
           <span className="film-button">
@@ -49,7 +53,7 @@ export function HangingFilm({ video, product, onPlay, sizes = '100vw', eager = f
   const shared = { className: `film-hang ${className}`, style: { aspectRatio: filmRatio(video), ...style } }
   if (!video.src) return <div {...shared}>{inside}</div>
   return (
-    <button type="button" onClick={onPlay} aria-label={`${t.common.watch}: ${title}`} {...shared}>
+    <button ref={ref} type="button" onClick={onPlay} aria-label={`${t.common.watch}: ${title}`} {...shared}>
       {inside}
     </button>
   )

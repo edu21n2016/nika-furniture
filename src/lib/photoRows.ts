@@ -20,7 +20,7 @@ export const ROW_PLANS = {
 /** Films are wider (16:9) or much taller (9:16) than photos. */
 export const FILM_PLANS = {
   phone: { targets: [1.15], max: 2 },
-  tablet: { targets: [1.78, 3.4], max: 4, alone: true },
+  tablet: { targets: [3.4, 1.78], max: 4, alone: true },
   wide: { targets: [3.4, 5.2], max: 6 },
   low: { targets: [3.4], max: 6 },
 } satisfies Record<string, RowPlan>

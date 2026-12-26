@@ -8,10 +8,10 @@ import { FilmPiece, filmRatio, HangingFilm } from './FilmCard'
 import { Img } from './Img'
 import { Price } from './Price'
 
-type Props = { films: Video[]; products: Product[]; limit: number; onPlay: (index: number) => void }
+type Props = { films: Video[]; products: Product[]; limit: number; quiet: boolean; onPlay: (index: number) => void }
 
-/** One film with its words and its piece beside it, for wide screens. `flip` puts the film at the right. */
-function LeadFilm({ film, product, onPlay, flip, eager }: { film: Video; product?: Product; onPlay: () => void; flip: boolean; eager: boolean }) {
+/** One film with its words and its piece beside it, for a row with only one film on wide screens. `flip` puts the film at the right. */
+function LeadFilm({ film, product, onPlay, flip, quiet }: { film: Video; product?: Product; onPlay: () => void; flip: boolean; quiet: boolean }) {
   const { t, pick } = useLanguage()
   const ratio = filmRatio(film)
   // Only a photo that differs from the film's cover, so the same picture never stands beside itself.
@@ -23,7 +23,7 @@ function LeadFilm({ film, product, onPlay, flip, eager }: { film: Video; product
         video={film}
         product={product}
         onPlay={onPlay}
-        eager={eager}
+        quiet={quiet}
         sizes="60vw"
         className="shrink-0"
         // As tall as the window allows, so the whole film is seen at once.
@@ -67,16 +67,14 @@ function LeadFilm({ film, product, onPlay, flip, eager }: { film: Video; product
 }
 
 /** Films of any shape hanging from wooden rails. Every row has its own rail, and its films share one height. */
-export function FilmRails({ films, products, limit, onPlay }: Props) {
+export function FilmRails({ films, products, limit, quiet, onPlay }: Props) {
   const { pick } = useLanguage()
   const wide = useMedia('(min-width: 1024px)')
   const tablet = useMedia('(min-width: 640px)')
   // A sideways phone is low, so its films hang two or more in a row.
   const low = useMedia('(orientation: landscape) and (max-height: 520px) and (max-width: 1023px)')
   const pieceOf = (film: Video) => products.find((product) => product.slug === film.productSlug)
-  // On wide screens the first film hangs alone, with its words and its piece beside it.
-  const lead = wide && !low ? films.slice(0, 1) : []
-  const rows = [...lead.map((film) => [film]), ...photoRows(films.slice(lead.length), filmRatio, FILM_PLANS[low ? 'low' : wide ? 'wide' : tablet ? 'tablet' : 'phone'])]
+  const rows = photoRows(films, filmRatio, FILM_PLANS[low ? 'low' : wide ? 'wide' : tablet ? 'tablet' : 'phone'])
   let before = 0
 
   return (
@@ -91,7 +89,7 @@ export function FilmRails({ films, products, limit, onPlay }: Props) {
           <div key={row[0].id} className="film-row">
             <span aria-hidden="true" className="film-rail" />
             {alone && wide && !low ? (
-              <LeadFilm film={row[0]} product={pieceOf(row[0])} onPlay={() => onPlay(first)} flip={rowIndex % 2 === 1} eager={rowIndex === 0} />
+              <LeadFilm film={row[0]} product={pieceOf(row[0])} onPlay={() => onPlay(first)} flip={rowIndex % 2 === 0} quiet={quiet} />
             ) : (
               <div className="flex justify-center gap-4 sm:gap-6 lg:gap-8">
                 {row.map((film, index) => {
@@ -101,7 +99,7 @@ export function FilmRails({ films, products, limit, onPlay }: Props) {
                   const beside = alone && ratio < 1
                   return (
                     <article key={film.id} className={`min-w-0 ${beside ? 'grid w-full grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-5' : ''}`} style={beside ? undefined : { flex: `${ratio} 1 0%`, maxWidth: alone ? undefined : `calc(72vh * ${ratio})` }}>
-                      <HangingFilm video={film} product={product} onPlay={() => onPlay(first + index)} eager={rowIndex === 0} sizes={`${Math.ceil((ratio / sum) * 100)}vw`} className="w-full" />
+                      <HangingFilm video={film} product={product} onPlay={() => onPlay(first + index)} quiet={quiet} sizes={`${Math.ceil((ratio / sum) * 100)}vw`} className="w-full" />
                       <div>
                         <h2 className={`h-title mt-3 line-clamp-2 ${row.length > 1 && !tablet ? 'text-base' : 'text-lg'} lg:text-xl`}>{pick(film.title)}</h2>
                         {(alone || tablet) && <p className={`mt-1 leading-relaxed text-ink-muted ${beside ? 'line-clamp-4' : 'line-clamp-2'}`}>{pick(film.caption)}</p>}
