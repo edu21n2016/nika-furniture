@@ -4,20 +4,32 @@
 
 /* ── Base ─────────────────────────────────────────────── */
 @layer base {
-  :root { color-scheme: light; --label-tracking: .22em; }
-  /* Ethiopic script has no capitals and reads poorly with wide letter-spacing. */
-  :lang(am) { --label-tracking: .04em; }
-  /* `clip` (not `hidden`) stops particle canvases near the edges from causing a
-     sideways scroll without breaking sticky positioning. */
+  :root {
+    color-scheme: light;
+    --title-tracking: -.025em;
+    --display-leading: 1.02;
+    --title-leading: 1.2;
+    --lead-leading: 1.65;
+    /* The logo's arch: one large rounded top-right corner. */
+    --arch: clamp(4rem, 13vw, 12rem);
+    --arch-sm: clamp(2.75rem, 6vw, 5.5rem);
+  }
+  /* Ethiopic letters are taller and need air: more line height, no tightening. */
+  :lang(am) {
+    --title-tracking: 0;
+    --display-leading: 1.28;
+    --title-leading: 1.45;
+    --lead-leading: 1.85;
+  }
   html, body { overflow-x: clip; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     min-width: 320px;
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-white font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
   }
   ::selection { @apply bg-brand text-white; }
-  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-cream; }
+  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-white; }
   img, video { @apply block max-w-full; }
 }
 
@@ -26,71 +38,59 @@
   .container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10; }
   .section { @apply py-16 sm:py-20 lg:py-28; }
 
-  /* Small uppercase label above a heading. */
-  .kicker { @apply tracking-label text-[11px] font-semibold uppercase text-wood-dark; }
-  .tracking-label { letter-spacing: var(--label-tracking); }
+  /* Page and section headings. */
+  .h-display { @apply font-bold text-ink; text-wrap: balance; letter-spacing: var(--title-tracking); line-height: var(--display-leading); }
+  /* Card and panel titles. */
+  .h-title { @apply font-semibold; letter-spacing: calc(var(--title-tracking) / 2); line-height: var(--title-leading); }
+  .label { @apply text-sm font-semibold text-ink; }
+  .lead { @apply text-base text-ink-muted sm:text-[17px]; line-height: var(--lead-leading); }
 
-  .h-display { @apply font-display font-medium leading-[.95] tracking-[-.02em] text-ink; }
-  /* Cormorant's default old-style figures make "12" read like "I2". */
-  .font-display, .h-display { font-variant-numeric: lining-nums; }
-  .lead { @apply text-[15px] leading-7 text-ink-muted sm:text-base sm:leading-8; }
-
-  /* One button family for the whole site. */
+  /* One button family, two heights: 48px (.btn) and 44px (.btn-sm, .btn-icon, .chip). */
   .btn {
-    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-ui px-6 text-[13px] font-medium tracking-wide transition duration-300 ease-soft disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-ui px-6 text-[15px] font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
   }
-  .btn-sm { @apply h-10 px-4 text-xs; }
-  .btn-primary { @apply bg-brand text-white shadow-[0_8px_20px_-8px_rgba(181,48,41,.55)] hover:bg-brand-dark hover:-translate-y-px; }
-  .btn-outline { @apply border border-ink/15 bg-white/60 text-ink hover:border-ink hover:bg-white; }
-  .btn-light { @apply bg-white text-ink hover:bg-sand; }
-  .btn-ghost-light { @apply border border-white/40 text-white backdrop-blur-sm hover:border-white hover:bg-white/10; }
+  .btn svg { @apply shrink-0; }
+  .btn-sm { @apply h-11 px-5 text-sm; }
+  .btn-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-ui transition-colors duration-200; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
+  .btn-outline { @apply border border-ink/25 bg-white text-ink hover:border-ink; }
+  /* On photos and dark areas. */
+  .btn-light { @apply bg-white text-ink hover:bg-mist-deep; }
 
-  /* Text link with an animated underline. */
-  .link-arrow { @apply inline-flex items-center gap-2 text-[13px] font-medium text-ink transition-colors hover:text-brand; }
-  .link-arrow svg { @apply transition-transform duration-300 ease-soft; }
-  .link-arrow:hover svg { transform: translateX(3px); }
+  .link-arrow { @apply inline-flex items-center gap-2 text-[15px] font-semibold text-ink underline-offset-4 transition-colors hover:text-brand hover:underline; }
 
-  /* Image frame used by every card: one radius, one placeholder tone. */
-  .media-frame { @apply relative overflow-hidden rounded-md bg-sand-deep; }
+  /* Photo frame. Furniture stays in a plain rectangle; add .arch for rooms and brand photos. */
+  .media-frame { @apply relative overflow-hidden bg-mist-deep; }
   .media-frame img, .media-frame video { @apply h-full w-full object-cover; }
-  .media-zoom img { @apply transition-transform duration-[900ms] ease-soft; }
-  .group:hover .media-zoom img { transform: scale(1.045); }
+  .media-zoom img { @apply transition-transform duration-700 ease-soft; }
+  .group:hover .media-zoom img { transform: scale(1.03); }
+  .arch { border-top-right-radius: var(--arch); }
+  .arch-sm { border-top-right-radius: var(--arch-sm); }
 
   .chip {
-    @apply inline-flex h-10 items-center rounded-ui border border-ink/10 bg-white/70 px-4 text-[13px] text-ink-soft transition hover:border-ink/40 hover:text-ink;
+    @apply inline-flex h-11 items-center rounded-ui border border-ink/15 bg-white px-4 text-sm font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink;
   }
   .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-white; }
 
-  .tag { @apply tracking-label inline-flex items-center rounded-ui bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase text-ink backdrop-blur; }
+  .tag { @apply inline-flex items-center rounded-ui bg-white px-2.5 py-1 text-xs font-semibold text-ink; }
+  .tag-brand { @apply bg-brand text-white; }
 
-  .field-label { @apply mb-2 block text-xs font-medium text-ink-soft; }
+  .field-label { @apply mb-2 block text-sm font-medium text-ink-soft; }
   .field {
-    @apply w-full rounded-ui border border-ink/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/70 transition focus:border-ink focus:outline-none focus:ring-0;
+    @apply min-h-12 w-full rounded-ui border border-ink/25 bg-white px-4 py-3 text-base text-ink placeholder:text-ink-muted transition focus:border-ink focus:outline-none focus:ring-0;
   }
   .field[aria-invalid='true'] { @apply border-brand; }
   .field-select {
     @apply appearance-none bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 1rem center;
   }
 
-  .skeleton { @apply relative overflow-hidden rounded-md bg-sand-deep; }
-  .skeleton::after {
-    content: '';
-    @apply absolute inset-0 -translate-x-full;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
-    animation: shimmer 1.4s infinite;
-  }
+  .skeleton { @apply animate-pulse bg-mist-deep; }
 }
 
-@keyframes shimmer { 100% { transform: translateX(100%); } }
-
-/* Hero slide progress bar. */
-.hero-progress { transform-origin: left; animation: progress var(--duration, 7s) linear both; }
-@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
 /* Elements revealed as they scroll into view (see useReveal). */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s cubic-bezier(.2, .7, .2, 1), transform .5s cubic-bezier(.2, .7, .2, 1); }
 .reveal.is-visible { opacity: 1; transform: none; }
 
 /* Visually hidden but available to screen readers. */
