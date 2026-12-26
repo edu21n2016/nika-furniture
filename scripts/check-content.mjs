@@ -46,7 +46,7 @@ const localized = (value, path) => {
     for (const [key, child] of Object.entries(value)) localized(child, `${path}.${key}`)
   }
 }
-check('All data is bilingual', () => localized({ rooms: mock.rooms, products: mock.products, videos: mock.videos, hero: mock.hero }, 'data'))
+check('All data is bilingual', () => localized({ rooms: mock.rooms, products: mock.products, videos: mock.videos, heroSlides: mock.heroSlides }, 'data'))
 
 // 3. References between records point at things that exist.
 check('Data references are valid', () => {

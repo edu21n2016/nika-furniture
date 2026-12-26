@@ -44,6 +44,10 @@ export const en = {
     askPrice: 'Ask for price',
     price: (amount: string) => `${amount} Birr`,
   },
+  intro: {
+    skip: 'Skip',
+    tagline: 'Furniture & Wood Work',
+  },
   search: {
     label: 'Find a piece',
     placeholder: 'Search by name, wood or room…',
@@ -64,12 +68,14 @@ export const en = {
   },
   home: {
     heroShowroom: 'See the furniture',
+    slideshow: 'Photo slideshow',
+    slide: (current: number, total: number) => `Show photo ${current} of ${total}`,
+    pause: 'Pause slideshow',
+    play: 'Play slideshow',
     roomsTitle: 'Find the piece for your room',
     signatureTitle: 'Pieces we are proud of',
     signatureLead: 'A selection of our finest work — designed with care and made by hand from solid wood.',
     viewAll: 'View all pieces',
-    arrivalsTitle: 'New work',
-    arrivalsLead: 'The latest pieces from our workshop.',
     customTitle: 'Made to your size',
     customLead: 'Need something that is not in the showroom? We design and build it with you.',
     customCta: 'Start an order',

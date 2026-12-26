@@ -45,6 +45,10 @@ export const am: Dictionary = {
     askPrice: 'ዋጋ ይጠይቁ',
     price: (amount: string) => `${amount} ብር`,
   },
+  intro: {
+    skip: 'ዝለል',
+    tagline: 'የቤት ዕቃና የእንጨት ሥራ',
+  },
   search: {
     label: 'ዕቃ ይፈልጉ',
     placeholder: 'በስም፣ በእንጨት ወይም በክፍል ይፈልጉ…',
@@ -65,12 +69,14 @@ export const am: Dictionary = {
   },
   home: {
     heroShowroom: 'ዕቃዎቹን ይመልከቱ',
+    slideshow: 'የፎቶ ትዕይንት',
+    slide: (current: number, total: number) => `ፎቶ ${current} ከ ${total} አሳይ`,
+    pause: 'ትዕይንቱን አቁም',
+    play: 'ትዕይንቱን አስጀምር',
     roomsTitle: 'ለክፍልዎ የሚሆነውን ያግኙ',
     signatureTitle: 'የምንኮራባቸው ሥራዎች',
     signatureLead: 'ከምርጥ ሥራዎቻችን የተመረጡ — በጥንቃቄ የተነደፉና ከሙሉ እንጨት በእጅ የተሠሩ።',
     viewAll: 'ሁሉንም ዕቃዎች ይመልከቱ',
-    arrivalsTitle: 'አዳዲስ ሥራዎች',
-    arrivalsLead: 'ከዎርክሾፓችን የወጡ የቅርብ ጊዜ ዕቃዎች።',
     customTitle: 'በሚፈልጉት መጠን እንሠራለን',
     customLead: 'በማሳያ ክፍሉ የሌለ ነገር ይፈልጋሉ? ከእርስዎ ጋር ነድፈን እንሠራዋለን።',
     customCta: 'ትዕዛዝ ይጀምሩ',

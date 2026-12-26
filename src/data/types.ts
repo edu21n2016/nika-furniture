@@ -43,8 +43,6 @@ export type Product = {
   priceBirr?: number
   /** Shown under featured pieces on the home page. */
   featured?: boolean
-  /** Shown under new work on the home page. */
-  newArrival?: boolean
   /** Limited-time discount, e.g. { percent: 15 }. */
   offer?: { percent: number }
   /** Can be made to other sizes / finishes on request. */
@@ -67,8 +65,9 @@ export type Video = {
   productSlug?: string
 }
 
-/** The photo and headline at the top of the home page. */
-export type Hero = {
+/** One photo with its line of text in the home page slideshow. */
+export type HeroSlide = {
+  id: string
   photo: Photo
   title: Localized
   lead: Localized

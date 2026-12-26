@@ -2,7 +2,7 @@
 // (set VITE_API_URL). Photos and the short demo videos in public/media are
 // placeholders made from the studio's sample images; the admin replaces them.
 import { brandPhoto as photo } from '../config/media'
-import type { Hero, Product, Room, Video } from './types'
+import type { HeroSlide, Product, Room, Video } from './types'
 
 const img = {
   bed: photo('walnut-bed'),
@@ -58,7 +58,6 @@ export const products: Product[] = [
     photos: [img.liveEdge, img.grain, img.joinery],
     tag: 'limited',
     featured: true,
-    newArrival: true,
     offer: { percent: 15 },
     video: { src: '/media/video/live-edge-dining.mp4' },
     madeToOrder: true,
@@ -79,7 +78,6 @@ export const products: Product[] = [
     photos: [img.oakDining, img.joinery],
     tag: 'new',
     featured: true,
-    newArrival: true,
     video: { src: '/media/video/oak-dining.mp4' },
     madeToOrder: true,
   },
@@ -98,7 +96,6 @@ export const products: Product[] = [
     photos: [img.bed, img.grain],
     tag: 'new',
     featured: true,
-    newArrival: true,
     offer: { percent: 10 },
     madeToOrder: true,
   },
@@ -116,7 +113,6 @@ export const products: Product[] = [
     dimensions: { en: 'Ø 45 × 55 cm', am: 'ዲያሜትር 45 × 55 ሴ.ሜ' },
     finish: { en: 'Natural oil', am: 'የተፈጥሮ ዘይት' },
     photos: [img.bed],
-    newArrival: true,
     offer: { percent: 20 },
     madeToOrder: true,
   },
@@ -135,7 +131,6 @@ export const products: Product[] = [
     finish: { en: 'Satin oil', am: 'ለስላሳ ዘይት' },
     photos: [img.sideboard, img.grain],
     featured: true,
-    newArrival: true,
     madeToOrder: true,
   },
   {
@@ -153,7 +148,6 @@ export const products: Product[] = [
     photos: [img.cabinet, img.joinery],
     tag: 'new',
     featured: true,
-    newArrival: true,
     offer: { percent: 15 },
     video: { src: '/media/video/fluted-cabinet.mp4' },
     madeToOrder: true,
@@ -171,7 +165,6 @@ export const products: Product[] = [
     dimensions: { en: 'Made to measure', am: 'በልኬት የሚሠራ' },
     finish: { en: 'Oil or wax', am: 'ዘይት ወይም ሰም' },
     photos: [img.joinery, img.grain],
-    newArrival: true,
     madeToOrder: true,
   },
   {
@@ -187,7 +180,6 @@ export const products: Product[] = [
     dimensions: { en: 'Made to measure', am: 'በልኬት የሚሠራ' },
     finish: { en: 'Chosen with you', am: 'ከእርስዎ ጋር የሚመረጥ' },
     photos: [img.grain, img.cabinet, img.joinery],
-    newArrival: true,
     madeToOrder: true,
   },
 ]
@@ -255,11 +247,41 @@ export const videos: Video[] = [
   },
 ]
 
-export const hero: Hero = {
-  photo: img.liveEdge,
-  title: { en: 'Furniture made for your home.', am: 'ለቤትዎ የተሠሩ የቤት ዕቃዎች።' },
-  lead: {
-    en: 'Solid-wood furniture, designed and built by our own team in Addis Ababa.',
-    am: 'በአዲስ አበባ በራሳችን ቡድን የተነደፉና የተሠሩ የሙሉ እንጨት የቤት ዕቃዎች።',
+export const heroSlides: HeroSlide[] = [
+  {
+    id: 'home',
+    photo: img.liveEdge,
+    title: { en: 'Furniture made for your home.', am: 'ለቤትዎ የተሠሩ የቤት ዕቃዎች።' },
+    lead: { en: 'Designed and built by our own team in Addis Ababa.', am: 'በአዲስ አበባ በራሳችን ቡድን የተነደፉና የተሠሩ።' },
   },
-}
+  {
+    id: 'bedroom',
+    photo: img.bed,
+    title: { en: 'A good day starts with good rest.', am: 'መልካም ቀን በመልካም እረፍት ይጀምራል።' },
+    lead: { en: 'Quiet, solid beds that last for years.', am: 'ለዓመታት የሚቆዩ ጸጥ ያሉና ጠንካራ አልጋዎች።' },
+  },
+  {
+    id: 'dining',
+    photo: img.oakDining,
+    title: { en: 'Good tables bring people together.', am: 'ጥሩ ጠረጴዛ ሰዎችን ያሰባስባል።' },
+    lead: { en: 'Dining tables with room for everyone.', am: 'ለሁሉም ቦታ ያላቸው የመመገቢያ ጠረጴዛዎች።' },
+  },
+  {
+    id: 'storage',
+    photo: img.sideboard,
+    title: { en: 'A place for everything.', am: 'ለሁሉም ነገር ቦታ አለው።' },
+    lead: { en: 'Sideboards and cabinets that keep a home calm.', am: 'ቤትን የሚያረጋጉ ቡፌዎችና ቁም ሳጥኖች።' },
+  },
+  {
+    id: 'workshop',
+    photo: img.cabinet,
+    title: { en: 'Made slowly. Made well.', am: 'በጥንቃቄ፣ በጥራት የተሠራ።' },
+    lead: { en: 'Every line is cut and finished by hand.', am: 'እያንዳንዱ መስመር በእጅ ተቆርጦ ይጠናቀቃል።' },
+  },
+  {
+    id: 'custom',
+    photo: img.joinery,
+    title: { en: 'You imagine it. We build it.', am: 'እርስዎ ያስቡት፣ እኛ እንሠራዋለን።' },
+    lead: { en: 'Bring a photo, a sketch or just an idea.', am: 'ፎቶ፣ ንድፍ ወይም ሐሳብ ብቻ ይዘው ይምጡ።' },
+  },
+]
