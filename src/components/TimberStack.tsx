@@ -108,7 +108,7 @@ export function TimberStack({ boards, active, title, lead, photo, focus, results
 
   return (
     <>
-      <header className="container-site grid gap-3 pt-[84px] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-5 lg:gap-8 lg:pt-24">
+      <header className="container-site grid gap-3 pt-[92px] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-5 lg:gap-8 lg:pt-[116px]">
         <WoodFrame className="grid md:order-last">
           <div className="relative flex h-full min-h-[84px] items-end bg-mist-deep">
             <Img key={photo.src} photo={photo} focus={focus} alt="" eager sizes="(min-width: 768px) 58vw, 100vw" className="absolute inset-0 h-full w-full animate-fade-in object-cover" />

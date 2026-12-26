@@ -68,7 +68,7 @@ function Gallery({ product }: { product: ProductType }) {
     >
       <WoodFrame>
         <div
-          className="media-frame group relative aspect-[5/4] max-[350px]:aspect-[3/2] sm:max-lg:aspect-[3/2] flat:!max-h-[calc(100svh-170px)] flat:w-full lg:max-h-[clamp(22rem,calc(100svh-17.5rem),46rem)] lg:w-full"
+          className="media-frame group relative aspect-[5/4] max-[350px]:aspect-[3/2] sm:max-lg:aspect-[3/2] flat:!max-h-[calc(100svh-170px)] flat:w-full lg:max-h-[clamp(22rem,calc(100svh-18.75rem),46rem)] lg:w-full"
           tabIndex={slides.length > 1 ? 0 : undefined}
           aria-roledescription="carousel"
           aria-label={name}
@@ -254,11 +254,11 @@ export function Product() {
   return (
     <>
       {/* Beside the photos only what a visitor decides with; the wood and the sizes have their own strip below. */}
-      <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 gap-x-10 gap-y-8 pb-16 pt-[84px] sm:gap-y-10 lg:gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-20 lg:pt-24 xl:gap-x-20">
+      <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 gap-x-10 gap-y-8 pb-16 pt-[92px] sm:gap-y-10 lg:gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-20 lg:pt-[116px] xl:gap-x-20">
         <div className="min-w-0">
           <Gallery key={item.slug} product={item} />
         </div>
-        <div className="min-w-0 lg:self-center">
+        <div className="min-w-0">
           <Details product={item} room={room} />
         </div>
         <div className="flat:col-span-2 lg:col-span-2">
