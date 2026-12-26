@@ -8,11 +8,11 @@ import { useLanguage } from '../i18n'
 import { ContactActions } from './ContactActions'
 import { Img } from './Img'
 
-function LanguageSwitch({ light = false }: { light?: boolean }) {
+function LanguageSwitch() {
   const { lang, setLang, t } = useLanguage()
   const options: Array<[Lang, string]> = [['en', 'EN'], ['am', 'አማ']]
   return (
-    <div role="group" aria-label={t.nav.language} className={`flex rounded-ui border p-0.5 text-xs font-medium ${light ? 'border-white/30' : 'border-ink/10'}`}>
+    <div role="group" aria-label={t.nav.language} className="flex h-11 overflow-hidden rounded-ui border border-ink/15 text-sm font-semibold">
       {options.map(([value, label]) => (
         <button
           key={value}
@@ -20,9 +20,8 @@ function LanguageSwitch({ light = false }: { light?: boolean }) {
           lang={value}
           aria-pressed={lang === value}
           onClick={() => setLang(value)}
-          className={`h-8 min-w-[2.5rem] rounded-ui px-2.5 transition ${
-            lang === value ? (light ? 'bg-white text-ink' : 'bg-ink text-white') : light ? 'text-white/80 hover:text-white' : 'text-ink-soft hover:text-ink'
-          }`}
+          // The phone's own font, so English visitors do not download the Amharic font for one label.
+          className={`w-11 font-[system-ui] transition-colors focus-visible:ring-inset ${lang === value ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'}`}
         >
           {label}
         </button>
@@ -33,7 +32,7 @@ function LanguageSwitch({ light = false }: { light?: boolean }) {
 
 export function Header() {
   const { t, pick } = useLanguage()
-  const { pathname, key: locationKey } = useLocation()
+  const { key: locationKey } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [roomsOpen, setRoomsOpen] = useState(false)
@@ -69,8 +68,6 @@ export function Header() {
     }
   }, [menuOpen, roomsOpen])
 
-  // Over the home hero the bar is transparent with light text; everywhere else it is solid.
-  const overHero = pathname === '/' && !scrolled && !menuOpen && !roomsOpen
   const links = [
     { to: '/showroom', label: t.nav.showroom },
     { to: '/videos', label: t.nav.videos },
@@ -79,9 +76,9 @@ export function Header() {
   ]
   // Text links with a thin underline that draws in on hover and stays on the current page.
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative inline-flex h-10 items-center px-4 text-[13px] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-px after:origin-left after:transition-transform after:duration-300 ${
-      isActive ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'
-    } ${overHero ? `after:bg-white ${isActive ? 'text-white' : 'text-white/85 hover:text-white'}` : `after:bg-brand ${isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}`
+    `relative inline-flex h-11 items-center px-4 text-[15px] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-brand after:transition-transform after:duration-200 ${
+      isActive ? 'text-ink after:scale-x-100' : 'text-ink-soft after:scale-x-0 hover:text-ink hover:after:scale-x-100'
+    }`
 
   const openRooms = () => {
     window.clearTimeout(closeTimer.current)
@@ -97,13 +94,11 @@ export function Header() {
         {t.nav.skip}
       </a>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300 ${
-          overHero ? 'border-b border-transparent bg-transparent' : 'border-b border-ink/[.06] bg-cream/90 shadow-[0_8px_30px_-20px_rgba(28,25,23,.25)] backdrop-blur-xl'
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 border-b bg-white transition-colors duration-200 ${scrolled || roomsOpen || menuOpen ? 'border-ink/10' : 'border-transparent'}`}
       >
         <nav className="container-site flex h-[72px] items-center justify-between gap-6 lg:h-20">
           <Link to="/" aria-label="ANIKA — home" className="shrink-0">
-            <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="h-11 w-auto rounded-md lg:h-12" />
+            <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="h-11 w-auto lg:h-12" />
           </Link>
 
           <div className="hidden items-center gap-1 lg:flex">
@@ -119,7 +114,7 @@ export function Header() {
                     aria-expanded={roomsOpen}
                     aria-controls="rooms-menu"
                     onClick={() => setRoomsOpen((open) => !open)}
-                    className={`-ml-3 grid h-10 w-8 place-items-center rounded-ui ${overHero ? 'text-white/85' : 'text-ink-soft'}`}
+                    className="-ml-3 grid h-11 w-8 place-items-center rounded-ui text-ink-soft"
                   >
                     <ChevronDown size={14} className={`transition-transform ${roomsOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -137,12 +132,12 @@ export function Header() {
               to="/showroom#search"
               aria-label={t.nav.search}
               title={t.nav.search}
-              className={`grid h-10 w-10 place-items-center rounded-ui border transition ${overHero ? 'border-white/30 text-white hover:bg-white/10' : 'border-ink/10 text-ink hover:border-ink/40'}`}
+              className="btn-icon border border-ink/15 hover:border-ink"
             >
               <Search size={18} />
             </Link>
-            <LanguageSwitch light={overHero} />
-            <Link to="/contact" className={`btn btn-sm hidden lg:inline-flex ${overHero ? 'btn-light' : 'btn-primary'}`}>
+            <LanguageSwitch />
+            <Link to="/contact" className="btn btn-sm btn-primary hidden lg:inline-flex">
               {t.nav.cta}
             </Link>
             <button
@@ -151,7 +146,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className={`grid h-10 w-10 place-items-center rounded-ui border transition lg:hidden ${overHero ? 'border-white/30 text-white' : 'border-ink/10 text-ink'}`}
+              className="btn-icon border border-ink/15 lg:hidden"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -160,11 +155,11 @@ export function Header() {
 
         {/* Rooms dropdown (desktop). */}
         {roomsOpen && rooms && (
-          <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden border-t border-ink/[.06] bg-cream/95 backdrop-blur-xl lg:block">
+          <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden border-t border-ink/10 bg-white lg:block">
             <div className="container-site grid animate-fade-in grid-cols-[1fr_3fr] gap-10 py-8">
               <div className="flex flex-col justify-between">
                 <div>
-                  <p className="kicker">{t.nav.browseRooms}</p>
+                  <p className="label">{t.nav.browseRooms}</p>
                   <p className="mt-3 max-w-xs text-sm leading-6 text-ink-muted">{t.showroom.lead}</p>
                 </div>
                 <Link to="/showroom" className="link-arrow">
@@ -177,7 +172,7 @@ export function Header() {
                     <div className="media-frame media-zoom aspect-[4/3]">
                       <Img photo={room.cover} alt="" sizes="20vw" />
                     </div>
-                    <p className="mt-3 font-display text-xl text-ink transition group-hover:text-brand">{pick(room.name)}</p>
+                    <p className="h-title mt-3 text-base transition-colors group-hover:text-brand">{pick(room.name)}</p>
                   </Link>
                 ))}
               </div>
@@ -188,7 +183,7 @@ export function Header() {
 
       {/* Mobile menu. */}
       {menuOpen && (
-        <div id="mobile-menu" className="fixed inset-0 z-40 overflow-y-auto bg-cream pt-[72px] lg:hidden">
+        <div id="mobile-menu" className="fixed inset-0 z-40 overflow-y-auto bg-white pt-[72px] lg:hidden">
           <div className="container-site animate-fade-up pb-10 pt-6">
             <nav className="flex flex-col">
               {[{ to: '/', label: t.nav.home }, ...links].map((link) => (
@@ -196,7 +191,7 @@ export function Header() {
                   key={link.to}
                   to={link.to}
                   end={link.to === '/'}
-                  className={({ isActive }) => `flex items-center justify-between border-b border-ink/[.08] py-4 font-display text-3xl ${isActive ? 'text-brand' : 'text-ink'}`}
+                  className={({ isActive }) => `flex items-center justify-between border-b border-ink/[.08] py-4 h-title text-2xl ${isActive ? 'text-brand' : 'text-ink'}`}
                 >
                   {link.label}
                   <ArrowRight size={18} className="text-ink-muted" />
@@ -205,7 +200,7 @@ export function Header() {
             </nav>
             {rooms && (
               <div className="mt-8">
-                <p className="kicker">{t.nav.browseRooms}</p>
+                <p className="label">{t.nav.browseRooms}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {rooms.map((room) => (
                     <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="chip">

@@ -18,14 +18,14 @@ export function Footer() {
     { href: site.socials.facebook, label: 'Facebook', icon: <FacebookIcon /> },
     { href: `https://t.me/${site.telegram}`, label: 'Telegram', icon: <TelegramIcon /> },
   ]
-  const heading = 'kicker text-wood-light'
+  const heading = 'label text-white'
   const link = 'text-sm text-white/70 transition hover:text-white'
 
   return (
-    <footer className="relative z-10 bg-ink text-white">
+    <footer className="bg-ink text-white">
       {/* Statement + "Find a piece" search. */}
       <div className="container-site grid gap-10 border-b border-white/10 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:gap-20">
-        <p className="font-display text-4xl font-medium leading-[1.05] tracking-[-.02em] sm:text-5xl lg:text-6xl">{t.footer.statement}</p>
+        <p className="h-display text-3xl text-white sm:text-4xl lg:text-5xl">{t.footer.statement}</p>
         <div>
           <h2 className={heading}>{t.search.label}</h2>
           <SearchBox dark className="mt-5" />
@@ -35,13 +35,13 @@ export function Footer() {
       <div className="container-site grid gap-12 py-14 sm:py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
           <Link to="/" className="inline-flex items-center gap-4" aria-label="ANIKA — home">
-            <img src="/media/logo-mark.webp" alt="" width={56} height={48} loading="lazy" className="h-12 w-auto rounded-md" />
-            <span className="font-display text-2xl leading-tight">
+            <img src="/media/logo-mark.webp" alt="" width={56} height={48} loading="lazy" className="h-12 w-auto" />
+            <span className="h-title text-xl">
               ANIKA
-              <span className="block text-sm text-white/60">Furniture &amp; Wood Work</span>
+              <span className="block text-sm font-normal text-white/70">Furniture &amp; Wood Work</span>
             </span>
           </Link>
-          <p className="mt-6 max-w-xs text-sm leading-7 text-white/60">{t.footer.tagline}</p>
+          <p className="mt-6 max-w-xs text-sm leading-7 text-white/70">{t.footer.tagline}</p>
           <div className="mt-6 flex gap-2">
             {socials.map((social) => (
               <a
@@ -50,7 +50,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={social.label}
-                className="grid h-10 w-10 place-items-center rounded-ui border border-white/15 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
+                className="btn-icon border border-white/25 text-white hover:border-brand hover:bg-brand"
               >
                 {social.icon}
               </a>
@@ -97,7 +97,7 @@ export function Footer() {
                 <MapPin size={16} className="mt-0.5 shrink-0" />
                 <span>
                   {pick(site.address)}
-                  <span className="block text-white/50">{pick(site.hours)}</span>
+                  <span className="block text-white/65">{pick(site.hours)}</span>
                 </span>
               </a>
             </li>
@@ -116,7 +116,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-site flex flex-col gap-4 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-site flex flex-col gap-4 py-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {site.fullName}. {t.footer.rights}
           </p>

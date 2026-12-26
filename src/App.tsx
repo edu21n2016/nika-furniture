@@ -3,8 +3,6 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { FloatingContact } from './components/FloatingContact'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
-import { DustBackground } from './components/particles/DustBackground'
-import { IntroSplash } from './components/particles/IntroSplash'
 import { About } from './pages/About'
 import { Contact } from './pages/Contact'
 import { Home } from './pages/Home'
@@ -22,12 +20,10 @@ function Layout() {
   }, [pathname])
 
   return (
-    <div id="top" className="flex min-h-svh flex-col">
-      {/* Wood dust drifts under every page; all content sits on a layer above it. */}
-      <DustBackground />
-      <IntroSplash />
+    // Product pages have a fixed contact bar on phones; leave room for it under the footer.
+    <div id="top" className={`flex min-h-svh flex-col ${pathname.startsWith('/showroom/') ? 'pb-[73px] lg:pb-0' : ''}`}>
       <Header />
-      <main id="main" className="relative z-10 flex-1">
+      <main id="main" className="flex-1">
         <Outlet />
       </main>
       <Footer />

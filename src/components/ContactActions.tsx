@@ -10,10 +10,8 @@ type Props = {
   message?: string
   /** Product name, used in the email subject. */
   subject?: string
-  /** `buttons`: a row of pills. `cards`: large tiles for the contact page. */
-  variant?: 'buttons' | 'cards'
-  /** Use light-on-dark styling. */
-  dark?: boolean
+  /** `buttons`: a row. `cards`: large tiles for the contact page. `bar`: equal widths, for the fixed bar on phones. */
+  variant?: 'buttons' | 'cards' | 'bar'
   channels?: Channel[]
 }
 
@@ -25,7 +23,7 @@ const icons = {
 }
 
 /** Call / Telegram / WhatsApp / Email, with the message pre-filled where the app allows it. */
-export function ContactActions({ message, subject, variant = 'buttons', dark = false, channels = ['call', 'telegram', 'whatsapp', 'email'] }: Props) {
+export function ContactActions({ message, subject, variant = 'buttons', channels = ['call', 'telegram', 'whatsapp', 'email'] }: Props) {
   const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
   const text = message ?? t.contact.generalMessage
@@ -51,7 +49,7 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
   }
 
   const toast = copied && (
-    <p role="status" className={`mt-4 text-sm ${dark ? 'text-white/80' : 'text-ink-soft'}`}>
+    <p role="status" className={`text-sm text-ink-soft ${variant === 'bar' ? 'pb-2' : 'mt-4'}`}>
       {t.contact.copied}
     </p>
   )
@@ -69,7 +67,7 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
                 onClick={item.onClick}
                 target={item.external ? '_blank' : undefined}
                 rel={item.external ? 'noreferrer' : undefined}
-                className="group flex items-center gap-4 rounded-md border border-ink/10 bg-white p-5 transition duration-300 ease-soft hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-card"
+                className="group flex items-center gap-4 rounded-ui border border-ink/15 bg-white p-5 transition-colors hover:border-ink"
               >
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-ui bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
                   {icons[channel]}
@@ -88,13 +86,13 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
     )
   }
 
+  const bar = variant === 'bar'
   return (
     <div>
-      <div className="flex flex-wrap gap-2.5">
+      {bar && toast}
+      <div className={bar ? 'grid grid-cols-3 gap-2' : 'flex flex-wrap gap-3'}>
         {channels.map((channel, index) => {
           const item = items[channel]
-          const primary = index === 0
-          const style = dark ? (primary ? 'btn-light' : 'btn-ghost-light') : primary ? 'btn-primary' : 'btn-outline'
           return (
             <a
               key={channel}
@@ -102,7 +100,7 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
               onClick={item.onClick}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noreferrer' : undefined}
-              className={`btn ${style}`}
+              className={`btn ${index === 0 ? 'btn-primary' : 'btn-outline'} ${bar ? 'gap-1.5 px-1 text-sm' : ''}`}
             >
               {icons[channel]}
               {item.label}
@@ -110,7 +108,7 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
           )
         })}
       </div>
-      {toast}
+      {!bar && toast}
     </div>
   )
 }

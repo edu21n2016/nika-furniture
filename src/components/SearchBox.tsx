@@ -25,12 +25,12 @@ export function SearchBox({ dark = false, className = '' }: { dark?: boolean; cl
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t.search.placeholder}
-          className={`h-12 w-full rounded-l-ui border pl-11 pr-4 text-[15px] outline-none transition ${
-            dark ? 'border-white/15 bg-white/5 text-white placeholder:text-white/45 focus:border-white/50' : 'border-ink/15 bg-white text-ink placeholder:text-ink-muted/70 focus:border-ink'
+          className={`h-12 w-full rounded-l-ui border pl-11 pr-4 text-base outline-none transition ${
+            dark ? 'border-white/30 bg-transparent text-white placeholder:text-white/65 focus:border-white' : 'border-ink/15 bg-white text-ink placeholder:text-ink-muted/70 focus:border-ink'
           }`}
         />
       </label>
-      <button type="submit" className="btn rounded-l-none bg-brand text-white hover:bg-brand-dark">
+      <button type="submit" className="btn btn-primary rounded-l-none">
         {t.search.submit}
       </button>
     </form>

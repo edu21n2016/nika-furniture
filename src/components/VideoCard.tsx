@@ -21,16 +21,16 @@ export function VideoCard({ video, sizes = '(min-width: 1024px) 33vw, (min-width
       <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/20" />
       <span className="tag absolute left-4 top-4">{t.videos.kinds[video.kind]}</span>
       {ready ? (
-        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-ui bg-white/90 text-ink shadow-lift transition duration-300 ease-soft group-hover:scale-110 group-hover:bg-brand group-hover:text-white">
+        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-ui bg-white text-ink transition-colors group-hover:bg-brand group-hover:text-white">
           <Play size={22} fill="currentColor" className="ml-1" />
         </span>
       ) : (
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-ui border border-white/40 px-4 py-2 text-xs text-white backdrop-blur">
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-ui border border-white/40 px-4 py-2 text-xs text-white">
           {t.common.comingSoon}
         </span>
       )}
       <div className="absolute inset-x-0 bottom-0 p-5 text-left text-white">
-        <h3 className="font-display text-2xl font-medium leading-tight">{title}</h3>
+        <h3 className="h-title text-xl">{title}</h3>
         <p className="mt-1 line-clamp-2 text-sm text-white/75">{pick(video.caption)}</p>
         {video.duration && <p className="mt-3 text-xs tabular-nums text-white/60">{video.duration}</p>}
       </div>
@@ -52,11 +52,11 @@ export function VideoCard({ video, sizes = '(min-width: 1024px) 33vw, (min-width
       )}
       {open && video.src && (
         <Dialog label={title} onClose={() => setOpen(false)}>
-          <div className="overflow-hidden rounded-md bg-black">
+          <div className="overflow-hidden bg-black">
             <video src={video.src} poster={video.poster.src} controls autoPlay playsInline preload="metadata" className="max-h-[78svh] w-full object-contain" />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-white">
-            <p className="font-display text-2xl">{title}</p>
+            <p className="h-title text-xl">{title}</p>
             {video.productSlug && (
               <Link to={`/showroom/${video.productSlug}`} className="btn btn-light btn-sm">
                 {t.videos.seePiece} <ArrowRight size={14} />
