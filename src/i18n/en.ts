@@ -111,7 +111,7 @@ export const en = {
     dimensions: 'Dimensions',
     finish: 'Finish',
     madeIn: 'Made in',
-    madeInValue: 'Our Addis Ababa workshop',
+    madeInValue: 'Our Addis\u00a0Ababa workshop',
     madeToOrderNote: 'Can be made in other sizes, woods and finishes.',
     youSave: (amount: string) => `You save ${amount}. Limited-time offer.`,
     offerNoteNoPrice: 'This piece is on offer for a limited time. Ask us for the price.',
