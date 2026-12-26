@@ -8,6 +8,8 @@ export type RowPlan = {
   targets: number[]
   /** Most photos in one row. */
   max: number
+  /** One wide item may stand alone in the last row. */
+  alone?: boolean
 }
 export const ROW_PLANS = {
   phone: { targets: [1.15], max: 2 },
@@ -15,11 +17,19 @@ export const ROW_PLANS = {
   wide: { targets: [2.6, 3.9], max: 4 },
 } satisfies Record<string, RowPlan>
 
+/** Films are wider (16:9) or much taller (9:16) than photos. */
+export const FILM_PLANS = {
+  phone: { targets: [1.15], max: 2 },
+  tablet: { targets: [1.78, 3.4], max: 4, alone: true },
+  wide: { targets: [3.4, 5.2], max: 6 },
+  low: { targets: [3.4], max: 6 },
+} satisfies Record<string, RowPlan>
+
 /**
  * Puts photos of any shape in rows, keeping their order. Photos in a row share its width by their
  * ratio, so they get the same height without being cut: tall photos stand together, wide ones get room.
  */
-export function photoRows<T>(items: T[], ratio: (item: T) => number, { targets, max }: RowPlan): T[][] {
+export function photoRows<T>(items: T[], ratio: (item: T) => number, { targets, max, alone = false }: RowPlan): T[][] {
   const rows: T[][] = []
   let row: T[] = []
   const sum = (list: T[]) => list.reduce((total, item) => total + ratio(item), 0)
@@ -38,7 +48,7 @@ export function photoRows<T>(items: T[], ratio: (item: T) => number, { targets, 
   close()
   // Nothing is left alone or too tall at the end: share the last two rows again.
   const last = rows[rows.length - 1]
-  if (max > 2 && rows.length > 1 && (last.length === 1 || sum(last) < targets[0] * 0.75)) {
+  if (max > 2 && rows.length > 1 && ((last.length === 1 && !(alone && sum(last) > 1.2)) || sum(last) < targets[0] * 0.75)) {
     const both = rows.splice(-2).flat()
     const half = both.length <= 3 ? both.length : Math.ceil(both.length / 2)
     rows.push(both.slice(0, half))

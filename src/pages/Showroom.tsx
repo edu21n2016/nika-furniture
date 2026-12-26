@@ -13,6 +13,7 @@ import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { prefersReducedMotion } from '../components/wood/shared'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { ratioOf } from '../lib/photoRows'
 import { matchesQuery } from '../lib/search'
@@ -59,11 +60,6 @@ function OnePiece({ product, room }: { product: Product; room?: Room }) {
     </div>
   )
 }
-
-/** Pieces shown at first, and added by each press of "Show more". */
-const PAGE = 12
-/** How many are open on each visited address, so the Back button returns to the same place. */
-const opened = new Map<string, number>()
 
 export function Showroom() {
   const { t, pick } = useLanguage()
@@ -136,10 +132,7 @@ export function Showroom() {
     })),
   ]
   const searching = Boolean(query.trim())
-  const [, redraw] = useState(0)
-  const open = opened.get(locationKey) ?? PAGE
-  // Never leave only one or two behind the button.
-  const limit = visible && visible.length <= open + 3 ? visible.length : open
+  const { limit, showMore, more } = useShown(visible?.length ?? 0)
 
   return (
     <>
@@ -231,16 +224,9 @@ export function Showroom() {
               ) : (
                 <PieceRows products={visible} rooms={activeRoom ? undefined : rooms.data} limit={limit} />
               )}
-              {visible.length > limit && (
+              {more && (
                 <p className="mt-12 text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      opened.set(locationKey, limit + PAGE)
-                      redraw((value) => value + 1)
-                    }}
-                    className="btn btn-outline"
-                  >
+                  <button type="button" onClick={showMore} className="btn btn-outline">
                     {t.showroom.showMore}
                   </button>
                 </p>

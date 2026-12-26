@@ -1,73 +1,95 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ContactActions } from '../components/ContactActions'
+import { FilmPlayer } from '../components/FilmPlayer'
+import { FilmRails } from '../components/FilmRails'
 import { TikTokIcon } from '../components/Icons'
-import { PageHeader } from '../components/SectionHeading'
-import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
-import { VideoCard } from '../components/VideoCard'
+import { EmptyState, ErrorState } from '../components/States'
 import { site } from '../config/site'
-import { getVideos } from '../data/api'
+import { getProducts, getVideos } from '../data/api'
 import type { VideoKind } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 
 const kinds: VideoKind[] = ['workshop', 'showroom', 'delivery']
-const grid = 'grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-6 lg:gap-x-8 lg:gap-y-14'
-
-/** Rows of two bigger films first, then rows of three, so no row ends with a gap. */
-function filmSpan(index: number, count: number) {
-  const big = count === 1 ? 1 : count % 3 === 0 ? 0 : count % 3 === 2 ? 2 : 4
-  return `${index === 0 && count % 2 ? 'sm:col-span-2 ' : ''}${index < big ? 'lg:col-span-3' : 'lg:col-span-2'}`
-}
 
 export function Videos() {
   const { t } = useLanguage()
   const [params] = useSearchParams()
   const requested = params.get('kind')
   const kind = kinds.find((value) => value === requested)
-  const videos = useApi(() => getVideos(), [])
-  // The first film plays beside the title, so the full list goes on from the second.
-  const [main, ...rest] = videos.data ?? []
-  const visible = videos.data && (kind ? videos.data.filter((video) => video.kind === kind) : rest)
+  const videos = useApi(() => getVideos())
+  const products = useApi(() => getProducts())
+  const [playing, setPlaying] = useState<number | null>(null)
+
+  const all = videos.data ?? []
+  const films = kind ? all.filter((video) => video.kind === kind) : all
+  const { limit, showMore, more } = useShown(films.length)
+  const count = (value: VideoKind) => all.filter((video) => video.kind === value).length
+  // Groups without films are left out, and one group alone needs no choice.
+  const groups = kinds.filter((value) => count(value) > 0 || value === kind)
+  const tags = [
+    { to: '/videos', label: t.videos.all, count: all.length, active: !kind },
+    ...groups.map((value) => ({ to: `/videos?kind=${value}`, label: t.videos.kinds[value], count: count(value), active: kind === value })),
+  ]
   usePageMeta(kind ? `${t.videos.kinds[kind]} — ${t.meta.videos}` : t.meta.videos, t.videos.lead)
 
   return (
     <>
-      <PageHeader title={t.videos.title} lead={t.videos.lead} aside={main ? <VideoCard video={main} large /> : videos.error ? null : <div className="skeleton aspect-video rounded-[18px]" />}>
-        <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="btn btn-outline">
-          <TikTokIcon /> {t.videos.follow}
-        </a>
-      </PageHeader>
-
-      <section className="pb-20 sm:pb-28">
-        <div className="container-site">
-          <nav aria-label={t.nav.videos} className="-mx-4 mb-10 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-            <Link to="/videos" aria-current={!kind ? 'page' : undefined} className="chip shrink-0">
-              {t.videos.all}
-            </Link>
-            {kinds.map((value) => (
-              <Link key={value} to={`/videos?kind=${value}`} aria-current={kind === value ? 'page' : undefined} className="chip shrink-0">
-                {t.videos.kinds[value]}
-              </Link>
-            ))}
-          </nav>
-
-          {videos.error ? (
-            <ErrorState />
-          ) : !visible ? (
-            <CardSkeletons className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8" />
-          ) : visible.length === 0 && (kind || !main) ? (
-            <EmptyState text={t.videos.empty} />
-          ) : (
-            <div className={grid}>
-              {visible.map((video, index) => (
-                <div key={video.id} className={filmSpan(index, visible.length)}>
-                  <VideoCard video={video} />
-                </div>
+      <div className="container-site pb-14 pt-[92px] sm:pb-20 lg:pt-[104px]">
+        <header className="mb-6 flex flex-col gap-x-10 gap-y-4 flat:!gap-y-3 sm:mb-7 xl:flex-row xl:items-center xl:justify-between">
+          <div>
+            <h1 className="h-display wood-text text-3xl flat:!text-2xl sm:text-5xl">{t.videos.title}</h1>
+            <p className="lead mt-2 hidden max-w-xl flat:!hidden sm:block">{t.videos.lead}</p>
+          </div>
+          {groups.length > 1 && (
+            <nav aria-label={t.nav.videos} className="grid shrink-0 grid-cols-2 gap-2 flat:!gap-1.5 sm:flex sm:flex-wrap">
+              {tags.map((tag) => (
+                <Link key={tag.to} to={tag.to} aria-current={tag.active ? 'page' : undefined} className="film-tag">
+                  <span className="min-w-0 flex-1 leading-tight">{tag.label}</span>
+                  <span className="tabular-nums opacity-80">{tag.count}</span>
+                </Link>
               ))}
-            </div>
+            </nav>
           )}
+        </header>
+
+        {videos.error || products.error ? (
+          <ErrorState />
+        ) : !videos.data || !products.data ? (
+          <div className="skeleton aspect-video max-h-[60svh] w-full" aria-hidden="true" />
+        ) : films.length === 0 ? (
+          <EmptyState text={t.videos.empty} />
+        ) : (
+          <>
+            <FilmRails films={films} products={products.data} limit={limit} onPlay={setPlaying} />
+            {more && (
+              <p className="mt-12 text-center">
+                <button type="button" onClick={showMore} className="btn btn-outline">
+                  {t.videos.showMore}
+                </button>
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      <section className="on-mist py-12 text-center sm:py-16">
+        <div className="container-site">
+          <h2 className="h-display wood-text text-3xl sm:text-4xl">{t.videos.likeTitle}</h2>
+          <p className="lead mx-auto mb-7 mt-3 max-w-xl text-balance">{t.videos.likeLead}</p>
+          <div className="mx-auto w-fit max-sm:w-full">
+            <ContactActions channels={['call', 'telegram', 'whatsapp']} />
+          </div>
+          <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-ink-soft underline-offset-4 hover:text-accent hover:underline">
+            <TikTokIcon /> {t.videos.follow}
+          </a>
         </div>
       </section>
+
+      {playing !== null && films[playing] && <FilmPlayer films={films} index={playing} products={products.data ?? []} onChange={setPlaying} onClose={() => setPlaying(null)} />}
     </>
   )
 }

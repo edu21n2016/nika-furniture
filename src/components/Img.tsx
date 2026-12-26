@@ -10,9 +10,10 @@ type Props = {
   className?: string
   /** Part of the photo to keep in view when it is cut, e.g. "50% 30%". */
   focus?: string
+  onError?: () => void
 }
 
-export function Img({ photo, alt, sizes = '100vw', eager = false, className, focus }: Props) {
+export function Img({ photo, alt, sizes = '100vw', eager = false, className, focus, onError }: Props) {
   return (
     <img
       src={photo.src}
@@ -23,6 +24,7 @@ export function Img({ photo, alt, sizes = '100vw', eager = false, className, foc
       fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       className={className}
+      onError={onError}
       style={focus ? { objectPosition: focus } : undefined}
     />
   )

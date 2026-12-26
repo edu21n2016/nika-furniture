@@ -63,7 +63,11 @@ export type Video = {
   kind: VideoKind
   /** Uploaded MP4. Empty while the admin has not uploaded the file yet. */
   src?: string
-  poster: Photo
+  /** Without one, the photo of the piece or a wooden panel is shown. */
+  poster?: Photo
+  /** Size of the film in pixels, saved at upload. Phone films are tall; without a size it counts as a wide one. */
+  width?: number
+  height?: number
   /** e.g. "0:48" */
   duration?: string
   /** Slug of a product shown in the video, if any. */

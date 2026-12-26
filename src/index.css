@@ -287,20 +287,57 @@
     clip-path: polygon(0 0, 100% 0, 48% 100%, 22% 100%);
     background: linear-gradient(90deg, #7a4a26, #3a1d0c);
   }
-  /* Films: a thin dark glass frame like the television, a clear glass play button and small glass labels. */
-  .film-screen { @apply block rounded-2xl p-1.5; background: linear-gradient(118deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04) 26%, transparent 52%, rgba(255, 255, 255, .14)), #15110f; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 22px 30px -20px rgba(12, 8, 5, .7); }
-  .dark .film-screen { box-shadow: inset 0 0 0 1px rgba(255, 238, 218, .34), 0 22px 30px -20px #000; }
-  .film-play {
-    @apply grid place-items-center rounded-full text-white transition duration-300;
-    background: linear-gradient(140deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .25)), rgba(20, 14, 10, .45);
-    -webkit-backdrop-filter: blur(8px) saturate(1.4);
-    backdrop-filter: blur(8px) saturate(1.4);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .65), 0 12px 24px -8px rgba(0, 0, 0, .6);
+  /* Films (Videos): they hang from a wooden workshop rail by two leather loops. */
+  .film-row { @apply relative pt-11 sm:pt-12; }
+  .film-rail {
+    @apply absolute inset-x-0 top-0 h-3.5 rounded-[3px];
+    background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .1) 5px, rgba(38, 18, 8, .4)), #8a5429 url('/media/wood/grain.webp') 40% 60% / 1300px auto;
+    box-shadow: 0 7px 9px -4px rgba(33, 15, 6, .45);
   }
-  .group:hover .film-play, .group:focus-visible .film-play { @apply scale-110 bg-brand; }
-  .film-chip { @apply rounded-full px-3 py-1; background: rgba(20, 14, 10, .66); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
-  .player { width: min(100vw - 2rem, 1100px, (100vh - 200px) * var(--ratio)); min-width: min(100vw - 2rem, 300px); }
-  @supports (height: 1svh) { .player { width: min(100vw - 2rem, 1100px, (100svh - 200px) * var(--ratio)); } }
+  .film-hang { @apply relative block text-left; transform-origin: 50% -40px; }
+  /* A very narrow film has no room for its time beside the play button. */
+  @container (max-width: 135px) { .film-time { display: none; } }
+  .film-face { @apply absolute inset-0 overflow-hidden bg-mist-deep; container-type: inline-size; box-shadow: 0 20px 26px -16px rgba(28, 12, 4, .7), 0 3px 8px rgba(28, 12, 4, .25); }
+  .film-panel { @apply absolute inset-0 grid place-items-center p-5 pb-16 text-center; background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .55)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 900px auto; }
+  /* A loop goes from the peg on the rail over the upper edge of the film. */
+  .film-loop { @apply absolute z-10 h-[52px] w-3 rounded-b-[3px]; top: -42px; background: linear-gradient(90deg, #24120a, #5a3520 45%, #2b160c); box-shadow: 0 3px 4px rgba(20, 8, 2, .45); }
+  .film-loop::before { content: ''; @apply absolute -left-1 -top-1 h-5 w-5 rounded-full; background: radial-gradient(circle at 38% 32%, #f4d6a4, #b57f49 55%, #6b3c1c); box-shadow: 0 2px 3px rgba(20, 8, 2, .55); }
+  .film-loop::after { content: ''; @apply absolute bottom-1 left-1 h-1 w-1 rounded-full; background: #d9b27a; }
+  .dark .film-loop { box-shadow: 0 0 0 1px rgba(255, 220, 175, .22), 0 3px 4px #000; }
+  .film-button { @apply absolute bottom-3 left-3 grid h-12 w-12 place-items-center rounded-full bg-brand text-white sm:h-14 sm:w-14; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 8px 16px -4px rgba(0, 0, 0, .6); transition: transform .25s; }
+  .film-hang:active .film-button { transform: scale(.93); }
+  .film-hang:focus-visible { @apply ring-offset-4; }
+  @media (hover: hover) {
+    button.film-hang:hover { animation: film-swing 1s ease-in-out; }
+    .film-hang:hover .film-button { transform: scale(1.1); }
+  }
+  @keyframes film-swing { 20% { transform: rotate(.9deg); } 50% { transform: rotate(-.6deg); } 78% { transform: rotate(.25deg); } }
+  /* Wooden tags to choose a group; the chosen one is painted and hangs lower. */
+  .film-tag {
+    @apply relative flex min-h-11 items-center gap-3 rounded-[4px] py-2 pl-9 pr-3.5 text-[15px] font-bold transition-transform duration-300 sm:max-lg:gap-2 sm:max-lg:pl-8 sm:max-lg:pr-2.5 sm:max-lg:text-sm flat:!pl-7 flat:!pr-2.5 flat:!text-sm;
+    border-top-right-radius: 16px;
+    color: #2b1307;
+    background: linear-gradient(rgba(255, 230, 194, .7), rgba(255, 216, 164, .52)), #b47a45 url('/media/wood/grain.webp') 20% 30% / 700px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 218, .8), inset 0 -3px 2px rgba(70, 34, 12, .4), 0 6px 9px -5px rgba(33, 15, 6, .6);
+  }
+  .film-tag::before { content: ''; @apply absolute left-3.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full sm:max-lg:left-3 flat:!left-2; background: #1d0e06; box-shadow: 0 0 0 2px #b98a47, inset 0 2px 2px #000; }
+  .film-tag:nth-child(even) { background-position: 0 0, 70% 80%; }
+  .film-tag[aria-current='page'] { transform: translateY(6px); color: #fff; background: linear-gradient(rgba(190, 52, 54, .9), rgba(150, 34, 36, .94)), url('/media/wood/grain.webp') 20% 30% / 700px auto; box-shadow: inset 0 1px 0 rgba(255, 200, 190, .55), inset 0 -3px 2px rgba(60, 8, 10, .5), 0 12px 14px -7px rgba(60, 8, 10, .7); }
+  .film-tag:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
+  @media (hover: hover) { .film-tag:not([aria-current='page']):hover { transform: translateY(3px); } }
+  /* The player. Upright screens: the film above, its words below. The film takes the height that is left. */
+  .player { --vh: 1vh; @apply grid w-[min(100vw-2rem,44rem)] justify-items-center gap-3; }
+  @supports (height: 1svh) { .player { --vh: 1svh; } }
+  .player-film { @apply bg-black object-contain; aspect-ratio: var(--ratio); width: min(100%, (100 * var(--vh) - 316px) * var(--ratio)); }
+  .player-words { @apply grid w-full content-center gap-3; }
+  /* Wide screens and sideways phones: the words stand at the right, under the close button. */
+  @media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+    .player { --side: 17rem; --edge: 32px; grid-template-columns: auto var(--side); width: auto; @apply items-center gap-5; }
+    .player-film { width: min(100vw - 2rem - var(--side) - 1.25rem, 1150px, (100 * var(--vh) - var(--edge)) * var(--ratio)); }
+    .player-words { @apply self-stretch; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) { .player-words a svg { display: none; } }
+  @media (min-width: 1024px) { .player { --side: 21rem; --edge: 72px; @apply gap-8; } }
   /* The timber stack (Showroom): thick boards lying on each other, one for each room. */
   .stack { --board: 48px; @apply grid content-start gap-1; }
   @media (min-width: 1024px) { .stack { --board: clamp(48px, 7vh, 66px); } }
