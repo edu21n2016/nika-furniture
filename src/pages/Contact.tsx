@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { CheckCircle2, Clock, MapPin, Pencil, Send } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { CheckCircle2, CircleAlert, MapPin, Pencil, Send } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
 import { OpenSign } from '../components/OpenSign'
 import { PageHeader } from '../components/SectionHeading'
@@ -21,6 +21,12 @@ function InquiryForm() {
   const [errors, setErrors] = useState<Errors>({})
   // idle → (no backend) handoff: choose an app | (backend) sending → sent / failed
   const [status, setStatus] = useState<'idle' | 'handoff' | 'sending' | 'sent' | 'failed'>('idle')
+
+  // The answer is shorter than the form, so bring it back into view.
+  const answerRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (status === 'handoff' || status === 'sent') answerRef.current?.scrollIntoView({ block: 'center' })
+  }, [status])
 
   const topic = form.room === 'other' ? t.contactPage.other : pick(rooms?.find((room) => room.slug === form.room)?.name)
   const composed = t.contactPage.inquiryMessage(form.name.trim(), form.phone.trim(), topic, form.message.trim())
@@ -57,7 +63,7 @@ function InquiryForm() {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="py-10 text-center">
+      <div ref={answerRef} role="status" className="py-10 text-center">
         <CheckCircle2 size={40} className="mx-auto text-[#2f7a4f]" />
         <h3 className="mt-5 h-title text-2xl">{t.contactPage.sentTitle}</h3>
         <p className="lead mt-3">{t.contactPage.sentLead}</p>
@@ -67,11 +73,11 @@ function InquiryForm() {
 
   if (status === 'handoff') {
     return (
-      <div role="status">
+      <div ref={answerRef} role="status">
         <h3 className="h-title text-2xl">{t.contactPage.handoffTitle}</h3>
         <p className="mt-2 text-sm text-ink-muted">{t.contactPage.handoffLead}</p>
         <pre className="mt-6 whitespace-pre-wrap bg-mist p-5 font-sans text-sm leading-6 text-ink-soft">{composed}</pre>
-        <div className="mt-6">
+        <div className="mt-6 max-sm:[&_.grid]:grid-cols-1">
           <ContactActions message={composed} channels={['whatsapp', 'telegram', 'email']} />
         </div>
         <button type="button" onClick={() => setStatus('idle')} className="link-arrow mt-6">
@@ -90,8 +96,8 @@ function InquiryForm() {
   })
   const error = (key: keyof Form) =>
     errors[key] && (
-      <p id={`inquiry-${key}-error`} className="mt-1.5 text-xs text-accent">
-        {errors[key]}
+      <p id={`inquiry-${key}-error`} className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-accent">
+        <CircleAlert size={16} className="shrink-0" /> {errors[key]}
       </p>
     )
 
@@ -154,40 +160,36 @@ export function Contact() {
     <>
       <PageHeader title={t.contactPage.title} lead={t.contactPage.lead} aside={<OpenSign />} />
 
-      <section className="pb-20 sm:pb-28">
-        <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-          <div>
-            <ContactActions variant="cards" />
-            <div className="mt-10 overflow-hidden border border-ink/15 bg-card">
-              <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-64 w-full border-0 map" />
-              <div className="grid gap-5 p-6 sm:grid-cols-2">
-                <div className="flex gap-3">
-                  <MapPin size={18} className="mt-0.5 shrink-0 text-accent" />
-                  <div>
-                    <p className="text-xs text-ink-muted">{t.contactPage.address}</p>
-                    <p className="mt-1 text-sm font-medium text-ink">{pick(site.address)}</p>
-                    <a href={mapLink} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-accent underline-offset-4 hover:underline">
-                      {t.contactPage.openMap}
-                    </a>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Clock size={18} className="mt-0.5 shrink-0 text-accent" />
-                  <div>
-                    <p className="text-xs text-ink-muted">{t.contactPage.hours}</p>
-                    <p className="mt-1 text-sm font-medium text-ink">{pick(site.hours)}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+      <section className="container-site">
+        <h2 className="sr-only">{t.nav.contact}</h2>
+        <ContactActions variant="board" />
+      </section>
 
-          <div className="bg-mist p-6 sm:p-10 lg:self-start">
-            <h2 className="h-title text-3xl">{t.contactPage.formTitle}</h2>
-            <p className="mt-2 text-sm text-ink-muted">{t.contactPage.formLead}</p>
-            <div className="mt-8">
+      <section className="container-site grid gap-12 py-14 lg:grid-cols-[minmax(0,7.4fr)_minmax(0,5.6fr)] lg:gap-14 lg:py-[70px]">
+        {/* The order paper on its clipboard. */}
+        <div className="clipboard">
+          <span aria-hidden="true" className="clipboard-clip" />
+          <div className="order-paper">
+            <h2 className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl">{t.contactPage.formTitle}</h2>
+            <p className="mt-2 leading-relaxed text-ink-muted">{t.contactPage.formLead}</p>
+            <div className="mt-7">
               <InquiryForm />
             </div>
+          </div>
+        </div>
+
+        <div className="map-frame">
+          <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="map min-h-72 w-full flex-1 border-0 bg-mist-deep sm:min-h-96 flat:!min-h-56" />
+          <div className="map-board">
+            <div>
+              <h2 className="text-xl font-extrabold leading-tight sm:text-2xl">{t.contactPage.visitTitle}</h2>
+              <p className="mt-1.5 flex items-center gap-2 text-white/90">
+                <MapPin size={18} className="shrink-0" /> {pick(site.address)}
+              </p>
+            </div>
+            <a href={mapLink} target="_blank" rel="noreferrer" className="btn btn-light shrink-0">
+              {t.contactPage.openMap}
+            </a>
           </div>
         </div>
       </section>

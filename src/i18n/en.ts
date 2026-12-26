@@ -173,12 +173,6 @@ export const en = {
   contactPage: {
     title: "Let's make something for your home.",
     lead: 'Call, message or visit the showroom. We usually reply the same day.',
-    channels: {
-      call: 'Speak to the studio',
-      telegram: 'Chat on Telegram',
-      whatsapp: 'Chat on WhatsApp',
-      email: 'Write to us',
-    },
     formTitle: 'Send an inquiry',
     formLead: 'Tell us what you are looking for and we will get back to you.',
     name: 'Your name',
@@ -201,10 +195,9 @@ export const en = {
     inquiryMessage: (name: string, phone: string, topic: string, message: string) =>
       `Hello ANIKA, my name is ${name} (${phone}).${topic ? `\nI'm looking for: ${topic}` : ''}\n\n${message}`,
     visitTitle: 'Visit the showroom',
-    address: 'Address',
-    hours: 'Opening hours',
     openNow: 'We are open now',
     closedNow: 'We are closed now',
+    opensNext: (inDays: number, weekday: string, time: string) => `Opens ${inDays === 0 ? 'today' : inDays === 1 ? 'tomorrow' : `on ${weekday}`} at ${time}`,
     openMap: 'Open in Google Maps',
   },
   footer: {

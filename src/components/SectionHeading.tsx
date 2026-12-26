@@ -28,10 +28,10 @@ type PageHeaderProps = {
   aside: ReactNode
 }
 
-/** Top-of-page intro for inner pages (Videos, About, Contact). */
+/** Top-of-page intro for inner pages (Contact). */
 export function PageHeader({ title, lead, children, aside }: PageHeaderProps) {
   return (
-    <header className="container-site grid animate-fade-up items-center gap-10 pb-14 pt-28 sm:pt-32 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pb-16">
+    <header className="container-site grid animate-fade-up items-center gap-7 pb-10 pt-[100px] md:grid-cols-[1.1fr_1fr] md:gap-10 lg:gap-16 lg:pb-12 lg:pt-[116px]">
       <div>
         <h1 className="h-display wood-text text-4xl sm:text-5xl xl:text-6xl">{title}</h1>
         {lead && <p className="lead mt-5 max-w-2xl">{lead}</p>}

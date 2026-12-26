@@ -327,14 +327,15 @@
   }
   /* About: one long workbench in three parts. Side by side they join without a gap. */
   .workbench { @apply grid gap-y-10 sm:grid-cols-3; }
-  /* Cut at the sides only: a chair being set down may start above its part, and 1px over the next part hides the joint. On phones the legs are shorter. */
+  /* Cut at the sides only: a chair being set down may start above its part. On phones the legs are shorter. */
   .workbench-part { @apply relative; aspect-ratio: 1000 / 790; clip-path: inset(-25% -1px 0 0); }
   @media (min-width: 640px) { .workbench-part { aspect-ratio: 1000 / 852; } }
-  .workbench-part::before { content: ''; @apply absolute bottom-0 h-3 w-1/3; background: radial-gradient(closest-side, rgba(20, 8, 2, .45), transparent); }
+  .workbench-part::before { content: ''; @apply absolute bottom-0 h-3 w-1/3 sm:hidden; background: radial-gradient(closest-side, rgba(20, 8, 2, .45), transparent); }
   .workbench > :first-child .workbench-part::before { left: -4%; }
   .workbench > :nth-child(2) .workbench-part::before { display: none; }
   .workbench > :last-child .workbench-part::before { right: -4%; }
-  .workbench-wood { @apply absolute top-0 h-auto max-w-none; width: 300%; }
+  .workbench-stand { @apply relative; }
+  .workbench-wood { @apply absolute top-0 h-auto max-w-none; }
   .dark .workbench-wood { filter: brightness(.88); }
   /* Mission, vision and people on three boards, from pale to dark, each fixed with two brass screws. */
   .value-board {
@@ -601,7 +602,67 @@
   .sofa-arm-right { border-radius: 10px calc(var(--arm) * .8) 6px 6px; }
   .sofa-base { @apply absolute -inset-x-1 z-20 h-[18px] rounded-[4px]; bottom: var(--legs); background: linear-gradient(rgba(255, 220, 175, .35), rgba(40, 18, 7, .35)), #6b3c1c url('/media/wood/grain.webp') 20% 40% / 1000px auto; box-shadow: 0 4px 6px rgba(33, 15, 6, .4); }
   .sofa-leg { @apply absolute bottom-0 w-7; height: var(--legs); clip-path: polygon(0 0, 100% 0, 52% 100%, 22% 100%); background: linear-gradient(90deg, #8a5429, #43220f); }
-  /* Board on the shop door (Contact). */
+  /* Contact: one walnut board, a brass plate for each way to reach the shop, a cut groove between them. */
+  .brass-board {
+    @apply grid grid-cols-2 overflow-hidden rounded-[6px] lg:grid-cols-4 flat:!grid-cols-4;
+    border-top-right-radius: var(--arch-sm);
+    background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 50% 62% / max(1500px, 100vw) auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -4px 3px rgba(20, 8, 2, .55), 0 26px 34px -20px rgba(33, 15, 6, .65);
+  }
+  .dark .brass-board { box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -4px 3px rgba(20, 8, 2, .55), 0 26px 34px -20px #000; }
+  .brass-link {
+    @apply flex flex-col items-center gap-3 px-3 py-6 text-center text-white transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0 sm:flex-row sm:gap-4 sm:px-7 sm:text-left lg:max-xl:flex-col lg:max-xl:px-3 lg:max-xl:text-center xl:py-8 flat:!flex-col flat:!gap-2.5 flat:!px-2 flat:!py-4 flat:!text-center;
+    text-shadow: 0 1px 2px rgba(20, 8, 2, .85);
+    box-shadow: -1px 0 0 rgba(16, 6, 2, .75), inset 1px 0 0 rgba(255, 220, 175, .22), 0 -1px 0 rgba(16, 6, 2, .75), inset 0 1px 0 rgba(255, 220, 175, .22);
+  }
+  .brass-plate {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-full text-[#35190a] transition-transform duration-300 ease-soft sm:h-14 sm:w-14 flat:!h-11 flat:!w-11;
+    background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(74, 42, 12, .55) 62%, transparent 66%), linear-gradient(140deg, #f3dcaa, #cda163 38%, #a87a3e 62%, #dfba7c);
+    box-shadow: 0 0 0 1px rgba(40, 18, 6, .8), 0 3px 5px rgba(12, 4, 1, .65), inset 0 1px 0 rgba(255, 250, 232, .8);
+  }
+  .brass-plate svg { @apply h-5 w-5 sm:h-6 sm:w-6; filter: drop-shadow(0 1px 0 rgba(255, 240, 208, .65)); }
+  .brass-link:active { background: #a92b2c; }
+  @media (hover: hover) {
+    .brass-link:hover { background: #a92b2c; }
+    .brass-link:hover .brass-plate { transform: scale(1.08); }
+  }
+  /* The form: an order paper held on a wooden clipboard. The paper stays pale in the dark theme too. */
+  .clipboard {
+    @apply relative rounded-[10px] px-3 pb-3 pt-12 sm:px-5 sm:pb-5 sm:pt-14;
+    background: linear-gradient(rgba(255, 224, 180, .3), rgba(120, 66, 32, .12)), #8a5429 url('/media/wood/grain.webp') 20% 70% / 1300px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), inset 0 -4px 3px rgba(40, 18, 7, .5), 0 26px 36px -22px rgba(33, 15, 6, .7);
+  }
+  .clipboard-clip { @apply absolute left-1/2 top-3 z-10 h-12 w-44 -translate-x-1/2 rounded-[8px] sm:h-14 sm:w-52; background: linear-gradient(#f7e2b4, #cfa05a 30%, #a97b3c 62%, #7d5626 90%, #c99a55); box-shadow: 0 5px 7px rgba(33, 15, 6, .45), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .clipboard-clip::before { content: ''; @apply absolute -top-5 left-1/2 h-8 w-16 -translate-x-1/2 rounded-t-full; background: radial-gradient(circle at 50% 46%, #6b3c1c 0 6px, #7d5626 6.5px 8px, transparent 8.5px), linear-gradient(#f3dba8, #c0914c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .order-paper {
+    --page: 255 253 247; --card: 255 255 255; --ink: 43 19 7; --ink-soft: 74 46 28; --ink-muted: 110 84 66; --mist: 244 236 222; --mist-deep: 236 226 208; --accent: 169 43 44; --brand-soft: 248 235 235;
+    color-scheme: light;
+    @apply px-4 pb-7 pt-12 text-ink sm:px-9 sm:pb-9 sm:pt-14;
+    background: linear-gradient(125deg, #fffdf7, #f8f1e3);
+    box-shadow: 0 1px 1px rgba(33, 15, 6, .4), 3px 4px 0 -1px #f3ead8, 4px 5px 1px -1px rgba(33, 15, 6, .4), 0 12px 16px -8px rgba(33, 15, 6, .55);
+  }
+  .order-paper .field { @apply border-ink/20; border-bottom: 2px solid rgb(var(--ink) / .55); }
+  .order-paper .field:focus { border-color: #6b3c1c; box-shadow: 0 0 0 4px rgba(214, 164, 94, .38); }
+  .order-paper .field[aria-invalid='true'] { border-color: #a92b2c; }
+  /* The map in a straight, thick wooden frame. */
+  .map-frame {
+    @apply flex flex-col rounded-[8px] p-2.5 sm:p-3.5;
+    background: linear-gradient(rgba(255, 222, 176, .26), rgba(255, 214, 160, .08)), #8a5429 url('/media/wood/grain.webp') 20% 40% / 1400px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), inset 0 -4px 3px rgba(40, 18, 7, .5), 0 26px 36px -22px rgba(33, 15, 6, .7);
+  }
+  .map-board {
+    @apply flex flex-col gap-4 px-5 py-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:max-xl:flex-col lg:max-xl:items-start;
+    background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .56)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto;
+    text-shadow: 0 1px 2px rgba(20, 8, 2, .8);
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5);
+  }
+  .map-board .btn { text-shadow: none; }
+  /* Board on the shop door (Contact), with a brass ring for each rope. */
+  .sign-hang { container-type: inline-size; }
+  /* From the nail to its ring: 35% of the board to the side, 48px down. */
+  .sign-rope { @apply absolute left-1/2 top-2 z-10 h-2; transform-origin: 0 50%; width: hypot(35cqw, 48px); transform: rotate(atan2(48px, 35cqw)); }
+  .sign-rope-left { transform: scaleX(-1) rotate(atan2(48px, 35cqw)); }
+  .sign-ring { @apply absolute top-[52px] z-20 h-4 w-4 -translate-x-1/2 rounded-full; background: radial-gradient(circle, #3a1d0e 0 3px, #8d5a26 3.5px, #f0cf94 5px, #a97b3c 8px); box-shadow: 0 2px 3px rgba(20, 8, 2, .6); }
   .door-sign {
     @apply rounded-[6px];
     background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto;

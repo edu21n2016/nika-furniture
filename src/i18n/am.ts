@@ -174,12 +174,6 @@ export const am: Dictionary = {
   contactPage: {
     title: 'ለቤትዎ አንድ ነገር እንሥራ።',
     lead: 'ይደውሉ፣ መልዕክት ይላኩ ወይም ማሳያ ክፍሉን ይጎብኙ። ብዙውን ጊዜ በዚያው ቀን እንመልሳለን።',
-    channels: {
-      call: 'ከስቱዲዮው ጋር ይነጋገሩ',
-      telegram: 'በቴሌግራም ይጻፉልን',
-      whatsapp: 'በዋትስአፕ ይጻፉልን',
-      email: 'ኢሜይል ይላኩልን',
-    },
     formTitle: 'ጥያቄ ይላኩ',
     formLead: 'የሚፈልጉትን ይንገሩን፤ መልሰን እናገኝዎታለን።',
     name: 'ስምዎ',
@@ -202,10 +196,9 @@ export const am: Dictionary = {
     inquiryMessage: (name: string, phone: string, topic: string, message: string) =>
       `ሰላም አኒካ፣ ስሜ ${name} ነው (${phone})።${topic ? `\nየምፈልገው፦ ${topic}` : ''}\n\n${message}`,
     visitTitle: 'ማሳያ ክፍሉን ይጎብኙ',
-    address: 'አድራሻ',
-    hours: 'የሥራ ሰዓት',
     openNow: 'አሁን ክፍት ነን',
     closedNow: 'አሁን ዝግ ነን',
+    opensNext: (inDays: number, weekday: string, time: string) => `${inDays === 0 ? 'ዛሬ' : inDays === 1 ? 'ነገ' : weekday} ${time} እንከፍታለን`,
     openMap: 'በጉግል ካርታ ይክፈቱ',
   },
   footer: {
