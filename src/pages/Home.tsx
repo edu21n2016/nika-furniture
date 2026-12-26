@@ -9,12 +9,14 @@ import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
 import { ProductDetails, ProductDetailsLine } from '../components/ProductDetails'
 import { RoomTv } from '../components/RoomTv'
+import { ShopMap } from '../components/ShopMap'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { WoodSign } from '../components/wood/WoodSign'
-import { mapEmbed, mapLink, site } from '../config/site'
+import { mapLink, site } from '../config/site'
 import { getHeroSlides, getProducts, getRooms } from '../data/api'
 import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
+import { useChatAside } from '../hooks/useChatAside'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
@@ -124,14 +126,14 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
 function CustomOrder() {
   const { t } = useLanguage()
   return (
-    <section className="container-site pb-8 pt-16 sm:pb-12 sm:pt-20 lg:pb-20 lg:pt-28">
+    <section className="container-site pb-2 pt-14 sm:pt-16 lg:pt-20">
       <WoodSign>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="h-display carved text-3xl sm:text-4xl lg:text-6xl">{t.home.customTitle}</h2>
             <p className="lead mt-4 max-w-xl text-white/90">{t.home.customLead}</p>
           </div>
-          <Link to="/contact" className="btn btn-primary shrink-0 self-start lg:self-auto">
+          <Link to="/contact?room=custom#order" className="btn btn-primary shrink-0 self-start lg:self-auto">
             {t.home.customCta} <ArrowRight size={18} />
           </Link>
         </div>
@@ -152,8 +154,9 @@ function CustomOrder() {
 /** Address, hours, contact buttons and map. */
 function VisitSection({ title, lead }: { title: string; lead: string }) {
   const { t, pick } = useLanguage()
+  const partRef = useChatAside<HTMLElement>()
   return (
-    <section className="section">
+    <section ref={partRef} className="section">
       <div className="container-site grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="lg:py-6">
           <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{title}</h2>
@@ -173,7 +176,7 @@ function VisitSection({ title, lead }: { title: string; lead: string }) {
             <ContactActions channels={['call', 'telegram', 'whatsapp']} />
           </div>
         </div>
-        <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full border-0 bg-mist-deep map lg:h-full lg:min-h-[440px]" />
+        <ShopMap className="h-80 lg:h-full lg:min-h-[440px]" />
       </div>
     </section>
   )

@@ -8,7 +8,7 @@ export function ProductDetails({ product, large = false }: { product: Product; l
   return (
     // The padding keeps clear of the title that is cut into the photo's corner.
     <HoverDetails action={t.common.viewPiece} className={large ? 'pb-24 sm:pb-28' : 'pb-16 sm:pb-[4.5rem]'}>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[15px]">
+      <dl className="grid max-w-[17rem] grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[15px]">
         <dt className="text-white/75">{t.product.material}</dt>
         <dd className="font-semibold">{pick(product.material)}</dd>
         <dt className="text-white/75">{t.product.dimensions}</dt>

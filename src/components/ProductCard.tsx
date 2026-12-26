@@ -34,9 +34,11 @@ export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, 
           <h3 className="h-title line-clamp-2 text-base transition-colors group-hover:text-accent lg:text-xl">{name}</h3>
         </PhotoCaption>
       </div>
-      <div className="card-foot mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[15px]">
-        {room && <p className="text-ink-muted">{pick(room.name)}</p>}
-        <Price product={product} />
+      <div className="card-foot mt-1.5 text-[15px]">
+        <div className="card-facts">
+          {room && <p className="text-ink-muted">{pick(room.name)}</p>}
+          <Price product={product} />
+        </div>
       </div>
       <ProductDetailsLine product={product} />
     </Link>

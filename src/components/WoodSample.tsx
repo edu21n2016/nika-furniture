@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight, Ruler } from 'lucide-react'
 import type { Product } from '../data/types'
 import { useLanguage } from '../i18n'
 
@@ -38,7 +40,14 @@ export function WoodSample({ product }: { product: Product }) {
             </div>
           ))}
         </dl>
-        {product.madeToOrder && <p className="px-3 pb-1 pt-3 text-center font-semibold leading-snug sm:pt-4 sm:text-lg">{t.product.madeToOrderNote}</p>}
+        {product.madeToOrder && (
+          <div className="flex flex-col items-center justify-center gap-x-6 gap-y-3 px-3 pb-1 pt-3 text-center font-semibold leading-snug sm:flex-row sm:pt-4 sm:text-lg">
+            <p>{t.product.madeToOrderNote}</p>
+            <Link to={`/contact?piece=${product.slug}#order`} className="btn btn-light shrink-0 [text-shadow:none] hover:!bg-brand hover:text-white">
+              <Ruler size={18} /> {t.product.askSize} <ArrowRight size={16} />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   )

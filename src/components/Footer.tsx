@@ -3,6 +3,7 @@ import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react'
 import { mapLink, site } from '../config/site'
 import { getRooms } from '../data/api'
 import { useApi } from '../hooks/useApi'
+import { useChatAside } from '../hooks/useChatAside'
 import { useLanguage } from '../i18n'
 import { telLink } from '../lib/contact'
 import { FacebookIcon, InstagramIcon, TelegramIcon, TikTokIcon } from './Icons'
@@ -11,6 +12,7 @@ import { WoodLetters } from './wood/WoodLetters'
 export function Footer() {
   const { t, pick } = useLanguage()
   const { data: rooms } = useApi(getRooms)
+  const footerRef = useChatAside<HTMLElement>()
 
   const socials = [
     { href: site.socials.tiktok, label: 'TikTok', icon: <TikTokIcon /> },
@@ -23,7 +25,7 @@ export function Footer() {
   const link = 'inline-flex min-h-11 items-center text-[15px] text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline lg:min-h-9'
 
   return (
-    <footer className="footer-wood relative z-10 overflow-x-clip text-white">
+    <footer ref={footerRef} className="footer-wood relative z-10 overflow-x-clip text-white">
       <div aria-hidden="true" className="shelf h-2" />
       <div className="container-site pt-10 sm:pt-14">
         <div className="footer-glass grid grid-cols-2 gap-x-6 gap-y-10 px-5 py-9 sm:px-10 sm:py-12 lg:grid-cols-[1.5fr_.7fr_.9fr_1.3fr] lg:gap-x-12">
