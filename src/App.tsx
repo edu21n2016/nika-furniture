@@ -14,14 +14,20 @@ import { Showroom } from './pages/Showroom'
 import { Videos } from './pages/Videos'
 
 function Layout() {
-  const { pathname, key } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const back = useNavigationType() === 'POP'
   const places = useRef(new Map<string, number>())
 
   // New page → start at the top. The Back button returns to the same place, so a long showroom is not started again.
-  // Filter changes (?room=) keep the scroll position.
+  // A link to a part of a page (#order) goes to that part. Filter changes (?room=) keep the scroll position.
   useEffect(() => {
-    const top = back ? (places.current.get(key) ?? 0) : 0
+    const saved = back ? places.current.get(key) : undefined
+    const part = saved === undefined && hash ? document.getElementById(hash.slice(1)) : null
+    if (part) {
+      part.scrollIntoView({ behavior: 'instant', block: 'start' })
+      return undefined
+    }
+    const top = saved ?? 0
     window.scrollTo({ top, behavior: 'instant' })
     // The page may still be growing: once more when its content is there.
     const frame = top ? requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' })) : 0

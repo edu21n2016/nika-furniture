@@ -31,10 +31,10 @@ type PageHeaderProps = {
 /** Top-of-page intro for inner pages (Contact). */
 export function PageHeader({ title, lead, children, aside }: PageHeaderProps) {
   return (
-    <header className="container-site grid animate-fade-up items-center gap-7 pb-10 pt-[100px] md:grid-cols-[1.1fr_1fr] md:gap-10 lg:gap-16 lg:pb-12 lg:pt-[116px]">
+    <header className="container-site grid animate-fade-up items-center gap-7 pb-10 pt-[100px] md:grid-cols-[1.1fr_1fr] md:gap-10 lg:gap-16 lg:pb-12 lg:pt-[116px] flat:!grid-cols-1 flat:!pb-6">
       <div>
-        <h1 className="h-display wood-text text-4xl sm:text-5xl xl:text-6xl">{title}</h1>
-        {lead && <p className="lead mt-5 max-w-2xl">{lead}</p>}
+        <h1 className="h-display wood-text text-4xl sm:text-5xl xl:text-6xl flat:!text-[2rem]">{title}</h1>
+        {lead && <p className="lead mt-5 max-w-2xl flat:!mt-2">{lead}</p>}
         {children && <div className="mt-8">{children}</div>}
       </div>
       {aside}

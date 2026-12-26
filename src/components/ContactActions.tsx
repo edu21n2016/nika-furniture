@@ -13,6 +13,8 @@ type Props = {
   /** `buttons`: a row. `seats`: the seats of the sofa (AskSofa). `board`: one walnut board with four brass plates, for the contact page. `bar`: equal widths, for the fixed bar on phones. */
   variant?: 'buttons' | 'board' | 'bar' | 'seats'
   channels?: Channel[]
+  /** Called when the visitor opens one of the apps. */
+  onOpen?: () => void
 }
 
 const icons = {
@@ -23,7 +25,7 @@ const icons = {
 }
 
 /** Call / Telegram / WhatsApp / Email, with the message pre-filled where the app allows it. */
-export function ContactActions({ message, subject, variant = 'buttons', channels = ['call', 'telegram', 'whatsapp', 'email'] }: Props) {
+export function ContactActions({ message, subject, variant = 'buttons', channels = ['call', 'telegram', 'whatsapp', 'email'], onOpen }: Props) {
   const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
   const text = message ?? t.contact.generalMessage
@@ -37,7 +39,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
   const items: Record<Channel, { href: string; label: string; detail: string; external: boolean; onClick?: () => void }> = {
     call: { href: telLink(), label: t.contact.call, detail: site.phone.display, external: false },
     telegram: {
-      href: telegramLink(),
+      href: telegramLink(text),
       label: t.contact.telegram,
       detail: `@${site.telegram}`,
       external: true,
@@ -45,6 +47,11 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
     },
     whatsapp: { href: whatsappLink(text), label: t.contact.whatsapp, detail: site.phone.display, external: true },
     email: { href: emailLink(t.contact.emailSubject(subject), text), label: t.contact.email, detail: site.email, external: false },
+  }
+
+  const open = (item: { onClick?: () => void }) => {
+    item.onClick?.()
+    onOpen?.()
   }
 
   const toast = copied && (
@@ -60,7 +67,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
           {channels.map((channel) => {
             const item = items[channel]
             return (
-              <a key={channel} href={item.href} onClick={item.onClick} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="brass-link">
+              <a key={channel} href={item.href} onClick={() => open(item)} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="brass-link">
                 <span className="brass-plate">{icons[channel]}</span>
                 <span className="min-w-0">
                   <span className="block text-lg font-extrabold leading-tight sm:text-xl">{item.label}</span>
@@ -90,7 +97,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
           {channels.map((channel) => {
             const item = items[channel]
             return (
-              <a key={channel} href={item.href} onClick={item.onClick} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="sofa-seat">
+              <a key={channel} href={item.href} onClick={() => open(item)} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="sofa-seat">
                 {icons[channel]}
                 {item.label}
               </a>
@@ -119,7 +126,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
             <a
               key={channel}
               href={item.href}
-              onClick={item.onClick}
+              onClick={() => open(item)}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noreferrer' : undefined}
               className={`btn ${index === 0 ? 'btn-primary' : 'btn-outline'} ${bar ? 'gap-1.5 px-1 text-sm' : oneLine ? 'max-sm:gap-1.5 max-sm:px-1 max-sm:text-sm' : ''}`}

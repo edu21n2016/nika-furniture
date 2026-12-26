@@ -1,6 +1,9 @@
 // English interface text. am.ts must provide exactly the same keys
 // (TypeScript enforces this through the Dictionary type).
 
+/** What the visitor filled in, for the message to the shop. Empty parts are left out. */
+export type InquiryText = { name: string; phone: string; topic: string; size: string; message: string }
+
 export const en = {
   meta: {
     home: 'ANIKA Furniture & Wood Work — Addis Ababa',
@@ -37,7 +40,6 @@ export const en = {
     tag: { new: 'New', limited: 'Limited' },
     error: 'Something went wrong while loading. Please try again.',
     retry: 'Try again',
-    backHome: 'Back to home',
     close: 'Close',
     previous: 'Previous',
     next: 'Next',
@@ -64,7 +66,7 @@ export const en = {
     telegram: 'Telegram',
     whatsapp: 'WhatsApp',
     email: 'Email',
-    copied: 'Message copied. Paste it into the Telegram chat.',
+    copied: 'Message copied. If the chat opens empty, just paste it.',
     productMessage: (name: string, url: string) => `Hello ANIKA, I'm interested in the ${name}.\n${url}`,
     searchMessage: (query: string) => `Hello ANIKA, I am looking for: ${query}`,
     generalMessage: "Hello ANIKA, I'd like to ask about your furniture.",
@@ -110,6 +112,7 @@ export const en = {
     finish: 'Finish',
     madeIn: 'Made in',
     madeInValue: 'Our Addis\u00a0Ababa workshop',
+    askSize: 'Ask for your size',
     madeToOrderNote: 'Can be made in other sizes, woods and finishes.',
     youSave: (amount: string) => `You save ${amount}. Limited-time offer.`,
     offerNoteNoPrice: 'This piece is on offer for a limited time. Ask us for the price.',
@@ -119,7 +122,6 @@ export const en = {
     related: (room: string) => `More from ${room}`,
     notFoundTitle: 'This piece is no longer in the showroom.',
     notFoundLead: 'It may have been sold or renamed. Have a look at what is in the showroom now.',
-    backToShowroom: 'Back to the showroom',
     photo: (current: number, total: number) => `Photo ${current} of ${total}`,
     video: 'Video',
     zoom: 'View larger',
@@ -178,8 +180,6 @@ export const en = {
     name: 'Your name',
     phone: 'Phone number',
     room: 'What are you looking for?',
-    roomPlaceholder: 'Choose one',
-    other: 'Something else',
     message: 'Message',
     messagePlaceholder: 'Size, wood, the room it is for, or anything else that helps.',
     required: 'Please fill this in.',
@@ -188,12 +188,19 @@ export const en = {
     sending: 'Sending…',
     sentTitle: 'Thank you. Your message is on its way.',
     sentLead: 'We will call or message you soon.',
-    handoffTitle: 'Your message is ready.',
-    handoffLead: 'Choose the app you would like to send it with.',
+    handoffTitle: 'One last step: send it.',
+    handoffLead: 'Your message is ready but not sent yet. Choose an app to send it with.',
     edit: 'Edit message',
+    pasteHint: 'If Telegram opens empty, just paste. We copy the message for you.',
+    opened: 'Press send in the app and we will get it.',
+    prepare: 'Prepare message',
+    sizeTitle: 'Size in cm, if you know it',
+    size: { length: 'Length', width: 'Width', height: 'Height' },
+    anotherSize: 'You want this piece in your size',
+    removePiece: 'Remove this piece',
     sendFailed: 'We could not send your message. Please call or use Telegram / WhatsApp instead.',
-    inquiryMessage: (name: string, phone: string, topic: string, message: string) =>
-      `Hello ANIKA, my name is ${name} (${phone}).${topic ? `\nI'm looking for: ${topic}` : ''}\n\n${message}`,
+    inquiryMessage: ({ name, phone, topic, size, message }: InquiryText) =>
+      [`Hello ANIKA, my name is ${name} (${phone}).`, topic && `I'm looking for: ${topic}`, size && `Size: ${size} cm`, message && `\n${message}`].filter(Boolean).join('\n'),
     visitTitle: 'Visit the showroom',
     openNow: 'We are open now',
     closedNow: 'We are closed now',
@@ -210,8 +217,8 @@ export const en = {
     backToTop: 'Back to top',
   },
   notFound: {
-    title: 'We could not find that page.',
-    lead: 'The link may be old or mistyped. Try the showroom instead.',
+    title: 'This page is not made yet.',
+    lead: 'The link may be old or mistyped. Our furniture is all in the showroom.',
   },
 }
 

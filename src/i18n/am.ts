@@ -1,6 +1,6 @@
 // Amharic interface text. Must mirror en.ts key for key.
 // Draft translation — have a native speaker review before launch.
-import type { Dictionary } from './en'
+import type { Dictionary, InquiryText } from './en'
 
 export const am: Dictionary = {
   meta: {
@@ -38,11 +38,10 @@ export const am: Dictionary = {
     tag: { new: 'አዲስ', limited: 'ውሱን' },
     error: 'በመጫን ላይ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።',
     retry: 'እንደገና ይሞክሩ',
-    backHome: 'ወደ ዋና ገጽ',
     close: 'ዝጋ',
     previous: 'የቀደመው',
     next: 'የሚቀጥለው',
-    pieces: (count: number) => `${count} ዕቃዎች`,
+    pieces: (count: number) => (count === 1 ? '1 ዕቃ' : `${count} ዕቃዎች`),
     offer: (percent: number) => `${percent}% ቅናሽ`,
     onOffer: 'ቅናሽ አለው',
     askPrice: 'ዋጋ ይጠይቁ',
@@ -65,7 +64,7 @@ export const am: Dictionary = {
     telegram: 'ቴሌግራም',
     whatsapp: 'ዋትስአፕ',
     email: 'ኢሜይል',
-    copied: 'መልዕክቱ ተቀድቷል። በቴሌግራም ውይይቱ ውስጥ ይለጥፉት።',
+    copied: 'መልዕክቱ ተቀድቷል። ውይይቱ ባዶ ሆኖ ከተከፈተ ይለጥፉት።',
     productMessage: (name: string, url: string) => `ሰላም አኒካ፣ ስለ ${name} መጠየቅ እፈልጋለሁ።\n${url}`,
     searchMessage: (query: string) => `ሰላም አኒካ፣ ይህን እፈልጋለሁ፦ ${query}`,
     generalMessage: 'ሰላም አኒካ፣ ስለ የቤት ዕቃዎቻችሁ መጠየቅ እፈልጋለሁ።',
@@ -111,6 +110,7 @@ export const am: Dictionary = {
     finish: 'አጨራረስ',
     madeIn: 'የተሠራበት',
     madeInValue: 'የአዲስ አበባ ዎርክሾፓችን',
+    askSize: 'በእርስዎ መጠን ይጠይቁ',
     madeToOrderNote: 'በሌላ መጠን፣ እንጨትና አጨራረስ ሊሠራ ይችላል።',
     youSave: (amount: string) => `${amount} ይቆጥባሉ። ቅናሹ ለተወሰነ ጊዜ ነው።`,
     offerNoteNoPrice: 'ይህ ዕቃ ለተወሰነ ጊዜ ቅናሽ አለው። ዋጋውን ይጠይቁን።',
@@ -120,7 +120,6 @@ export const am: Dictionary = {
     related: (room: string) => `ተጨማሪ ከ${room}`,
     notFoundTitle: 'ይህ ዕቃ አሁን በማሳያ ክፍሉ ውስጥ የለም።',
     notFoundLead: 'ተሽጦ ወይም ስሙ ተቀይሮ ሊሆን ይችላል። አሁን በማሳያ ክፍሉ ያሉትን ይመልከቱ።',
-    backToShowroom: 'ወደ ማሳያ ክፍሉ ይመለሱ',
     photo: (current: number, total: number) => `ፎቶ ${current} ከ ${total}`,
     video: 'ቪዲዮ',
     zoom: 'አስፍተው ይመልከቱ',
@@ -179,8 +178,6 @@ export const am: Dictionary = {
     name: 'ስምዎ',
     phone: 'ስልክ ቁጥር',
     room: 'ምን ይፈልጋሉ?',
-    roomPlaceholder: 'አንዱን ይምረጡ',
-    other: 'ሌላ',
     message: 'መልዕክት',
     messagePlaceholder: 'መጠን፣ እንጨት፣ ለየትኛው ክፍል እንደሆነ ወይም ሌላ የሚረዳ ነገር።',
     required: 'እባክዎ ይህን ይሙሉ።',
@@ -189,12 +186,19 @@ export const am: Dictionary = {
     sending: 'በመላክ ላይ…',
     sentTitle: 'እናመሰግናለን። መልዕክትዎ ደርሷል።',
     sentLead: 'በቅርቡ እንደውልልዎታለን ወይም እንጽፍልዎታለን።',
-    handoffTitle: 'መልዕክትዎ ዝግጁ ነው።',
-    handoffLead: 'የሚልኩበትን መተግበሪያ ይምረጡ።',
+    handoffTitle: 'አንድ እርምጃ ቀርቷል፤ ይላኩት።',
+    handoffLead: 'መልዕክትዎ ዝግጁ ነው፤ ገና አልተላከም። የሚልኩበትን መተግበሪያ ይምረጡ።',
     edit: 'መልዕክቱን አስተካክል',
+    pasteHint: 'ቴሌግራም ባዶ ሆኖ ከተከፈተ ይለጥፉት፤ መልዕክቱን ቀድተንልዎታል።',
+    opened: 'በመተግበሪያው ውስጥ «ላክ» የሚለውን ይጫኑ፤ ይደርሰናል።',
+    prepare: 'መልዕክቱን አዘጋጅ',
+    sizeTitle: 'መጠን በሴ.ሜ፣ ካወቁት',
+    size: { length: 'ርዝመት', width: 'ስፋት', height: 'ቁመት' },
+    anotherSize: 'ይህን ዕቃ በእርስዎ መጠን ይፈልጋሉ',
+    removePiece: 'ይህን ዕቃ አስወግድ',
     sendFailed: 'መልዕክትዎን መላክ አልቻልንም። እባክዎ ይደውሉ ወይም በቴሌግራም / ዋትስአፕ ይጻፉልን።',
-    inquiryMessage: (name: string, phone: string, topic: string, message: string) =>
-      `ሰላም አኒካ፣ ስሜ ${name} ነው (${phone})።${topic ? `\nየምፈልገው፦ ${topic}` : ''}\n\n${message}`,
+    inquiryMessage: ({ name, phone, topic, size, message }: InquiryText) =>
+      [`ሰላም አኒካ፣ ስሜ ${name} ነው (${phone})።`, topic && `የምፈልገው፦ ${topic}`, size && `መጠን፦ ${size} ሴ.ሜ`, message && `\n${message}`].filter(Boolean).join('\n'),
     visitTitle: 'ማሳያ ክፍሉን ይጎብኙ',
     openNow: 'አሁን ክፍት ነን',
     closedNow: 'አሁን ዝግ ነን',
@@ -211,7 +215,7 @@ export const am: Dictionary = {
     backToTop: 'ወደ ላይ',
   },
   notFound: {
-    title: 'ያንን ገጽ ማግኘት አልቻልንም።',
-    lead: 'ሊንኩ የቆየ ወይም የተሳሳተ ሊሆን ይችላል። ማሳያ ክፍሉን ይሞክሩ።',
+    title: 'ይህ ገጽ ገና አልተሠራም።',
+    lead: 'ሊንኩ የቆየ ወይም የተሳሳተ ሊሆን ይችላል። ዕቃዎቻችን ሁሉ በማሳያ ክፍሉ ውስጥ አሉ።',
   },
 }

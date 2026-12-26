@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
 import { Dialog } from '../components/Dialog'
 import { Img } from '../components/Img'
+import { NotMade } from '../components/NotMade'
 import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
@@ -233,16 +234,7 @@ export function Product() {
   }
 
   if (!item) {
-    return (
-      <div className="container-site pb-28 pt-40 text-center">
-        <p className="label">404</p>
-        <h1 className="h-display mx-auto mt-5 max-w-2xl text-5xl">{t.product.notFoundTitle}</h1>
-        <p className="lead mx-auto mt-5 max-w-lg">{t.product.notFoundLead}</p>
-        <Link to="/showroom" className="btn btn-primary mt-8">
-          {t.product.backToShowroom} <ArrowRight size={16} />
-        </Link>
-      </div>
-    )
+    return <NotMade title={t.product.notFoundTitle} lead={t.product.notFoundLead} />
   }
 
   const name = pick(item.name)

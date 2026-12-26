@@ -26,7 +26,7 @@ export function FloatingContact() {
           <a href={telLink()} className={item}>
             <Phone size={18} className="text-accent" /> {t.contact.call}
           </a>
-          <a href={telegramLink()} target="_blank" rel="noreferrer" onClick={() => void copyText(message)} className={item}>
+          <a href={telegramLink(message)} target="_blank" rel="noreferrer" onClick={() => void copyText(message)} className={item}>
             <TelegramIcon className="text-[#229ED9]" /> {t.contact.telegram}
           </a>
           <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className={item}>
