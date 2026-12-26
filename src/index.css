@@ -46,7 +46,8 @@
 
   /* Page and section headings. */
   .h-display { @apply font-bold text-ink; text-wrap: balance; letter-spacing: var(--title-tracking); line-height: var(--display-leading); }
-  .on-mist { @apply bg-mist; --surface: #f4f4f4; }
+  /* Looks like --surface on white, but lets the drifting dust show through. */
+  .on-mist { background: rgba(22, 22, 22, .047); --surface: #f4f4f4; }
 
   /* ── Wood (images made by `npm run wood`) ── */
   /* Headings cut from wood: grain inside the letters, a dark lower edge for thickness.
@@ -92,6 +93,25 @@
     background: linear-gradient(rgba(33, 15, 6, .36), rgba(33, 15, 6, .46)), #4a2912 url('/media/wood/grain.webp') center / cover;
     box-shadow: inset 0 0 26px 6px rgba(20, 8, 2, .75);
     filter: url(#live-edge) drop-shadow(0 14px 16px rgba(33, 15, 6, .35));
+  }
+  /* Frame around the main photos, with light on its upper edge like a planed board. */
+  .wood-frame {
+    --frame: clamp(8px, 1vw, 14px);
+    padding: var(--frame);
+    border-top-right-radius: var(--arch);
+    background: #6b3c1c url('/media/wood/grain.webp') 20% 40% / 1400px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -2px 2px rgba(30, 13, 5, .55), 0 22px 40px -22px rgba(48, 24, 10, .6);
+  }
+  .wood-frame-inner { @apply relative overflow-hidden; border-top-right-radius: calc(var(--arch) - var(--frame)); }
+  .wood-frame-inner::after { content: ''; @apply pointer-events-none absolute inset-0; border-radius: inherit; box-shadow: inset 0 2px 6px rgba(20, 8, 2, .55), inset 0 0 0 1px rgba(20, 8, 2, .4); }
+  .wood-panel { background: linear-gradient(rgba(33, 15, 6, .3), rgba(33, 15, 6, .52)), #4a2912 url('/media/wood/grain.webp') 60% 30% / 1200px auto; }
+  /* Search button cut from the same wood. */
+  .btn-wood {
+    @apply inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-ui px-3 text-sm font-semibold text-white transition-[filter] duration-200 hover:brightness-125;
+    border-top-right-radius: 16px;
+    background: linear-gradient(rgba(33, 15, 6, .2), rgba(33, 15, 6, .42)), #6b3c1c url('/media/wood/grain.webp') 72% 32% / 420px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -2px 1px rgba(30, 13, 5, .5);
+    text-shadow: 0 -1px 0 rgba(20, 8, 2, .7);
   }
   .wood-rail { @apply rounded-full; background: linear-gradient(rgba(255, 225, 185, .25), rgba(20, 8, 2, .6)), url('/media/wood/grain.webp') center / 900px; }
   .rope {
@@ -150,11 +170,6 @@
 
   .skeleton { @apply animate-pulse bg-mist-deep; }
 }
-
-/* Time left on the current slide. Waits while the wood intro is playing. */
-.hero-progress { animation: hero-progress 6s linear both; }
-.intro-playing .hero-progress { animation-play-state: paused; }
-@keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Elements revealed as they scroll into view (see useReveal). */
 .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s cubic-bezier(.2, .7, .2, 1), transform .5s cubic-bezier(.2, .7, .2, 1); }

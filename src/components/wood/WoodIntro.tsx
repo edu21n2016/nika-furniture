@@ -134,11 +134,11 @@ export function WoodIntro() {
           sy: height / 2 + Math.sin(from) * reach * random(1, 1.35),
           tx,
           ty,
-          ex: tx + random(0.35, 0.95) * width,
+          ex: tx - random(0.35, 0.95) * width,
           ey: ty + random(-0.42, 0.24) * height,
           bend: random(-140, 140),
           delay: random(0, 0.42),
-          release: RELEASE + ((tx - left) / artWidth) * SWEEP + random(0, 120),
+          release: RELEASE + (1 - (tx - left) / artWidth) * SWEEP + random(0, 120),
           length: small ? random(1, 2.2) : random(2, 6),
           thickness: small ? random(0.8, 1.4) : random(1, 2.2),
           angle: random(-0.5, 0.5),
@@ -168,7 +168,7 @@ export function WoodIntro() {
         context.setTransform(1, 0, 0, 1, 0, 0)
         context.clearRect(0, 0, canvas.width, canvas.height)
 
-        // The solid carving fades in under the settling dust, then is wiped left to right.
+        // The solid carving fades in under the settling dust, then is wiped right to left.
         const solid = clamp((now - GATHER * 0.72) / 600)
         const wiped = clamp((now - RELEASE) / SWEEP)
         if (solid > 0 && wiped < 1) {
@@ -181,7 +181,7 @@ export function WoodIntro() {
             for (let row = 0; row < rows.length; row += 1) {
               const cut = Math.max(0, Math.floor(art.width * (wiped * 1.25 - rows[row])))
               const rowHeight = Math.min(ROW, art.height - row * ROW)
-              if (cut < art.width && rowHeight > 0) context.drawImage(art, cut, row * ROW, art.width - cut, rowHeight, x0 + cut, y0 + row * ROW, art.width - cut, rowHeight)
+              if (cut < art.width && rowHeight > 0) context.drawImage(art, 0, row * ROW, art.width - cut, rowHeight, x0, y0 + row * ROW, art.width - cut, rowHeight)
             }
           }
         }

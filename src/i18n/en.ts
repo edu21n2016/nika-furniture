@@ -69,9 +69,6 @@ export const en = {
   home: {
     heroShowroom: 'See the furniture',
     slideshow: 'Photo slideshow',
-    slide: (current: number, total: number) => `Show photo ${current} of ${total}`,
-    pause: 'Pause slideshow',
-    play: 'Play slideshow',
     roomsTitle: 'Find the piece for your room',
     signatureTitle: 'Pieces we are proud of',
     signatureLead: 'A selection of our finest work — designed with care and made by hand from solid wood.',

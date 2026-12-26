@@ -154,7 +154,7 @@ export function Home() {
   return (
     <>
       <div className="container-site pt-[88px] lg:pt-24">
-        {hero.data?.length ? <HeroSlider slides={hero.data} /> : <div className="arch h-[calc(100svh-104px)] max-h-[640px] min-h-[520px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-112px)]" />}
+        {hero.data?.length ? <HeroSlider slides={hero.data} /> : <div className="arch h-[calc(100svh-104px)] max-h-[640px] min-h-[500px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-112px)]" />}
       </div>
       {rooms.error || products.error ? (
         <div className="container-site section">

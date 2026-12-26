@@ -70,9 +70,6 @@ export const am: Dictionary = {
   home: {
     heroShowroom: 'ዕቃዎቹን ይመልከቱ',
     slideshow: 'የፎቶ ትዕይንት',
-    slide: (current: number, total: number) => `ፎቶ ${current} ከ ${total} አሳይ`,
-    pause: 'ትዕይንቱን አቁም',
-    play: 'ትዕይንቱን አስጀምር',
     roomsTitle: 'ለክፍልዎ የሚሆነውን ያግኙ',
     signatureTitle: 'የምንኮራባቸው ሥራዎች',
     signatureLead: 'ከምርጥ ሥራዎቻችን የተመረጡ — በጥንቃቄ የተነደፉና ከሙሉ እንጨት በእጅ የተሠሩ።',

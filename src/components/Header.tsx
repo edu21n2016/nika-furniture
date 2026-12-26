@@ -123,17 +123,18 @@ export function Header() {
             )}
           </div>
 
-          <div className="flex items-center gap-0.5 sm:gap-1.5">
+          <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-5">
             <Link
               to="/showroom#search"
               aria-label={t.nav.search}
               title={t.nav.search}
-              className="btn-icon hover:bg-mist hover:text-brand"
+              className="btn-wood lg:px-4"
             >
-              <Search size={18} />
+              <Search size={19} strokeWidth={2.5} aria-hidden="true" />
+              <span className="hidden lg:inline">{t.search.submit}</span>
             </Link>
             <LanguageSwitch />
-            <Link to="/contact" className="btn btn-sm btn-primary ml-2 hidden rounded-tr-[16px] lg:inline-flex">
+            <Link to="/contact" className="btn btn-sm btn-primary hidden rounded-tr-[16px] lg:inline-flex">
               {t.nav.cta}
             </Link>
             <button

@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
-import { PageHeader } from '../components/SectionHeading'
+import { ShowroomHeader } from '../components/ShowroomHeader'
 import { ProductCard } from '../components/ProductCard'
 import { matchesQuery } from '../components/SearchBox'
 import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
+import { brandMedia } from '../config/media'
 import { getProducts, getRooms } from '../data/api'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -53,7 +54,7 @@ export function Showroom() {
 
   return (
     <>
-      <PageHeader title={activeRoom ? pick(activeRoom.name) : t.showroom.title} lead={activeRoom ? pick(activeRoom.tagline) : t.showroom.lead} />
+      <ShowroomHeader photo={activeRoom?.cover ?? brandMedia.showroom} title={activeRoom ? pick(activeRoom.name) : t.showroom.title} lead={activeRoom ? pick(activeRoom.tagline) : t.showroom.lead} />
 
       <section className="pb-20 sm:pb-28">
         <div className="container-site">

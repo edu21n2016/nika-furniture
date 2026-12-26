@@ -5,6 +5,7 @@ import type { Photo } from '../data/types'
 export const brandPhoto = (name: string): Photo => ({ src: `/media/${name}-lg.webp`, srcSm: `/media/${name}-sm.webp` })
 
 export const brandMedia = {
+  showroom: brandPhoto('oak-dining'),
   aboutMain: brandPhoto('dovetail-joinery'),
   aboutDetail: brandPhoto('wood-grain'),
 }
