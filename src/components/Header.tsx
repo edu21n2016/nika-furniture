@@ -140,7 +140,7 @@ export function Header() {
                       aria-expanded={roomsOpen}
                       aria-controls="rooms-menu"
                       onClick={() => setRoomsOpen((open) => !open)}
-                      className="-ml-4 grid h-11 w-8 place-items-center rounded-ui text-ink-soft"
+                      className="relative -ml-4 grid h-11 w-8 place-items-center rounded-ui text-ink-soft after:absolute after:-right-3 after:inset-y-0 after:left-0 after:content-['']"
                     >
                       <ChevronDown size={14} className={`transition-transform ${roomsOpen ? 'rotate-180' : ''}`} />
                     </button>

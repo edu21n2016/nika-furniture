@@ -140,7 +140,7 @@ export function Showroom() {
         boards={boards}
         active={activeRoom?.slug ?? null}
         title={activeRoom ? pick(activeRoom.tagline) : t.showroom.title}
-        lead={activeRoom ? undefined : t.showroom.lead}
+        lead={activeRoom ? undefined : t.showroom.pageLead}
         photo={activeRoom?.top?.photo ?? activeRoom?.cover ?? brandMedia.showroom}
         focus={activeRoom ? activeRoom.top?.focus : '50% 22%'}
         resultsRef={resultsRef}
@@ -219,6 +219,7 @@ export function Showroom() {
             </div>
           ) : (
             <>
+              <h2 className="sr-only">{t.common.pieces(visible.length)}</h2>
               {visible.length === 1 ? (
                 <OnePiece product={visible[0]} room={rooms.data.find((room) => room.slug === visible[0].room)} />
               ) : (

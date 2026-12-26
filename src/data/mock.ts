@@ -92,7 +92,7 @@ export const products: Product[] = [
     slug: 'walnut-platform-bed',
     name: { en: 'Walnut Platform Bed', am: 'የዋልነት አልጋ' },
     room: 'bedroom',
-    summary: { en: 'Low, solid and quiet — a bed built to last.', am: 'ዝቅ ያለ፣ ጠንካራና ጸጥ ያለ — ለዘለቄታ የተሠራ አልጋ።' },
+    summary: { en: 'Low, solid and quiet. A bed built to last.', am: 'ዝቅ ያለ፣ ጠንካራና ጸጥ ያለ፣ ለዘለቄታ የተሠራ አልጋ።' },
     description: {
       en: 'A low platform bed in dark walnut with a tall, softly rounded headboard. Solid slats support the mattress without a box spring, and every joint is glued and pinned so it never creaks.',
       am: 'ረጅምና ለስለስ ያለ የራስጌ ያለው ዝቅተኛ የዋልነት አልጋ። ጠንካራ ርብራቦች ፍራሹን ይደግፋሉ፤ እያንዳንዱ መገጣጠሚያ በሙጫና በችካል የተያዘ ስለሆነ አይንቋቋም።',
@@ -165,7 +165,7 @@ export const products: Product[] = [
     room: 'custom',
     summary: { en: 'Hand-cut dovetails, made to the size you need.', am: 'በእጅ የተገጣጠመ፣ በሚፈልጉት መጠን የሚሠራ።' },
     description: {
-      en: 'A blanket or toy chest joined with hand-cut dovetails — the strongest corner joint in woodwork. We make each one to order, in the wood and size that suits your room.',
+      en: 'A blanket or toy chest joined with hand-cut dovetails, the strongest corner joint in woodwork. We make each one to order, in the wood and size that suits your room.',
       am: 'በእጅ በተቆረጠ ዶቭቴል መገጣጠሚያ የተሠራ የብርድ ልብስ ወይም የመጫወቻ ሳጥን። እያንዳንዱን ለክፍልዎ በሚስማማ እንጨትና መጠን በትዕዛዝ እንሠራለን።',
     },
     material: { en: 'Your choice of hardwood', am: 'የመረጡት ጠንካራ እንጨት' },
