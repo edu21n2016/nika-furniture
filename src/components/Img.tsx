@@ -8,9 +8,11 @@ type Props = {
   /** Load immediately — only for the first image on screen. */
   eager?: boolean
   className?: string
+  /** Part of the photo to keep in view when it is cut, e.g. "50% 30%". */
+  focus?: string
 }
 
-export function Img({ photo, alt, sizes = '100vw', eager = false, className }: Props) {
+export function Img({ photo, alt, sizes = '100vw', eager = false, className, focus }: Props) {
   return (
     <img
       src={photo.src}
@@ -21,6 +23,7 @@ export function Img({ photo, alt, sizes = '100vw', eager = false, className }: P
       fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       className={className}
+      style={focus ? { objectPosition: focus } : undefined}
     />
   )
 }

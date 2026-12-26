@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
-import { ContactActions } from '../components/ContactActions'
-import { ShowroomHeader } from '../components/ShowroomHeader'
+import { OrderTicket } from '../components/OrderTicket'
 import { ProductCard } from '../components/ProductCard'
-import { CardSkeletons, EmptyState, ErrorState } from '../components/States'
+import { CardSkeletons, ErrorState } from '../components/States'
+import { TimberStack, type Board } from '../components/TimberStack'
 import { brandMedia } from '../config/media'
 import { getProducts, getRooms } from '../data/api'
-import type { Product } from '../data/types'
+import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useLanguage } from '../i18n'
@@ -23,25 +23,26 @@ const SHOW = {
 type Show = keyof typeof SHOW
 const shows = Object.keys(SHOW) as Show[]
 
-type Place = { span: string; shape: string; fill?: boolean }
+type Place = { span: string; shape: string }
 
-/** Places on the gallery wall for wide screens. Smaller screens show equal cards. */
-const TALL = 'aspect-square sm:aspect-[4/5] lg:aspect-auto lg:h-[34rem]'
-const SMALL = 'aspect-square sm:aspect-[4/5] lg:aspect-auto lg:h-80'
-const BIG = 'aspect-square sm:aspect-[4/5]'
-/** One result alone stands in the middle. */
-const SINGLE: Place[] = [{ span: 'sm:col-span-2 lg:col-span-8 lg:col-start-3', shape: TALL }]
+/** On wide screens every row has one height, so a whole piece is always seen at once. */
+const ROW = 'lg:aspect-auto lg:h-[clamp(20rem,62vh,38rem)]'
+const TALL = `aspect-square sm:aspect-[4/5] ${ROW}`
+/** The last of three takes a full line on tablets, so no hole is left beside it. */
+const WIDE = `aspect-square sm:aspect-[8/5] ${ROW}`
+const SINGLE: Place[] = [{ span: 'sm:col-span-2 lg:col-span-8 lg:col-start-3', shape: WIDE }]
 const PAIRS: Place[][] = [
-  [{ span: 'lg:col-span-7 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],
-  [{ span: 'lg:col-span-5 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-7', shape: TALL }],
+  [{ span: 'lg:col-span-7', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],
+  [{ span: 'lg:col-span-5', shape: TALL }, { span: 'lg:col-span-7', shape: TALL }],
+  [{ span: 'lg:col-span-8', shape: TALL }, { span: 'lg:col-span-4', shape: TALL }],
+  [{ span: 'lg:col-span-6', shape: TALL }, { span: 'lg:col-span-6', shape: TALL }],
 ]
-/** One big photo beside two small ones, first at the right and then at the left. */
 const TRIOS: Place[][] = [
-  [{ span: 'lg:col-span-5 lg:col-start-1', shape: SMALL }, { span: 'lg:col-span-7 lg:col-start-6 lg:row-span-2', shape: BIG, fill: true }, { span: 'lg:col-span-5 lg:col-start-1', shape: SMALL }],
-  [{ span: 'lg:col-span-7 lg:col-start-1 lg:row-span-2', shape: BIG, fill: true }, { span: 'lg:col-span-5 lg:col-start-8', shape: SMALL }, { span: 'lg:col-span-5 lg:col-start-8', shape: SMALL }],
+  [{ span: 'lg:col-span-4 xl:col-span-3', shape: TALL }, { span: 'lg:col-span-4', shape: TALL }, { span: 'sm:col-span-2 lg:col-span-4 xl:col-span-5', shape: WIDE }],
+  [{ span: 'lg:col-span-4 xl:col-span-5', shape: TALL }, { span: 'lg:col-span-4 xl:col-span-3', shape: TALL }, { span: 'sm:col-span-2 lg:col-span-4', shape: WIDE }],
 ]
 
-/** Pairs and trios take turns, and no piece is left alone at the end. */
+/** Rows of two and three take turns, and no piece is left alone at the end. */
 function wallPlaces(count: number) {
   const places: Place[] = []
   let pairs = 0
@@ -49,10 +50,23 @@ function wallPlaces(count: number) {
   for (let left = count, pair = true; left > 0; pair = !pair) {
     let size = Math.min(left, pair ? 2 : 3)
     if (left - size === 1) size = size === 2 ? 3 : 2
-    places.push(...(size === 1 ? SINGLE : size === 2 ? PAIRS[pairs++ % 2] : TRIOS[trios++ % 2]))
+    places.push(...(size === 1 ? SINGLE : size === 2 ? PAIRS[pairs++ % PAIRS.length] : TRIOS[trios++ % TRIOS.length]))
     left -= size
   }
   return places
+}
+
+function Wall({ products, rooms }: { products: Product[]; /** Given when the cards should name their room. */ rooms?: Room[] }) {
+  const places = wallPlaces(products.length)
+  return (
+    <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
+      {products.map((product, index) => (
+        <div key={product.slug} className={places[index].span}>
+          <ProductCard product={product} room={rooms?.find((room) => room.slug === product.room)} shape={places[index].shape} sizes="(min-width: 1024px) 58vw, (min-width: 640px) 50vw, 100vw" />
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function Showroom() {
@@ -67,14 +81,13 @@ export function Showroom() {
   const query = params.get('q') ?? ''
   const show = shows.find((value) => value === params.get('show'))
   const activeRoom = rooms.data?.find((room) => room.slug === roomSlug)
-  const visible = products.data?.filter((product) => {
-    if (activeRoom && product.room !== activeRoom.slug) return false
+  const found = products.data?.filter((product) => {
     if (show && !SHOW[show](product)) return false
     if (!query.trim()) return true
     const room = rooms.data?.find((entry) => entry.slug === product.room)
     return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query)
   })
-  const places = wallPlaces(visible?.length ?? 0)
+  const visible = activeRoom ? found?.filter((product) => product.room === activeRoom.slug) : found
   usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)
 
   // A search from the header ends with #results: go straight to the pieces.
@@ -108,30 +121,55 @@ export function Showroom() {
     return `/showroom${search ? `?${search}` : ''}`
   }
 
+  // The number on each board is what the visitor will see after pressing it.
+  const boards: Board[] = [
+    { slug: null, name: t.showroom.all, count: found?.length ?? 0, to: filterLink(null, show) },
+    ...(rooms.data ?? []).map((room) => ({
+      slug: room.slug,
+      name: pick(room.name),
+      count: found?.filter((product) => product.room === room.slug).length ?? 0,
+      to: filterLink(room.slug, show),
+    })),
+  ]
+  const searching = Boolean(query.trim())
+
   return (
     <>
-      <ShowroomHeader photo={activeRoom?.cover ?? brandMedia.showroom} title={activeRoom ? pick(activeRoom.name) : t.showroom.title} lead={activeRoom ? pick(activeRoom.tagline) : t.showroom.lead} />
+      <TimberStack
+        boards={boards}
+        active={activeRoom?.slug ?? null}
+        title={activeRoom ? pick(activeRoom.tagline) : t.showroom.title}
+        lead={activeRoom ? undefined : t.showroom.lead}
+        photo={activeRoom?.top?.photo ?? activeRoom?.cover ?? brandMedia.showroom}
+        focus={activeRoom?.top?.focus}
+        resultsRef={resultsRef}
+      />
 
-      <section ref={resultsRef} className="scroll-mt-28 pb-20 sm:pb-28">
+      <section ref={resultsRef} className="scroll-mt-[124px] pb-16 pt-6 sm:pb-20 lg:scroll-mt-[136px] lg:pt-8">
         <div className="container-site">
-          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            {/* Room filter. Plain links, so every filtered view has its own shareable URL. */}
-            <nav aria-label={t.nav.browseRooms} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-              <Link to={filterLink(null, show)} aria-current={!roomSlug ? 'page' : undefined} className="chip shrink-0">
-                {t.showroom.all}
+          <div className="mb-4 flex flex-col gap-x-8 gap-y-3 sm:mb-6 lg:flex-row lg:items-center lg:justify-between">
+            {/* Always the same words as the chosen board. */}
+            <div className="flex flex-wrap items-baseline gap-x-4">
+              <h1 className="h-display wood-text text-[1.65rem] sm:text-4xl xl:text-5xl">{activeRoom ? pick(activeRoom.name) : t.showroom.all}</h1>
+              {visible && (
+                <p className="text-ink-muted" aria-live="polite">
+                  {searching ? t.search.results(visible.length, query.trim()) : t.common.pieces(visible.length)}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2 sm:gap-3 lg:w-[min(38rem,55%)] lg:shrink-0">
+            {/* New and on offer. A second press takes the filter off. */}
+            {shows.filter((value) => value === show || products.data?.some(SHOW[value])).map((value) => (
+              <Link key={value} to={filterLink(roomSlug, value === show ? undefined : value)} aria-current={value === show ? 'page' : undefined} className="chip chip-brand shrink-0 gap-1.5 max-sm:px-3">
+                {t.showroom.show[value]}
+                {value === show && <X size={14} aria-hidden="true" />}
               </Link>
-              {rooms.data?.map((room) => (
-                <Link key={room.slug} to={filterLink(room.slug, show)} aria-current={roomSlug === room.slug ? 'page' : undefined} className="chip shrink-0">
-                  {pick(room.name)}
-                </Link>
-              ))}
-            </nav>
-
-            <div role="search" className="relative w-full lg:max-w-sm">
+            ))}
+            <div role="search" className="relative min-w-0 flex-1">
               <label htmlFor="showroom-search" className="sr-only">
                 {t.search.label}
               </label>
-              <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
+              <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted sm:left-4" />
               <input
                 ref={fieldRef}
                 id="showroom-search"
@@ -139,68 +177,39 @@ export function Showroom() {
                 value={text}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t.search.placeholder}
-                className="field h-12 py-0 pl-11 pr-12"
+                className={`field h-11 !min-h-0 text-ellipsis py-0 pl-9 sm:pl-11 ${text ? 'pr-11' : 'pr-3'}`}
               />
               {text && (
-                <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
+                <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="btn-icon absolute right-0 top-0 text-ink-muted hover:text-ink">
                   <X size={16} />
                 </button>
               )}
             </div>
-          </div>
-
-          {visible && (
-            <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3">
-              <p className="text-sm text-ink-muted" aria-live="polite">
-                {query.trim() ? t.search.results(visible.length, query.trim()) : t.common.pieces(visible.length)}
-              </p>
-              {/* New and on offer. A second press takes the filter off. */}
-              <div className="flex gap-2">
-                {shows.filter((value) => value === show || products.data?.some(SHOW[value])).map((value) => (
-                  <Link key={value} to={filterLink(roomSlug, value === show ? undefined : value)} aria-current={value === show ? 'page' : undefined} className="chip chip-brand gap-2">
-                    {t.showroom.show[value]}
-                    {value === show && <X size={14} aria-hidden="true" />}
-                  </Link>
-                ))}
-              </div>
             </div>
-          )}
+          </div>
 
           {products.error || rooms.error ? (
             <ErrorState />
-          ) : !visible ? (
+          ) : !visible || !rooms.data ? (
             <CardSkeletons className={grid} />
           ) : visible.length === 0 ? (
-            <EmptyState text={query.trim() ? t.search.noResults(query.trim()) : show ? t.showroom.emptyFilter : t.showroom.empty} />
-          ) : (
-            <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-14">
-              {visible.map((product, index) => (
-                <div key={product.slug} className={places[index].span}>
-                  <ProductCard
-                    product={product}
-                    room={rooms.data?.find((room) => room.slug === product.room)}
-                    shape={places[index].shape}
-                    fill={places[index].fill}
-                    sizes="(min-width: 1024px) 58vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                </div>
-              ))}
+            <div className="py-6 sm:py-10">
+              <OrderTicket note={searching ? t.search.noResults(query.trim()) : show ? t.showroom.emptyFilter : t.showroom.empty} />
             </div>
+          ) : (
+            <Wall products={visible} rooms={activeRoom ? undefined : rooms.data} />
           )}
         </div>
       </section>
 
-      <section className="on-mist py-14 sm:py-20">
-        <div className="container-site flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.showroom.askTitle}</h2>
-            <p className="lead mt-4 max-w-xl">{t.showroom.askLead}</p>
+      {/* An empty result already shows the ticket. */}
+      {visible?.length !== 0 && (
+        <section className="on-mist py-12 sm:py-16">
+          <div className="container-site">
+            <OrderTicket />
           </div>
-          <div className="lg:shrink-0">
-            <ContactActions channels={['call', 'telegram', 'whatsapp']} />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   )
 }

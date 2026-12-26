@@ -301,6 +301,62 @@
   .film-chip { @apply rounded-full px-3 py-1; background: rgba(20, 14, 10, .66); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
   .player { width: min(100vw - 2rem, 1100px, (100vh - 200px) * var(--ratio)); min-width: min(100vw - 2rem, 300px); }
   @supports (height: 1svh) { .player { width: min(100vw - 2rem, 1100px, (100svh - 200px) * var(--ratio)); } }
+  /* The timber stack (Showroom): thick boards lying on each other, one for each room. */
+  .stack { --board: 48px; @apply grid content-start gap-1; }
+  @media (min-width: 1024px) { .stack { --board: clamp(48px, 7vh, 66px); } }
+  .stack > li { width: calc(100% - 26px); }
+  .stack > li:nth-child(2) { margin-left: 9px; }
+  .stack > li:nth-child(3n) { margin-left: 3px; }
+  .stack > li:nth-child(4) { margin-left: 11px; }
+  .timber {
+    @apply relative flex w-full items-center justify-between gap-3 rounded-[3px] pl-4 pr-9 text-left sm:pl-5 sm:pr-11;
+    height: var(--board, 48px);
+    color: #2b1307;
+    text-shadow: 0 1px 0 rgba(255, 232, 200, .5);
+    background: linear-gradient(rgba(255, 226, 184, .68), rgba(255, 214, 160, .5) 60%, rgba(226, 172, 112, .5)), #b47a45 url('/media/wood/grain.webp') var(--cut, 10%) 20% / 1100px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 218, .8), inset 0 -3px 2px rgba(70, 34, 12, .45), 0 7px 10px -6px rgba(33, 15, 6, .6);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .2s;
+  }
+  .dark .timber { filter: brightness(.86); }
+  .stack > li:nth-child(even) .timber { --cut: 65%; }
+  .stack > li:nth-child(3n) .timber { --cut: 90%; }
+  /* The sawn end of the board, with its year rings. */
+  .timber::after {
+    content: '';
+    @apply absolute inset-y-0 right-0 w-5 rounded-r-[3px] sm:w-6;
+    background: linear-gradient(90deg, rgba(50, 22, 8, .55), transparent 25%), repeating-radial-gradient(ellipse 130% 60% at 30% 125%, #e2b67e 0 3px, #b57f49 4px 5px);
+  }
+  /* The chosen board slides out: dark walnut, its end painted red. */
+  .timber[aria-current='page'], .timber-dark {
+    color: #fbeedd;
+    text-shadow: 0 -1px 0 rgba(20, 8, 2, .85);
+    background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .56)), #4a2912 url('/media/wood/grain.webp') var(--cut, 30%) 60% / 1100px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -3px 2px rgba(20, 8, 2, .6), 0 12px 16px -8px rgba(20, 8, 2, .75);
+  }
+  .timber[aria-current='page'] { @apply z-10; transform: translateX(15px); }
+  .dark .timber[aria-current='page'], .dark .timber-dark { filter: none; box-shadow: inset 0 0 0 1px rgba(255, 220, 175, .28), inset 0 1px 0 rgba(255, 220, 175, .55), 0 12px 16px -8px #000; }
+  .timber[aria-current='page']::after, .timber-dark::after { background: linear-gradient(90deg, rgba(20, 8, 2, .5), transparent 25%), repeating-radial-gradient(ellipse 130% 60% at 30% 125%, #a92b2c 0 3px, #861f21 4px 5px); }
+  @media (hover: hover) { .timber:not([aria-current='page']):not(.timber-dark):hover { transform: translateX(7px); } }
+  /* Sawdust that falls when a board is pulled out. */
+  .timber-dust {
+    @apply pointer-events-none absolute left-0 top-full h-10 w-2/3 opacity-0;
+    background:
+      radial-gradient(circle, #8e562c 1.5px, transparent 2px) 0 0 / 37px 23px, radial-gradient(circle, #c9966a 1.2px, transparent 1.7px) 11px 7px / 29px 31px,
+      radial-gradient(circle, #60361b 1px, transparent 1.5px) 5px 14px / 43px 19px;
+    -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent);
+    animation: timber-dust .9s ease-out .1s;
+  }
+  @keyframes timber-dust { from { opacity: .95; transform: translate(0, -14px); } to { opacity: 0; transform: translate(-18px, 24px); } }
+  /* Workshop order ticket: a pale board with a hole for its string. */
+  .ticket {
+    @apply relative rounded-[6px];
+    color: #2b1307;
+    border-top-right-radius: var(--arch-sm);
+    background: linear-gradient(rgba(255, 232, 196, .74), rgba(255, 220, 170, .62)), #b47a45 url('/media/wood/grain.webp') 40% 70% / 1300px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 226, .9), inset 0 -3px 2px rgba(70, 34, 12, .4), 0 26px 34px -22px rgba(33, 15, 6, .7);
+  }
+  .dark .ticket { background-image: linear-gradient(rgba(240, 208, 164, .6), rgba(226, 184, 132, .5)), url('/media/wood/grain.webp'); box-shadow: inset 0 1px 0 rgba(255, 244, 226, .6), 0 26px 34px -22px #000; }
+  .ticket-hole { @apply h-5 w-5 rounded-full; background: #1d0e06; box-shadow: 0 0 0 4px #b98a47, 0 0 0 5px rgba(60, 30, 10, .6), inset 0 3px 4px #000; }
   /* Board on the shop door (Contact). */
   .door-sign {
     @apply rounded-[6px];

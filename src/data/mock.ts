@@ -20,24 +20,28 @@ export const rooms: Room[] = [
     name: { en: 'Bedroom', am: 'መኝታ ክፍል' },
     tagline: { en: 'Beds and bedside pieces for quiet rooms.', am: 'ለሰላማዊ ክፍል አልጋዎችና የአልጋ ጎን ዕቃዎች።' },
     cover: img.bed,
+    top: { photo: img.grain, focus: '50% 40%' },
   },
   {
     slug: 'dining',
     name: { en: 'Dining', am: 'የመመገቢያ ክፍል' },
     tagline: { en: 'Tables made for long meals and full houses.', am: 'ለረጅም ማዕድና ለሙሉ ቤተሰብ የተሠሩ ጠረጴዛዎች።' },
     cover: img.liveEdge,
+    top: { photo: img.joinery, focus: '50% 60%' },
   },
   {
     slug: 'storage',
     name: { en: 'Cabinets & storage', am: 'ቁም ሳጥንና ማስቀመጫ' },
     tagline: { en: 'Sideboards and cabinets with honest joinery.', am: 'በጥንቃቄ የተገጣጠሙ ቡፌዎችና ቁም ሳጥኖች።' },
     cover: img.sideboard,
+    top: { photo: img.joinery, focus: '50% 30%' },
   },
   {
     slug: 'custom',
     name: { en: 'Custom work', am: 'ልዩ ትዕዛዝ' },
     tagline: { en: 'Made to measure for your space.', am: 'ለቤትዎ መጠን ተለክቶ የሚሠራ።' },
     cover: img.joinery,
+    top: { photo: img.cabinet, focus: '50% 45%' },
   },
 ]
 

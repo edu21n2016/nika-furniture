@@ -20,6 +20,8 @@ export type Room = {
   name: Localized
   tagline: Localized
   cover: Photo
+  /** Wide photo for the top of the room's showroom page, so the cover is not shown twice. `focus` is the part to keep in view. */
+  top?: { photo: Photo; focus?: string }
 }
 
 export type ProductTag = 'new' | 'limited'
