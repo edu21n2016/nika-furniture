@@ -27,7 +27,7 @@ export function Footer() {
       <div className="container-site pt-10 sm:pt-14">
         <div className="footer-glass grid grid-cols-2 gap-x-6 gap-y-10 px-5 py-9 sm:px-10 sm:py-12 lg:grid-cols-[1.5fr_.7fr_.9fr_1.3fr] lg:gap-x-12">
           <div className="col-span-2 max-w-xs lg:col-span-1">
-            <WoodLetters className="relative z-10 -mb-1.5 -mt-5 h-[104px]" />
+            <WoodLetters className="z-10 -mb-1.5 -mt-5 h-[104px]" />
             <div aria-hidden="true" className="shelf h-2.5 rounded-[1px]" />
             <p className="mt-6 leading-relaxed text-white/90">{t.footer.statement}</p>
             <div className="mt-6 flex gap-2">
@@ -51,6 +51,7 @@ export function Footer() {
             <ul className="mt-5 space-y-3">
               {[
                 ['/showroom', t.nav.showroom],
+              ['/showroom#results', t.search.label],
                 ['/videos', t.nav.videos],
                 ['/about', t.nav.about],
                 ['/contact', t.nav.contact],

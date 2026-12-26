@@ -21,7 +21,7 @@ export function About() {
 
       {/* Story: photo pair beside the text. */}
       <section className="pb-20 sm:pb-28">
-        <div ref={storyRef} className="container-site reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div ref={storyRef} className="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <div className="grid grid-cols-5 gap-4">
             <div className="media-frame arch-sm col-span-3 aspect-[3/4]">
               <Img photo={brandMedia.aboutMain} alt="" sizes="(min-width: 1024px) 30vw, 60vw" />
@@ -51,7 +51,7 @@ export function About() {
       <section className="section on-mist">
         <div className="container-site">
           <SectionHeading title={t.about.valuesTitle} />
-          <div ref={valuesRef} className="reveal grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
+          <div ref={valuesRef} className="grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
             {t.about.values.map((value) => (
               <article key={value.title} className="bg-card p-8 sm:p-10">
                 <h3 className="h-title text-2xl">{value.title}</h3>
@@ -66,7 +66,7 @@ export function About() {
       <section className="pt-16 sm:pt-20 lg:pt-28">
         <div className="container-site">
           <SectionHeading title={t.about.processTitle} />
-          <ol ref={processRef} className="reveal grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol ref={processRef} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {t.about.process.map((step, index) => (
               <li key={step.title}>
                 <span className="text-3xl font-bold text-accent">{index + 1}</span>

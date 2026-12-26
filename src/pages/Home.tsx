@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock, MapPin } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
-import { GlassHover } from '../components/GlassHover'
 import { HeroSlider } from '../components/HeroSlider'
 import { Img } from '../components/Img'
 import { PhotoCaption } from '../components/PhotoCaption'
 import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
-import { ProductGlass } from '../components/ProductGlass'
+import { ProductDetails, ProductDetailsLine } from '../components/ProductDetails'
+import { RoomCabinet } from '../components/RoomCabinet'
 import { SectionHeading } from '../components/SectionHeading'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { WoodSign } from '../components/wood/WoodSign'
@@ -20,29 +20,17 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
+/** The rooms, four to a cabinet. */
 function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
-  const { t, pick } = useLanguage()
-  const ref = useReveal<HTMLDivElement>()
+  const { t } = useLanguage()
+  const cabinets = Array.from({ length: Math.ceil(rooms.length / 4) }, (_, i) => rooms.slice(i * 4, i * 4 + 4))
   return (
     <section className="section">
       <div className="container-site">
         <SectionHeading title={t.home.roomsTitle} />
-        <div ref={ref} className="reveal grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-          {rooms.map((room) => (
-            <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="group block">
-              <div className="relative">
-                <div className="media-frame media-zoom arch-sm aspect-[4/5]">
-                  <Img photo={room.cover} alt="" sizes="(min-width: 1024px) 25vw, 50vw" />
-                  <GlassHover action={t.footer.explore}>
-                    <p className="text-lg font-semibold leading-snug">{pick(room.tagline)}</p>
-                  </GlassHover>
-                </div>
-                <PhotoCaption>
-                  <h3 className="h-title text-lg transition-colors group-hover:text-accent sm:text-2xl">{pick(room.name)}</h3>
-                </PhotoCaption>
-              </div>
-              <p className="mt-1 text-[15px] text-ink-muted">{t.common.pieces(products.filter((product) => product.room === room.slug).length)}</p>
-            </Link>
+        <div className="space-y-12">
+          {cabinets.map((group) => (
+            <RoomCabinet key={group[0].slug} rooms={group} products={products} />
           ))}
         </div>
       </div>
@@ -68,12 +56,12 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
             </Link>
           }
         />
-        <div ref={ref} className="reveal grid gap-x-6 gap-y-10 lg:grid-cols-2">
+        <div ref={ref} className="grid gap-x-6 gap-y-10 lg:grid-cols-2">
           <Link to={`/showroom/${lead.slug}`} className="group flex flex-col">
             <div className="relative lg:flex lg:flex-1">
               <div className="media-frame media-zoom aspect-[4/5] lg:aspect-auto lg:flex-1">
                 <Img photo={lead.photos[0]} alt={pick(lead.name)} sizes="(min-width: 1024px) 50vw, 100vw" className="lg:absolute lg:inset-0" />
-                <ProductGlass product={lead} />
+                <ProductDetails product={lead} large />
                 <ProductBadges product={lead} />
               </div>
               <PhotoCaption large>
@@ -84,6 +72,7 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
               <p className="text-ink-muted">{pick(lead.summary)}</p>
               <Price product={lead} className="text-lg" />
             </div>
+            <ProductDetailsLine product={lead} />
           </Link>
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6">
             {rest.map((product) => (

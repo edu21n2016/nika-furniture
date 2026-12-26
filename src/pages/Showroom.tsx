@@ -13,6 +13,37 @@ import { matchesQuery } from '../lib/search'
 
 const grid = 'grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
 
+type Place = { span: string; shape: string; fill?: boolean }
+
+/** Places on the gallery wall for wide screens. Smaller screens show equal cards. */
+const TALL = 'aspect-[4/5] lg:aspect-auto lg:h-[34rem]'
+const SMALL = 'aspect-[4/5] lg:aspect-auto lg:h-80'
+const BIG = 'aspect-[4/5]'
+const SINGLE: Place[] = [{ span: 'lg:col-span-7', shape: TALL }]
+const PAIRS: Place[][] = [
+  [{ span: 'lg:col-span-7 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],
+  [{ span: 'lg:col-span-5 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-7', shape: TALL }],
+]
+/** One big photo beside two small ones, first at the right and then at the left. */
+const TRIOS: Place[][] = [
+  [{ span: 'lg:col-span-5 lg:col-start-1', shape: SMALL }, { span: 'lg:col-span-7 lg:col-start-6 lg:row-span-2', shape: BIG, fill: true }, { span: 'lg:col-span-5 lg:col-start-1', shape: SMALL }],
+  [{ span: 'lg:col-span-7 lg:col-start-1 lg:row-span-2', shape: BIG, fill: true }, { span: 'lg:col-span-5 lg:col-start-8', shape: SMALL }, { span: 'lg:col-span-5 lg:col-start-8', shape: SMALL }],
+]
+
+/** Pairs and trios take turns, and no piece is left alone at the end. */
+function wallPlaces(count: number) {
+  const places: Place[] = []
+  let pairs = 0
+  let trios = 0
+  for (let left = count, pair = true; left > 0; pair = !pair) {
+    let size = Math.min(left, pair ? 2 : 3)
+    if (left - size === 1) size = size === 2 ? 3 : 2
+    places.push(...(size === 1 ? SINGLE : size === 2 ? PAIRS[pairs++ % 2] : TRIOS[trios++ % 2]))
+    left -= size
+  }
+  return places
+}
+
 export function Showroom() {
   const { t, pick } = useLanguage()
   const [params, setParams] = useSearchParams()
@@ -30,6 +61,7 @@ export function Showroom() {
     const room = rooms.data?.find((entry) => entry.slug === product.room)
     return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query)
   })
+  const places = wallPlaces(visible?.length ?? 0)
   usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)
 
   // A search from the header ends with #results: go straight to the pieces.
@@ -116,9 +148,17 @@ export function Showroom() {
           ) : visible.length === 0 ? (
             <EmptyState text={query.trim() ? t.search.noResults(query.trim()) : t.showroom.empty} />
           ) : (
-            <div className={grid}>
-              {visible.map((product) => (
-                <ProductCard key={product.slug} product={product} room={rooms.data?.find((room) => room.slug === product.room)} />
+            <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-14">
+              {visible.map((product, index) => (
+                <div key={product.slug} className={places[index].span}>
+                  <ProductCard
+                    product={product}
+                    room={rooms.data?.find((room) => room.slug === product.room)}
+                    shape={places[index].shape}
+                    fill={places[index].fill}
+                    sizes="(min-width: 1024px) 58vw, (min-width: 640px) 50vw, 100vw"
+                  />
+                </div>
               ))}
             </div>
           )}

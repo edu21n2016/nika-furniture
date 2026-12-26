@@ -1,10 +1,28 @@
 import { useEffect, useRef } from 'react'
-import { drawChip, loadImage, pixelDensity, prefersReducedMotion, random, WOOD } from './shared'
+import { clamp, drawChip, loadImage, pixelDensity, prefersReducedMotion, random, WOOD } from './shared'
 
 const WORD = 'ANIKA'
 /** Where the letters stand, in px above the lower edge of the canvas (the shelf is behind it). */
 const STAND = 9
 const SWEEP_RADIUS = 34
+/** The canvas reaches this far past its box, so the dust can be seen coming, in px. */
+const OVER_TOP = 40
+const OVER_RIGHT = 170
+// In seconds: the dust builds the name, it stays, the wind takes it, and the dust builds it again.
+const BUILD = 2.6
+const STAY = 60
+const CRUMBLE = 1.5
+
+/** One bit of dust that becomes part of a letter. */
+type Chip = {
+  tx: number; ty: number // its place in the letters
+  sx: number; sy: number // where it comes from
+  ex: number; ey: number // where the wind takes it
+  delay: number
+  size: number
+  angle: number
+  color: string
+}
 
 type Grain = {
   x: number; y: number
@@ -19,19 +37,23 @@ type Grain = {
 }
 
 /**
- * ANIKA in pale wooden letters standing on a shelf in the footer. Dust lands here:
- * it settles on the letters and piles up between them. A pointer passing by sweeps it off.
+ * ANIKA in pale wooden letters standing on a shelf in the footer. Dust blows in and builds them,
+ * and the last of it settles on top. A pointer passing by sweeps that off. Every minute the wind takes
+ * the name and the dust builds it again.
  */
 export function WoodLetters({ className = '' }: { className?: string }) {
+  const boxRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    const box = boxRef.current
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
-    if (!canvas || !context) return undefined
+    if (!box || !canvas || !context) return undefined
     let stopped = false
     let frame = 0
     let last = 0
+    /** Width of the shelf; the canvas is OVER_RIGHT wider. */
     let width = 0
     let height = 0
     let density = 1
@@ -41,6 +63,12 @@ export function WoodLetters({ className = '' }: { className?: string }) {
     /** Height of the surface under each px column: letter tops, or the shelf between them. */
     let floor = new Float32Array(0)
     let visible = false
+    let chips: Chip[] = []
+    let phase: 'waiting' | 'build' | 'still' | 'crumble' = 'waiting'
+    /** Seconds since the phase began. */
+    let clock = 0
+    let timer: number | undefined
+    let due = false
 
     const drawLetters = (image: HTMLImageElement) => {
       art = document.createElement('canvas')
@@ -79,7 +107,7 @@ export function WoodLetters({ className = '' }: { className?: string }) {
         }
         l.setTransform(ratio, 0, 0, ratio, 0, 0)
         l.globalCompositeOperation = 'source-over'
-        l.clearRect(0, 0, width, height)
+        l.clearRect(0, 0, width + OVER_RIGHT, height)
         l.fillStyle = '#000'
         l.font = c.font
         l.fillText(WORD[i], x, base)
@@ -92,7 +120,7 @@ export function WoodLetters({ className = '' }: { className?: string }) {
         light.addColorStop(0, 'rgba(255, 234, 204, .82)')
         light.addColorStop(1, 'rgba(236, 192, 138, .66)')
         l.fillStyle = light
-        l.fillRect(0, 0, width, height)
+        l.fillRect(0, 0, width + OVER_RIGHT, height)
         // A planed edge that catches the lamp.
         c.fillStyle = '#fff1da'
         c.fillText(WORD[i], x + 0.8, base - 1)
@@ -112,6 +140,30 @@ export function WoodLetters({ className = '' }: { className?: string }) {
             break
           }
         }
+      }
+
+      chips = []
+      const wanted = width * 5
+      for (let tries = 0; chips.length < wanted && tries < wanted * 12; tries += 1) {
+        const px = Math.floor(Math.random() * width * ratio)
+        const py = Math.floor(Math.random() * art.height)
+        const i = (py * art.width + px) * 4
+        if (data[i + 3] < 200) continue
+        const tx = px / ratio
+        const ty = py / ratio
+        chips.push({
+          tx,
+          ty,
+          sx: tx + random(110, 330),
+          sy: ty + random(-70, 24),
+          ex: tx - random(25, 110),
+          ey: ty + random(-34, 10),
+          // Mostly from left to right, with some early and late bits.
+          delay: (tx / width) * 0.3 + random(0, 0.25),
+          size: random(1, 2.3),
+          angle: random(0, Math.PI),
+          color: `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`,
+        })
       }
     }
 
@@ -162,43 +214,110 @@ export function WoodLetters({ className = '' }: { className?: string }) {
       return false
     }
 
-    const paint = () => {
-      context.setTransform(1, 0, 0, 1, 0, 0)
-      context.clearRect(0, 0, canvas.width, canvas.height)
-      if (art) context.drawImage(art, 0, 0)
-      for (const g of grains) {
-        if (g.wait > 0 || g.column >= floor.length) continue
-        context.fillStyle = g.color
-        drawChip(context, density, g.x, g.y, g.size * 1.5, g.size, g.angle)
+    /** The letters, whole or already crumbling from the right. */
+    const paintLetters = () => {
+      if (!art || phase === 'waiting') return
+      if (phase !== 'crumble') {
+        context.globalAlpha = phase === 'build' ? clamp((clock / BUILD - 0.72) / 0.28) : 1
+        context.drawImage(art, 0, 0)
+        return
+      }
+      // Thin rows, each cut at a slightly different place, so the edge crumbles.
+      const edge = (1.1 - clock / (CRUMBLE * 0.6)) * width
+      for (let y = 0; y < canvas.height; y += 3) {
+        const cut = Math.floor((edge + Math.sin(y * 12.9) * 7) * density)
+        const row = Math.min(3, canvas.height - y)
+        if (cut > 0) context.drawImage(art, 0, y, Math.min(cut, canvas.width), row, 0, y, Math.min(cut, canvas.width), row)
       }
     }
+    const paintChips = () => {
+      for (const c of chips) {
+        let x = 0
+        let y = 0
+        if (phase === 'build') {
+          const p = clamp((clock / BUILD - c.delay) / 0.42)
+          if (p === 0) continue
+          const left = (1 - p) ** 3
+          x = c.tx + (c.sx - c.tx) * left
+          y = c.ty + (c.sy - c.ty) * left + Math.sin(p * Math.PI) * 9
+          context.globalAlpha = Math.min(1, p * 2.5)
+        } else {
+          const p = clamp((clock - (1 - c.tx / width) * CRUMBLE * 0.6) / (CRUMBLE * 0.4))
+          if (p === 0 || p === 1) continue
+          x = c.tx + (c.ex - c.tx) * p * p
+          y = c.ty + (c.ey - c.ty) * p * p
+          context.globalAlpha = 1 - p
+        }
+        context.fillStyle = c.color
+        drawChip(context, density, x, y, c.size * 1.4, c.size, c.angle)
+      }
+    }
+    const paint = () => {
+      context.setTransform(1, 0, 0, 1, 0, 0)
+      context.globalAlpha = 1
+      context.clearRect(0, 0, canvas.width, canvas.height)
+      paintLetters()
+      if (phase === 'build' || phase === 'crumble') paintChips()
+      if (phase === 'still' || phase === 'crumble') {
+        context.globalAlpha = phase === 'still' ? 1 : clamp(1 - clock / 0.5)
+        for (const g of grains) {
+          if (g.wait > 0 || g.column >= floor.length) continue
+          context.fillStyle = g.color
+          drawChip(context, density, g.x, g.y, g.size * 1.5, g.size, g.angle)
+        }
+      }
+      context.globalAlpha = 1
+    }
 
+    const enter = (next: typeof phase) => {
+      phase = next
+      clock = 0
+      if (next !== 'still') return
+      for (const g of grains) if (g.column >= 0 && g.column < floor.length) floor[g.column] += g.size * 0.55
+      makeGrains()
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        due = true
+        wake()
+      }, STAY * 1000)
+    }
     const run = (time: number) => {
       const delta = Math.min(time - last, 40) / 1000
       last = time
-      let moving = false
-      for (const g of grains) if (step(g, delta)) moving = true
+      clock += delta
+      if (phase === 'waiting') enter('build')
+      else if (phase === 'build' && clock >= BUILD) enter('still')
+      else if (phase === 'crumble' && clock >= CRUMBLE + 0.3) enter('build')
+      else if (phase === 'still' && due) {
+        due = false
+        enter('crumble')
+      }
+      let moving = phase !== 'still'
+      if (phase === 'still') for (const g of grains) if (step(g, delta)) moving = true
       paint()
-      // Nothing left in the air: rest until somebody sweeps.
+      // Nothing left in the air: rest until somebody sweeps or the minute is over.
       frame = moving && visible ? requestAnimationFrame(run) : 0
     }
     const wake = () => {
-      if (frame || !visible || !art) return
+      if (frame || !visible || !art || prefersReducedMotion()) return
       last = performance.now()
       frame = requestAnimationFrame(run)
     }
 
     const build = () => {
       if (!grain) return
-      width = canvas.clientWidth
+      width = box.clientWidth
       height = canvas.clientHeight
       density = pixelDensity()
-      canvas.width = Math.round(width * density)
+      canvas.width = Math.round((width + OVER_RIGHT) * density)
       canvas.height = Math.round(height * density)
       drawLetters(grain)
-      makeGrains()
+      grains = []
+      phase = 'waiting'
       if (prefersReducedMotion()) {
-        // Show the dust already settled.
+        // Show the name built and the dust already settled.
+        phase = 'still'
+        makeGrains()
         for (const g of grains) {
           g.wait = 0
           while (step(g, 0.03));
@@ -209,10 +328,10 @@ export function WoodLetters({ className = '' }: { className?: string }) {
     }
 
     const sweep = (event: PointerEvent) => {
-      if (prefersReducedMotion()) return
-      const box = canvas.getBoundingClientRect()
-      const x = event.clientX - box.left
-      const y = event.clientY - box.top
+      if (phase !== 'still' || prefersReducedMotion()) return
+      const place = canvas.getBoundingClientRect()
+      const x = event.clientX - place.left
+      const y = event.clientY - place.top
       const push = Math.max(-26, Math.min(26, event.movementX || 0))
       for (const g of grains) {
         if (g.column < 0 || g.column >= floor.length) continue
@@ -245,27 +364,33 @@ export function WoodLetters({ className = '' }: { className?: string }) {
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       wake()
-    }, { threshold: 0.25 })
+    }, { threshold: 0.6 })
     // Phones fire resize when the address bar hides; only a new width needs new letters.
     const onResize = () => {
-      if (canvas.clientWidth !== width) build()
+      if (box.clientWidth !== width) build()
     }
 
-    near.observe(canvas)
-    seen.observe(canvas)
+    near.observe(box)
+    seen.observe(box)
     window.addEventListener('resize', onResize)
-    canvas.addEventListener('pointermove', sweep)
-    canvas.addEventListener('pointerdown', sweep)
+    box.addEventListener('pointermove', sweep)
+    box.addEventListener('pointerdown', sweep)
     return () => {
       stopped = true
       cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
       near.disconnect()
       seen.disconnect()
       window.removeEventListener('resize', onResize)
-      canvas.removeEventListener('pointermove', sweep)
-      canvas.removeEventListener('pointerdown', sweep)
+      box.removeEventListener('pointermove', sweep)
+      box.removeEventListener('pointerdown', sweep)
     }
   }, [])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={`block w-full ${className}`} />
+  return (
+    <div ref={boxRef} aria-hidden="true" className={`relative ${className}`}>
+      {/* Lets clicks through: it reaches over the links beside it. */}
+      <canvas ref={canvasRef} className="pointer-events-none absolute left-0 max-w-none" style={{ top: -OVER_TOP, width: `calc(100% + ${OVER_RIGHT}px)`, height: `calc(100% + ${OVER_TOP}px)` }} />
+    </div>
+  )
 }

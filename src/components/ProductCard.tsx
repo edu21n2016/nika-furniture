@@ -5,23 +5,27 @@ import { Img } from './Img'
 import { PhotoCaption } from './PhotoCaption'
 import { Price } from './Price'
 import { ProductBadges } from './ProductBadges'
-import { ProductGlass } from './ProductGlass'
+import { ProductDetails, ProductDetailsLine } from './ProductDetails'
 
 type Props = {
   product: Product
   room?: Room
   sizes?: string
+  /** Shape of the photo. */
+  shape?: string
+  /** On wide screens, stretch the photo so the card fills the height of its place. */
+  fill?: boolean
 }
 
-export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' }: Props) {
+export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', shape = 'aspect-[4/5]', fill = false }: Props) {
   const { pick } = useLanguage()
   const name = pick(product.name)
   return (
-    <Link to={`/showroom/${product.slug}`} className="group block">
-      <div className="relative">
-        <div className="media-frame media-zoom aspect-[4/5]">
-          <Img photo={product.photos[0]} alt={name} sizes={sizes} />
-          <ProductGlass product={product} />
+    <Link to={`/showroom/${product.slug}`} className={`group block ${fill ? 'lg:flex lg:h-full lg:flex-col' : ''}`}>
+      <div className={`relative ${fill ? 'lg:flex lg:flex-1' : ''}`}>
+        <div className={`media-frame media-zoom ${shape} ${fill ? 'lg:aspect-auto lg:flex-1' : ''}`}>
+          <Img photo={product.photos[0]} alt={name} sizes={sizes} className={fill ? 'lg:absolute lg:inset-0' : ''} />
+          <ProductDetails product={product} />
           <ProductBadges product={product} />
         </div>
         <PhotoCaption>
@@ -32,6 +36,7 @@ export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, 
         {room && <p className="text-ink-muted">{pick(room.name)}</p>}
         <Price product={product} />
       </div>
+      <ProductDetailsLine product={product} />
     </Link>
   )
 }

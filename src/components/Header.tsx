@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Globe, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react'
 import { getRooms } from '../data/api'
 import type { Lang } from '../data/types'
 import { useApi } from '../hooks/useApi'
@@ -10,20 +10,31 @@ import { ContactActions } from './ContactActions'
 import { HeaderSearch } from './HeaderSearch'
 import { Img } from './Img'
 
-/** One button that names the other language, so the choice is clear at a glance. */
+const LANGUAGES: { code: Lang; short: string; name: string }[] = [
+  { code: 'en', short: 'EN', name: 'English' },
+  { code: 'am', short: 'አማ', name: 'አማርኛ' },
+]
+
+/** Both languages side by side, the current one filled. */
 function LanguageSwitch() {
-  const { lang, setLang } = useLanguage()
-  const other: Lang = lang === 'en' ? 'am' : 'en'
+  const { t, lang, setLang } = useLanguage()
   return (
-    <button
-      type="button"
-      lang={other}
-      onClick={() => setLang(other)}
-      className="flex h-11 items-center gap-2 rounded-ui px-3 font-label text-[15px] font-semibold text-ink transition-colors hover:bg-mist hover:text-accent"
-    >
-      <Globe size={19} aria-hidden="true" />
-      {other === 'am' ? 'አማርኛ' : 'English'}
-    </button>
+    <div role="group" aria-label={t.nav.language} className="flex h-11 items-center rounded-ui border border-ink/15 p-[3px]">
+      {LANGUAGES.map(({ code, short, name }) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          aria-label={name}
+          title={name}
+          aria-pressed={lang === code}
+          onClick={() => setLang(code)}
+          className={`h-full min-w-10 rounded-[1px] px-2 font-label text-sm font-semibold transition-colors ${lang === code ? 'bg-ink text-page' : 'text-ink-soft hover:text-accent'}`}
+        >
+          {short}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -104,7 +115,7 @@ export function Header() {
       </a>
       <header className="fixed inset-x-0 top-0 z-50">
         {/* White only behind the bar itself, so the glass menu below can show the page through it. */}
-        <div className={`bg-page transition-shadow dark:border-b dark:border-ink/10 duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}>
+        <div className={`border-b border-[#8e562c]/20 bg-page transition-shadow duration-300 dark:border-[#f3d9b4]/15 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}>
           <nav className="container-site relative flex h-[72px] items-center justify-between gap-6 lg:h-20">
             {/* Light/dark sits with the logo, so the right side is not crowded. */}
             <div className="flex items-center gap-1 min-[350px]:gap-2 lg:gap-3 xl:flex-1">
@@ -163,8 +174,9 @@ export function Header() {
         </div>
 
         {/* Rooms dropdown (desktop): a floating sheet of clear glass. The gap above it still counts as the menu. */}
+        {roomsOpen && rooms && <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden animate-fade-in bg-[#1c0e07]/40 lg:block" />}
         {roomsOpen && rooms && (
-          <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden px-8 pt-3 lg:block">
+          <div id="rooms-menu" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon} className="hidden px-10 pt-5 lg:block">
             <div className="glass-sheet mx-auto grid max-w-[1516px] animate-fade-in grid-cols-[minmax(0,1fr)_minmax(0,3.6fr)] gap-10 p-7 xl:px-16 xl:py-8">
               <div className="flex flex-col items-start justify-between gap-8">
                 <p className="h-display text-4xl font-extrabold text-[#3b1f0e] dark:text-ink xl:text-[2.75rem]">{t.nav.browseRooms}</p>
