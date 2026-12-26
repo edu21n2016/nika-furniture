@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Globe, Menu, Search, X } from 'lucide-react'
 import { getRooms } from '../data/api'
 import type { Lang } from '../data/types'
 import { useApi } from '../hooks/useApi'
@@ -8,25 +8,20 @@ import { useLanguage } from '../i18n'
 import { ContactActions } from './ContactActions'
 import { Img } from './Img'
 
+/** One button that names the other language, so the choice is clear at a glance. */
 function LanguageSwitch() {
-  const { lang, setLang, t } = useLanguage()
-  const options: Array<[Lang, string]> = [['en', 'EN'], ['am', 'አማ']]
+  const { lang, setLang } = useLanguage()
+  const other: Lang = lang === 'en' ? 'am' : 'en'
   return (
-    <div role="group" aria-label={t.nav.language} className="flex h-11 overflow-hidden rounded-ui border border-ink/15 text-sm font-semibold">
-      {options.map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          lang={value}
-          aria-pressed={lang === value}
-          onClick={() => setLang(value)}
-          // The phone's own font, so English visitors do not download the Amharic font for one label.
-          className={`w-11 font-[system-ui] transition-colors focus-visible:ring-inset ${lang === value ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      lang={other}
+      onClick={() => setLang(other)}
+      className="flex h-11 items-center gap-2 rounded-ui px-3 font-label text-[15px] font-semibold text-ink transition-colors hover:bg-mist hover:text-brand"
+    >
+      <Globe size={19} aria-hidden="true" />
+      {other === 'am' ? 'አማርኛ' : 'English'}
+    </button>
   )
 }
 
@@ -76,7 +71,7 @@ export function Header() {
   ]
   // Text links with a thin underline that draws in on hover and stays on the current page.
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative inline-flex h-11 items-center px-4 text-[15px] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-brand after:transition-transform after:duration-200 ${
+    `relative inline-flex h-11 items-center px-4 text-base font-semibold transition-colors after:absolute after:bottom-0.5 after:left-4 after:h-[3px] after:w-6 after:origin-left after:rounded-tr-[3px] after:bg-brand after:transition-transform after:duration-300 ${
       isActive ? 'text-ink after:scale-x-100' : 'text-ink-soft after:scale-x-0 hover:text-ink hover:after:scale-x-100'
     }`
 
@@ -94,15 +89,16 @@ export function Header() {
         {t.nav.skip}
       </a>
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b bg-white transition-colors duration-200 ${scrolled || roomsOpen || menuOpen ? 'border-ink/10' : 'border-transparent'}`}
+        className={`fixed inset-x-0 top-0 z-50 bg-white transition-shadow duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}
       >
         <nav className="container-site flex h-[72px] items-center justify-between gap-6 lg:h-20">
           <Link to="/" aria-label="ANIKA — home" className="shrink-0">
             <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="h-11 w-auto lg:h-12" />
           </Link>
 
-          <div className="hidden items-center gap-1 lg:flex">
-            {links.map((link) =>
+          <div className="hidden items-center gap-2 lg:flex">
+            {/* Contact is the red button on wide screens, so it is not repeated here. */}
+            {links.filter((link) => link.to !== '/contact').map((link) =>
               link.to === '/showroom' ? (
                 <div key={link.to} className="relative flex items-center" onMouseEnter={openRooms} onMouseLeave={closeRoomsSoon}>
                   <NavLink to={link.to} className={linkClass}>
@@ -114,7 +110,7 @@ export function Header() {
                     aria-expanded={roomsOpen}
                     aria-controls="rooms-menu"
                     onClick={() => setRoomsOpen((open) => !open)}
-                    className="-ml-3 grid h-11 w-8 place-items-center rounded-ui text-ink-soft"
+                    className="-ml-4 grid h-11 w-8 place-items-center rounded-ui text-ink-soft"
                   >
                     <ChevronDown size={14} className={`transition-transform ${roomsOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -127,17 +123,17 @@ export function Header() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
             <Link
               to="/showroom#search"
               aria-label={t.nav.search}
               title={t.nav.search}
-              className="btn-icon border border-ink/15 hover:border-ink"
+              className="btn-icon hover:bg-mist hover:text-brand"
             >
               <Search size={18} />
             </Link>
             <LanguageSwitch />
-            <Link to="/contact" className="btn btn-sm btn-primary hidden lg:inline-flex">
+            <Link to="/contact" className="btn btn-sm btn-primary ml-2 hidden rounded-tr-[16px] lg:inline-flex">
               {t.nav.cta}
             </Link>
             <button
@@ -146,7 +142,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="btn-icon border border-ink/15 lg:hidden"
+              className="btn-icon hover:bg-mist lg:hidden"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>

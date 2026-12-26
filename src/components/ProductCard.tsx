@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { Product, Room } from '../data/types'
 import { useLanguage } from '../i18n'
 import { Img } from './Img'
+import { PhotoCaption } from './PhotoCaption'
 import { Price } from './Price'
 import { ProductBadges } from './ProductBadges'
 
@@ -16,13 +17,19 @@ export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, 
   const name = pick(product.name)
   return (
     <Link to={`/showroom/${product.slug}`} className="group block">
-      <div className="media-frame media-zoom aspect-[4/5]">
-        <Img photo={product.photos[0]} alt={name} sizes={sizes} />
-        <ProductBadges product={product} />
+      <div className="relative">
+        <div className="media-frame media-zoom aspect-[4/5]">
+          <Img photo={product.photos[0]} alt={name} sizes={sizes} />
+          <ProductBadges product={product} />
+        </div>
+        <PhotoCaption>
+          <h3 className="h-title text-lg transition-colors group-hover:text-brand sm:text-xl">{name}</h3>
+        </PhotoCaption>
       </div>
-      <h3 className="h-title mt-4 text-lg transition-colors group-hover:text-brand">{name}</h3>
-      {room && <p className="mt-0.5 text-sm text-ink-muted">{pick(room.name)}</p>}
-      <Price product={product} className="mt-2 text-[15px]" />
+      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[15px]">
+        {room && <p className="text-ink-muted">{pick(room.name)}</p>}
+        <Price product={product} />
+      </div>
     </Link>
   )
 }

@@ -22,7 +22,7 @@ export function Footer() {
   const link = 'text-sm text-white/70 transition hover:text-white'
 
   return (
-    <footer className="bg-ink text-white">
+    <footer className="relative z-10 bg-ink text-white">
       {/* Statement + "Find a piece" search. */}
       <div className="container-site grid gap-10 border-b border-white/10 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:gap-20">
         <p className="h-display text-3xl text-white sm:text-4xl lg:text-5xl">{t.footer.statement}</p>
