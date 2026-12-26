@@ -58,7 +58,7 @@ function InquiryForm() {
     return (
       <div role="status" className="py-10 text-center">
         <CheckCircle2 size={40} className="mx-auto text-[#2f7a4f]" />
-        <h3 className="mt-5 font-display text-3xl text-ink">{t.contactPage.sentTitle}</h3>
+        <h3 className="mt-5 h-title text-2xl">{t.contactPage.sentTitle}</h3>
         <p className="lead mt-3">{t.contactPage.sentLead}</p>
       </div>
     )
@@ -67,9 +67,9 @@ function InquiryForm() {
   if (status === 'handoff') {
     return (
       <div role="status">
-        <h3 className="font-display text-3xl text-ink">{t.contactPage.handoffTitle}</h3>
+        <h3 className="h-title text-2xl">{t.contactPage.handoffTitle}</h3>
         <p className="mt-2 text-sm text-ink-muted">{t.contactPage.handoffLead}</p>
-        <pre className="mt-6 whitespace-pre-wrap rounded-md bg-sand/70 p-5 font-sans text-sm leading-6 text-ink-soft">{composed}</pre>
+        <pre className="mt-6 whitespace-pre-wrap bg-mist p-5 font-sans text-sm leading-6 text-ink-soft">{composed}</pre>
         <div className="mt-6">
           <ContactActions message={composed} channels={['whatsapp', 'telegram', 'email']} />
         </div>
@@ -134,7 +134,7 @@ function InquiryForm() {
         {error('message')}
       </div>
       {status === 'failed' && (
-        <p role="alert" className="rounded-lg bg-brand-soft px-4 py-3 text-sm text-brand-dark">
+        <p role="alert" className="rounded-ui bg-brand-soft px-4 py-3 text-sm text-brand-dark">
           {t.contactPage.sendFailed}
         </p>
       )}
@@ -151,14 +151,14 @@ export function Contact() {
 
   return (
     <>
-      <PageHeader kicker={t.contactPage.kicker} title={t.contactPage.title} lead={t.contactPage.lead} />
+      <PageHeader title={t.contactPage.title} lead={t.contactPage.lead} />
 
       <section className="pb-20 sm:pb-28">
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <div>
             <ContactActions variant="cards" />
-            <div className="mt-10 overflow-hidden rounded-lg border border-ink/10 bg-white">
-              <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-64 w-full border-0 grayscale-[.4] sepia-[.15]" />
+            <div className="mt-10 overflow-hidden border border-ink/15 bg-white">
+              <iframe title={t.contactPage.visitTitle} src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-64 w-full border-0 grayscale" />
               <div className="grid gap-5 p-6 sm:grid-cols-2">
                 <div className="flex gap-3">
                   <MapPin size={18} className="mt-0.5 shrink-0 text-brand" />
@@ -181,8 +181,8 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="rounded-lg bg-white p-6 shadow-card sm:p-10 lg:self-start">
-            <h2 className="font-display text-4xl text-ink">{t.contactPage.formTitle}</h2>
+          <div className="bg-mist p-6 sm:p-10 lg:self-start">
+            <h2 className="h-title text-3xl">{t.contactPage.formTitle}</h2>
             <p className="mt-2 text-sm text-ink-muted">{t.contactPage.formLead}</p>
             <div className="mt-8">
               <InquiryForm />

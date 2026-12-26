@@ -24,7 +24,7 @@ export function Videos() {
 
   return (
     <>
-      <PageHeader kicker={t.videos.kicker} title={t.videos.title} lead={t.videos.lead}>
+      <PageHeader title={t.videos.title} lead={t.videos.lead}>
         <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="btn btn-outline">
           <TikTokIcon /> {t.videos.follow}
         </a>
@@ -32,7 +32,7 @@ export function Videos() {
 
       <section className="pb-20 sm:pb-28">
         <div className="container-site">
-          <nav aria-label={t.videos.kicker} className="-mx-4 mb-10 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <nav aria-label={t.nav.videos} className="-mx-4 mb-10 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
             <Link to="/videos" aria-current={!kind ? 'page' : undefined} className="chip shrink-0">
               {t.videos.all}
             </Link>

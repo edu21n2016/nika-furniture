@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
 import { Dialog } from '../components/Dialog'
 import { Img } from '../components/Img'
+import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
 import { SectionHeading } from '../components/SectionHeading'
@@ -43,17 +44,17 @@ function Gallery({ product }: { product: ProductType }) {
         ) : (
           <>
             <Img key={active} photo={product.photos[current.type === 'photo' ? current.index : 0]} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className="animate-fade-in" />
-            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-ui bg-white/90 text-ink opacity-0 shadow-card transition group-hover:opacity-100 focus-visible:opacity-100">
+            <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="btn-icon absolute right-3 top-3 bg-white hover:bg-mist-deep">
               <Expand size={16} />
             </button>
           </>
         )}
         {slides.length > 1 && (
           <>
-            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-ui bg-white/90 text-ink shadow-card transition hover:bg-white">
+            <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="btn-icon absolute bottom-3 right-[3.75rem] bg-white hover:bg-mist-deep">
               <ArrowLeft size={18} />
             </button>
-            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-ui bg-white/90 text-ink shadow-card transition hover:bg-white">
+            <button type="button" onClick={() => step(1)} aria-label={t.common.next} className="btn-icon absolute bottom-3 right-3 bg-white hover:bg-mist-deep">
               <ArrowRight size={18} />
             </button>
           </>
@@ -69,7 +70,7 @@ function Gallery({ product }: { product: ProductType }) {
               onClick={() => setActive(index)}
               aria-label={slide.type === 'video' ? t.product.video : t.product.photo(index + 1, slides.length)}
               aria-current={index === active}
-              className={`media-frame relative aspect-square rounded-lg ring-offset-2 ring-offset-cream transition ${index === active ? 'ring-2 ring-ink' : 'opacity-70 hover:opacity-100'}`}
+              className={`media-frame relative aspect-square ring-offset-2 transition ${index === active ? 'ring-2 ring-brand' : 'opacity-70 hover:opacity-100'}`}
             >
               <Img photo={slide.type === 'photo' ? product.photos[slide.index] : product.video?.poster ?? product.photos[0]} alt="" sizes="120px" />
               {slide.type === 'video' && (
@@ -84,7 +85,7 @@ function Gallery({ product }: { product: ProductType }) {
 
       {zoomed && current.type === 'photo' && (
         <Dialog label={name} onClose={() => setZoomed(false)}>
-          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[86svh] w-auto rounded-md object-contain" />
+          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[86svh] w-auto object-contain" />
         </Dialog>
       )}
     </div>
@@ -119,11 +120,11 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
       </nav>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <ProductBadges product={product} className="" />
-        {product.madeToOrder && <span className="tag bg-sand">{t.common.madeToOrder}</span>}
+        <ProductBadges product={product} onPhoto={false} />
+        {product.madeToOrder && <span className="tag bg-mist">{t.common.madeToOrder}</span>}
       </div>
-      <h1 className="h-display mt-4 text-5xl sm:text-6xl">{name}</h1>
-      <p className="mt-4 font-display text-2xl italic text-ink-soft">{pick(product.summary)}</p>
+      <h1 className="h-display mt-4 text-4xl sm:text-5xl">{name}</h1>
+      <Price product={product} className="mt-4 text-2xl" />
       <p className="lead mt-6">{pick(product.description)}</p>
 
       <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
@@ -135,10 +136,10 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
         ))}
       </dl>
       {product.madeToOrder && <p className="mt-4 text-sm text-ink-muted">{t.product.madeToOrderNote}</p>}
-      {product.offer && <p className="mt-4 rounded-ui border-l-2 border-brand bg-brand-soft/60 px-4 py-3 text-sm text-brand-dark">{t.product.offerNote(product.offer.percent)}</p>}
+      {product.offer && <p className="mt-4 rounded-ui bg-brand-soft px-4 py-3 text-sm text-brand-dark">{t.product.offerNote(product.offer.percent)}</p>}
 
-      <div className="mt-10 rounded-lg bg-white p-6 shadow-card sm:p-8">
-        <h2 className="font-display text-3xl text-ink">{t.product.askTitle}</h2>
+      <div className="mt-10 bg-mist p-6 sm:p-8">
+        <h2 className="h-title text-2xl">{t.product.askTitle}</h2>
         <p className="mt-2 text-sm leading-6 text-ink-muted">{t.product.askLead}</p>
         <div className="mt-6">
           <ContactActions message={t.contact.productMessage(name, url)} subject={name} channels={['call', 'telegram', 'whatsapp', 'email']} />
@@ -184,7 +185,7 @@ export function Product() {
   if (!item) {
     return (
       <div className="container-site pb-28 pt-40 text-center">
-        <p className="kicker">404</p>
+        <p className="label">404</p>
         <h1 className="h-display mx-auto mt-5 max-w-2xl text-5xl">{t.product.notFoundTitle}</h1>
         <p className="lead mx-auto mt-5 max-w-lg">{t.product.notFoundLead}</p>
         <Link to="/showroom" className="btn btn-primary mt-8">
@@ -194,6 +195,7 @@ export function Product() {
     )
   }
 
+  const name = pick(item.name)
   return (
     <>
       <article className="container-site grid gap-10 pb-20 pt-24 sm:pt-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-28">
@@ -202,10 +204,9 @@ export function Product() {
       </article>
 
       {related.length > 0 && room && (
-        <section className="section border-t border-ink/[.06] bg-sand/60">
+        <section className="section bg-mist">
           <div className="container-site">
             <SectionHeading
-              kicker={t.showroom.kicker}
               title={t.product.related(pick(room.name))}
               action={
                 <Link to={`/showroom?room=${room.slug}`} className="btn btn-outline">
@@ -221,6 +222,10 @@ export function Product() {
           </div>
         </section>
       )}
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white px-4 py-3 lg:hidden">
+        <ContactActions variant="bar" message={t.contact.productMessage(name, `${site.url}/showroom/${item.slug}`)} channels={['call', 'telegram', 'whatsapp']} />
+      </div>
     </>
   )
 }

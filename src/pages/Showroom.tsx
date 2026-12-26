@@ -53,7 +53,7 @@ export function Showroom() {
 
   return (
     <>
-      <PageHeader kicker={t.showroom.kicker} title={activeRoom ? pick(activeRoom.name) : t.showroom.title} lead={activeRoom ? pick(activeRoom.tagline) : t.showroom.lead} />
+      <PageHeader title={activeRoom ? pick(activeRoom.name) : t.showroom.title} lead={activeRoom ? pick(activeRoom.tagline) : t.showroom.lead} />
 
       <section className="pb-20 sm:pb-28">
         <div className="container-site">
@@ -82,10 +82,10 @@ export function Showroom() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t.search.placeholder}
-                className="field h-11 py-0 pl-11 pr-10"
+                className="field h-12 py-0 pl-11 pr-12"
               />
               {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-ui text-ink-muted hover:text-ink">
+                <button type="button" onClick={() => setQuery('')} aria-label={t.search.clear} className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
                   <X size={16} />
                 </button>
               )}
