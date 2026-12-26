@@ -1,8 +1,48 @@
 import { useEffect, useRef } from 'react'
 import { useLanguage } from '../i18n'
+import { playInView, type Move } from '../lib/playInView'
+import { BENCH_PARTS } from './benchParts'
 
-/** What stands on each third of the bench, from left to right. */
-const STAGES = ['boards', 'making', 'chair']
+const STAGES = ['boards', 'making', 'chair'] as const
+
+/** Where a part comes from, in shares of one third of the bench, and when (ms) after its stage begins. */
+const ENTRANCES: Record<string, { x?: number; y?: number; at: number }> = {
+  'boards-boards': { y: -0.12, at: 0 },
+  'boards-log': { y: -0.2, at: 350 },
+  'boards-saw': { x: -0.12, at: 700 },
+  // The chair is put together: two sides, the seat, the back.
+  'making-left': { x: -0.2, at: 0 },
+  'making-right': { x: 0.2, at: 0 },
+  'making-seat': { y: -0.24, at: 400 },
+  'making-back': { y: -0.2, at: 800 },
+  'making-slats': { x: 0.1, at: 1200 },
+  'making-curls': { at: 1900 },
+  'chair-wood': { y: -0.14, at: 0 },
+  'chair-seatpad': { y: -0.24, at: 450 },
+  'chair-backpad': { y: -0.18, at: 750 },
+  'chair-pillow': { y: -0.2, at: 1100 },
+  'chair-table': { x: 0.12, at: 1400 },
+  'chair-plant': { y: 0.03, at: 1600 },
+}
+/** When each stage begins if the three stand side by side. Below each other, each begins when it is seen. */
+const STAGE_START = [0, 800, 2000]
+
+function movesFor(stage: Element, start: number): Move[] {
+  const wide = stage.clientWidth
+  return [...stage.querySelectorAll<HTMLElement>('[data-part]')].map((element) => {
+    const name = element.dataset.part!
+    if (name.endsWith('shadow')) return { element, frames: [{ opacity: 0 }, { opacity: 1 }], delay: start + 350, time: 1300 }
+    if (name === 'making-plane') {
+      // Three strokes of the plane. The shavings appear while it works.
+      const stroke = `translateX(${wide * 0.12}px)`
+      const frames = [{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none', offset: 0.1 }, ...[0.25, 0.55, 0.85].flatMap((at) => [{ transform: stroke, offset: at }, { transform: 'none', offset: at + 0.15 }])]
+      return { element, frames, delay: start + 1300, time: 2600, easing: 'linear' }
+    }
+    const { x = 0, y = 0, at } = ENTRANCES[name]
+    const frames = [{ opacity: 0, transform: `translate(${x * wide}px, ${y * wide}px)` }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }]
+    return { element, frames, delay: start + at, time: 650 }
+  })
+}
 
 /**
  * The shop's story on one long workbench: raw boards, a chair in the making, the finished chair.
@@ -13,37 +53,14 @@ export function Workbench() {
   const { t } = useLanguage()
   const listRef = useRef<HTMLOListElement>(null)
 
-  // Things are set down on the bench one after the other, the first time each comes into view.
   useEffect(() => {
     const list = listRef.current
-    if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (!list) return undefined
+    const stages = [...list.querySelectorAll('.workbench-part')]
     const sideBySide = window.matchMedia('(min-width: 640px)').matches
-    const moves = new Map<Element, Animation>()
-    list.querySelectorAll('[data-stage]').forEach((item, index) => {
-      const move = item.animate([{ opacity: 0, transform: 'translateY(-9%)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], {
-        duration: 700,
-        delay: sideBySide ? 150 + index * 450 : 100,
-        easing: 'cubic-bezier(.3, 0, .3, 1)',
-        fill: 'backwards',
-      })
-      move.pause()
-      moves.set(item, move)
-    })
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          moves.get(entry.target)?.play()
-          observer.unobserve(entry.target)
-        }
-      },
-      { threshold: 0.25 },
-    )
-    moves.forEach((_, item) => observer.observe(item))
-    return () => {
-      observer.disconnect()
-      moves.forEach((move) => move.cancel())
-    }
+    if (sideBySide) return playInView(list, stages.flatMap((stage, index) => movesFor(stage, STAGE_START[index])), 0.4)
+    const stops = stages.map((stage) => playInView(stage, movesFor(stage, 0), 0.45))
+    return () => stops.forEach((stop) => stop())
   }, [])
 
   return (
@@ -51,8 +68,24 @@ export function Workbench() {
       {t.about.story.map((stop, index) => (
         <li key={STAGES[index]}>
           <div aria-hidden="true" className="workbench-part">
-            <img src="/media/bench/bench.webp" alt="" loading="lazy" width={3000} height={834} style={{ left: `${-100 * index}%` }} className="workbench-wood" />
-            <img src={`/media/bench/${STAGES[index]}.webp`} alt="" loading="lazy" width={1000} height={834} data-stage className="absolute left-0 top-0 h-auto w-full" />
+            <img src="/media/bench/bench.webp" alt="" loading="lazy" width={3000} height={846} style={{ left: `${-100 * index}%` }} className="workbench-wood" />
+            <div className="absolute inset-x-0 top-0 aspect-[1000/846]">
+              {BENCH_PARTS[STAGES[index]].map((part) => {
+                const name = `${STAGES[index]}-${part.name}`
+                return (
+                  <img
+                    key={name}
+                    data-part={name}
+                    src={`/media/bench/${name}.webp`}
+                    alt=""
+                    width={part.size[0]}
+                    height={part.size[1]}
+                    style={{ left: `${part.left}%`, top: `${part.top}%`, width: `${part.width}%` }}
+                    className="absolute h-auto max-w-none"
+                  />
+                )
+              })}
+            </div>
           </div>
           <div className="px-1 pt-5 sm:px-4 lg:px-10 lg:pt-6">
             <h3 className="h-title text-2xl lg:text-3xl">{stop.title}</h3>
