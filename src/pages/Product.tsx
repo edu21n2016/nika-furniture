@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
@@ -30,12 +30,24 @@ function Gallery({ product }: { product: ProductType }) {
   const [zoomed, setZoomed] = useState(false)
   const current = slides[active]
   const step = (delta: number) => setActive((value) => (value + delta + slides.length) % slides.length)
+  // The large view turns through the photos only, without the video at the end.
+  const move = (delta: number) => (zoomed ? setActive((value) => (value + delta + product.photos.length) % product.photos.length) : step(delta))
 
   const photo = product.photos[current.type === 'photo' ? current.index : 0]
   // A tall photo is shown whole, with a soft copy of itself filling the sides.
   const tall = ratioOf(photo) < 1.15
   const touchX = useRef<number | null>(null)
   const stripRef = useRef<HTMLDivElement>(null)
+  const swipe = {
+    onTouchStart: (event: TouchEvent) => {
+      touchX.current = event.touches.length === 1 ? event.touches[0].clientX : null
+    },
+    onTouchEnd: (event: TouchEvent) => {
+      const moved = touchX.current === null ? 0 : event.changedTouches[0].clientX - touchX.current
+      touchX.current = null
+      if (Math.abs(moved) > 50) move(moved < 0 ? 1 : -1)
+    },
+  }
 
   // Keep the chosen small photo in view when there are many.
   useEffect(() => {
@@ -45,39 +57,39 @@ function Gallery({ product }: { product: ProductType }) {
   }, [active])
 
   return (
-    <div className="min-w-0">
+    <div
+      className="min-w-0"
+      // Also reached from the large view, which is inside this box. A video uses the arrow keys itself.
+      onKeyDown={(event) => {
+        if (slides.length < 2 || event.target instanceof HTMLVideoElement) return
+        if (event.key === 'ArrowLeft') move(-1)
+        if (event.key === 'ArrowRight') move(1)
+      }}
+    >
       <WoodFrame>
         <div
-          className="media-frame group relative aspect-[5/4] sm:max-lg:aspect-[3/2] flat:!max-h-[calc(100svh-170px)] flat:w-full lg:max-h-[clamp(22rem,calc(100svh-15.5rem),46rem)] lg:w-full"
+          className="media-frame group relative aspect-[5/4] max-[350px]:aspect-[3/2] sm:max-lg:aspect-[3/2] flat:!max-h-[calc(100svh-170px)] flat:w-full lg:max-h-[clamp(22rem,calc(100svh-17.5rem),46rem)] lg:w-full"
           tabIndex={slides.length > 1 ? 0 : undefined}
           aria-roledescription="carousel"
           aria-label={name}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') step(-1)
-            if (event.key === 'ArrowRight') step(1)
-          }}
-          onTouchStart={(event) => {
-            touchX.current = event.touches.length === 1 ? event.touches[0].clientX : null
-          }}
-          onTouchEnd={(event) => {
-            const moved = touchX.current === null ? 0 : event.changedTouches[0].clientX - touchX.current
-            touchX.current = null
-            if (slides.length > 1 && current.type === 'photo' && Math.abs(moved) > 50) step(moved < 0 ? 1 : -1)
-          }}
+          {...(current.type === 'photo' ? swipe : {})}
         >
           {current.type === 'video' && product.video ? (
             <video src={product.video.src} poster={product.video.poster?.src ?? product.photos[0]?.src} controls playsInline preload="metadata" className="bg-black !object-contain" />
           ) : (
             <>
               {tall && <img src={photo.srcSm ?? photo.src} alt="" aria-hidden="true" className="absolute inset-0 scale-110 opacity-70 blur-xl" />}
-              <Img key={active} photo={photo} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className={`relative animate-fade-in ${tall ? '!object-contain' : ''}`} />
-              <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="btn-icon absolute left-3 top-3 bg-card hover:bg-brand hover:text-white">
-                <Expand size={16} />
+              <Img key={active} photo={photo} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className={`pointer-events-none relative animate-fade-in ${tall ? '!object-contain' : ''}`} />
+              {/* The whole photo opens the large view; the small mark shows that it can. */}
+              <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="group/zoom absolute inset-0 cursor-zoom-in focus-visible:ring-inset focus-visible:ring-offset-0">
+                <span aria-hidden="true" className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-ui bg-night/60 text-white transition-colors group-hover/zoom:bg-brand">
+                  <Expand size={16} />
+                </span>
               </button>
             </>
           )}
           {slides.length > 1 && (
-            <div className={`absolute right-3 flex items-center gap-2 ${current.type === 'video' ? 'bottom-16' : 'bottom-3'}`}>
+            <div className={`absolute right-3 flex items-center gap-2 max-sm:hidden ${current.type === 'video' ? 'bottom-16' : 'bottom-3'}`}>
               <button type="button" onClick={() => step(-1)} aria-label={t.common.previous} className="btn-icon bg-card hover:bg-brand hover:text-white">
                 <ArrowLeft size={18} />
               </button>
@@ -87,7 +99,7 @@ function Gallery({ product }: { product: ProductType }) {
             </div>
           )}
           {slides.length > 1 && current.type === 'photo' && (
-            <p aria-hidden="true" className="absolute bottom-3 left-3 rounded-ui bg-night/70 px-3 py-1.5 text-sm font-semibold tabular-nums text-white">
+            <p aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 rounded-ui bg-night/60 px-3 py-1.5 text-sm font-semibold tabular-nums text-white">
               {active + 1} / {slides.length}
             </p>
           )}
@@ -104,7 +116,7 @@ function Gallery({ product }: { product: ProductType }) {
               onClick={() => setActive(index)}
               aria-label={slide.type === 'video' ? t.product.video : t.product.photo(index + 1, slides.length)}
               aria-current={index === active}
-              className={`media-frame relative h-14 w-14 shrink-0 ring-offset-2 ring-offset-page transition sm:h-20 sm:w-20 ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
+              className={`media-frame relative h-14 min-w-14 max-w-48 flex-1 shrink-0 ring-offset-2 ring-offset-page transition sm:h-20 sm:min-w-28 xl:h-auto xl:aspect-[3/2] xl:min-w-32 ${index === active ? 'ring-2 ring-accent' : 'opacity-70 hover:opacity-100'}`}
             >
               <Img photo={slide.type === 'photo' ? product.photos[slide.index] : product.video?.poster ?? product.photos[0]} alt="" sizes="120px" />
               {slide.type === 'video' && (
@@ -119,7 +131,22 @@ function Gallery({ product }: { product: ProductType }) {
 
       {zoomed && current.type === 'photo' && (
         <Dialog label={name} onClose={() => setZoomed(false)}>
-          <img src={product.photos[current.index].src} alt={name} className="mx-auto max-h-[calc(100svh-128px)] w-auto object-contain" />
+          <div {...swipe}>
+            <img key={active} src={product.photos[current.index].src} alt={`${name} — ${t.product.photo(active + 1, product.photos.length)}`} className="mx-auto max-h-[calc(100svh-190px)] w-auto animate-fade-in object-contain" />
+            {product.photos.length > 1 && (
+              <div className="mt-3 flex items-center justify-center gap-4 text-white">
+                <button type="button" onClick={() => move(-1)} aria-label={t.common.previous} className="btn-icon bg-white text-night hover:bg-brand hover:text-white">
+                  <ArrowLeft size={18} />
+                </button>
+                <span className="min-w-14 text-center font-semibold tabular-nums">
+                  {active + 1} / {product.photos.length}
+                </span>
+                <button type="button" onClick={() => move(1)} aria-label={t.common.next} className="btn-icon bg-white text-night hover:bg-brand hover:text-white">
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            )}
+          </div>
         </Dialog>
       )}
     </div>
@@ -130,6 +157,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
   const { t, pick } = useLanguage()
   const name = pick(product.name)
   const url = `${site.url}/showroom/${product.slug}`
+  const saved = product.offer && product.priceBirr ? Math.round((product.priceBirr * product.offer.percent) / 100) : 0
 
   return (
     <div className="min-w-0 lg:max-xl:sticky lg:top-28">
@@ -150,23 +178,20 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
         <ShareButton name={name} url={url} />
       </div>
 
-      <h1 className="h-display wood-text mt-3 text-3xl sm:text-5xl lg:mt-5">{name}</h1>
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-5">
+      <h1 className="h-display wood-text mt-5 text-3xl sm:text-5xl lg:mt-8">{name}</h1>
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 sm:mt-7">
         <Price product={product} className="text-2xl sm:text-3xl" />
-        <div className="flex flex-wrap items-center gap-2">
-          <ProductBadges product={product} onPhoto={false} />
-          {product.madeToOrder && <span className="tag bg-mist text-ink">{t.common.madeToOrder}</span>}
-        </div>
+        {product.tag && !product.offer && <span className="tag bg-mist text-ink">{t.common.tag[product.tag]}</span>}
       </div>
+      {product.offer && <p className="mt-2 font-semibold text-accent">{saved ? t.product.youSave(t.common.price(saved.toLocaleString('en-US'))) : t.product.offerNoteNoPrice}</p>}
+
+      <p className="lead mt-6 max-w-[34rem] sm:mt-8">{pick(product.description)}</p>
 
       {/* Phones and tablets have the same buttons in a bar at the bottom of the screen. */}
-      <div className="mt-7 hidden lg:block">
-        <h2 className="h-title mb-3 text-lg">{t.product.askTitle}</h2>
-        <ContactActions message={t.contact.productMessage(name, url)} subject={name} channels={['call', 'telegram', 'whatsapp', 'email']} />
+      <div className="mt-10 hidden lg:block lg:max-xl:[&_.btn]:px-3.5">
+        <h2 className="h-title mb-4 text-lg">{t.product.askTitle}</h2>
+        <ContactActions message={t.contact.productMessage(name, url)} subject={name} channels={['call', 'telegram', 'whatsapp']} />
       </div>
-
-      <p className="lead mt-5 sm:mt-7">{pick(product.description)}</p>
-      {product.offer && <p className="mt-5 rounded-ui bg-brand-soft px-4 py-3 text-sm text-accent">{product.priceBirr ? t.product.offerNote(product.offer.percent) : t.product.offerNoteNoPrice}</p>}
     </div>
   )
 }
@@ -221,37 +246,39 @@ export function Product() {
   }
 
   const name = pick(item.name)
+  const viewAll = (
+    <Link to={sameRoom.length >= 3 ? `/showroom?room=${item.room}` : '/showroom'} className="btn btn-outline">
+      {t.home.viewAll} <ArrowRight size={16} />
+    </Link>
+  )
   return (
     <>
-      {/* The wood sample stands under the photos on small laptops and sideways phones, and under the words on wide screens, so no side is empty. */}
-      <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 xl:grid-rows-[auto_1fr] gap-x-10 gap-y-4 pb-16 pt-[84px] sm:gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-24 lg:pt-24 xl:gap-x-16">
-        <div className="min-w-0 xl:row-span-2">
+      {/* Beside the photos only what a visitor decides with; the wood and the sizes have their own strip below. */}
+      <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 gap-x-10 gap-y-8 pb-16 pt-[84px] sm:gap-y-10 lg:gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-20 lg:pt-24 xl:gap-x-20">
+        <div className="min-w-0">
           <Gallery key={item.slug} product={item} />
         </div>
-        <div className="min-w-0 flat:row-span-2 lg:row-span-2 xl:row-span-1">
+        <div className="min-w-0 lg:self-center">
           <Details product={item} room={room} />
         </div>
-        <div>
+        <div className="flat:col-span-2 lg:col-span-2">
           <WoodSample product={item} />
         </div>
       </article>
 
       {related.length > 0 && room && (
-        <section className="section on-mist">
+        <section className="on-mist py-12 sm:py-16 lg:py-20">
           <div className="container-site">
             <SectionHeading
               title={sameRoom.length >= 3 ? t.product.related(pick(room.name)) : t.product.alsoLike}
-              action={
-                <Link to={sameRoom.length >= 3 ? `/showroom?room=${room.slug}` : '/showroom'} className="btn btn-outline">
-                  {t.home.viewAll} <ArrowRight size={16} />
-                </Link>
-              }
+              action={<div className="max-md:hidden">{viewAll}</div>}
             />
             <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-8 max-lg:[&>:nth-child(3)]:hidden">
               {related.map((entry) => (
                 <ProductCard key={entry.slug} product={entry} room={rooms.data?.find((other) => other.slug === entry.room)} sizes="(min-width: 1024px) 33vw, 50vw" />
               ))}
             </div>
+            <p className="mt-9 text-center md:hidden">{viewAll}</p>
           </div>
         </section>
       )}

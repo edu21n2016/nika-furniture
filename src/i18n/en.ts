@@ -113,7 +113,7 @@ export const en = {
     madeIn: 'Made in',
     madeInValue: 'Our Addis Ababa workshop',
     madeToOrderNote: 'Can be made in other sizes, woods and finishes.',
-    offerNote: (percent: number) => `Limited-time offer: ${percent}% off this piece. Ask us for the details.`,
+    youSave: (amount: string) => `You save ${amount}. Limited-time offer.`,
     offerNoteNoPrice: 'This piece is on offer for a limited time. Ask us for the price.',
     askTitle: 'Interested in this piece?',
     askLead: 'Send us a message and we will answer your questions about size, wood, finish and delivery.',
@@ -139,6 +139,9 @@ export const en = {
     follow: 'Follow us on TikTok',
     seePiece: 'See this piece',
     empty: 'No videos here yet.',
+    showMore: 'Show more videos',
+    likeTitle: 'Did you see something you like?',
+    likeLead: 'Call us or send a message. We will tell you about the wood, the size and the price.',
   },
   about: {
     title: 'Furniture with a long life.',

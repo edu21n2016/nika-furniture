@@ -114,7 +114,7 @@ export const am: Dictionary = {
     madeIn: 'የተሠራበት',
     madeInValue: 'የአዲስ አበባ ዎርክሾፓችን',
     madeToOrderNote: 'በሌላ መጠን፣ እንጨትና አጨራረስ ሊሠራ ይችላል።',
-    offerNote: (percent: number) => `ለተወሰነ ጊዜ የሚቆይ ቅናሽ፦ በዚህ ዕቃ ላይ ${percent}% ቅናሽ። ለዝርዝሩ ይጠይቁን።`,
+    youSave: (amount: string) => `${amount} ይቆጥባሉ። ቅናሹ ለተወሰነ ጊዜ ነው።`,
     offerNoteNoPrice: 'ይህ ዕቃ ለተወሰነ ጊዜ ቅናሽ አለው። ዋጋውን ይጠይቁን።',
     askTitle: 'ይህ ዕቃ ይፈልጋሉ?',
     askLead: 'መልዕክት ይላኩልን፤ ስለ መጠን፣ እንጨት፣ አጨራረስና ርክክብ ጥያቄዎችዎን እንመልሳለን።',
@@ -140,6 +140,9 @@ export const am: Dictionary = {
     follow: 'በቲክቶክ ይከተሉን',
     seePiece: 'ዕቃውን ይመልከቱ',
     empty: 'እዚህ ገና ቪዲዮ የለም።',
+    showMore: 'ተጨማሪ ቪዲዮዎች ይመልከቱ',
+    likeTitle: 'የወደዱት ዕቃ አለ?',
+    likeLead: 'ይደውሉልን ወይም መልዕክት ይላኩልን። ስለ እንጨቱ፣ መጠኑና ዋጋው እንነግርዎታለን።',
   },
   about: {
     title: 'ረጅም ዕድሜ ያላቸው የቤት ዕቃዎች።',
