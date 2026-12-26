@@ -37,7 +37,7 @@ export function About() {
             </div>
           </div>
           <div>
-            <h2 className="h-display text-4xl sm:text-5xl">{t.about.storyTitle}</h2>
+            <h2 className="h-display wood-text text-4xl sm:text-5xl">{t.about.storyTitle}</h2>
             {t.about.story.map((paragraph) => (
               <p key={paragraph.slice(0, 24)} className="lead mt-6">
                 {paragraph}
@@ -48,7 +48,7 @@ export function About() {
       </section>
 
       {/* Mission, vision, people. */}
-      <section className="section bg-mist">
+      <section className="section on-mist">
         <div className="container-site">
           <SectionHeading title={t.about.valuesTitle} />
           <div ref={valuesRef} className="reveal grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">

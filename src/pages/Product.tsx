@@ -204,7 +204,7 @@ export function Product() {
       </article>
 
       {related.length > 0 && room && (
-        <section className="section bg-mist">
+        <section className="section on-mist">
           <div className="container-site">
             <SectionHeading
               title={t.product.related(pick(room.name))}
