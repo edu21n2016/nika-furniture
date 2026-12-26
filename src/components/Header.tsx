@@ -29,7 +29,7 @@ function LanguageSwitch() {
           title={name}
           aria-pressed={lang === code}
           onClick={() => setLang(code)}
-          className={`h-full min-w-10 rounded-[1px] px-2 font-label text-sm font-semibold transition-colors ${lang === code ? 'bg-ink text-page' : 'text-ink-soft hover:text-accent'}`}
+          className={`relative h-full min-w-10 rounded-[1px] after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] px-2 font-label text-sm font-semibold transition-colors ${lang === code ? 'bg-ink text-page' : 'text-ink-soft hover:text-accent'}`}
         >
           {short}
         </button>

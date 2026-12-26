@@ -165,7 +165,7 @@ export function Contact() {
                   <div>
                     <p className="text-xs text-ink-muted">{t.contactPage.address}</p>
                     <p className="mt-1 text-sm font-medium text-ink">{pick(site.address)}</p>
-                    <a href={mapLink} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
+                    <a href={mapLink} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-accent underline-offset-4 hover:underline">
                       {t.contactPage.openMap}
                     </a>
                   </div>

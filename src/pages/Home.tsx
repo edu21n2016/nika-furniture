@@ -8,8 +8,7 @@ import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
 import { ProductDetails, ProductDetailsLine } from '../components/ProductDetails'
-import { RoomCabinet } from '../components/RoomCabinet'
-import { SectionHeading } from '../components/SectionHeading'
+import { RoomTv } from '../components/RoomTv'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { WoodSign } from '../components/wood/WoodSign'
 import { mapEmbed, mapLink, site } from '../config/site'
@@ -20,17 +19,20 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
-/** The rooms, four to a cabinet. */
+/** The rooms, four to a screen. */
 function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
   const { t } = useLanguage()
-  const cabinets = Array.from({ length: Math.ceil(rooms.length / 4) }, (_, i) => rooms.slice(i * 4, i * 4 + 4))
+  const screens = Array.from({ length: Math.ceil(rooms.length / 4) }, (_, i) => rooms.slice(i * 4, i * 4 + 4))
   return (
-    <section className="section">
+    <section className="section overflow-x-clip">
       <div className="container-site">
-        <SectionHeading title={t.home.roomsTitle} action={<p className="lead max-w-md">{t.showroom.lead}</p>} />
+        <div className="mx-auto mb-8 max-w-3xl text-center lg:mb-10">
+          <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.home.roomsTitle}</h2>
+          <p className="lead mx-auto mt-4 max-w-2xl">{t.showroom.lead}</p>
+        </div>
         <div className="space-y-12">
-          {cabinets.map((group) => (
-            <RoomCabinet key={group[0].slug} rooms={group} products={products} />
+          {screens.map((group) => (
+            <RoomTv key={group[0].slug} rooms={group} products={products} />
           ))}
         </div>
       </div>
@@ -138,7 +140,7 @@ export function VisitSection({ title, lead }: { title: string; lead: string }) {
           <ul className="mt-8 space-y-4">
             <li className="flex gap-3">
               <MapPin size={20} className="mt-0.5 shrink-0 text-accent" />
-              <a href={mapLink} target="_blank" rel="noreferrer" className="font-medium underline-offset-4 hover:underline">
+              <a href={mapLink} target="_blank" rel="noreferrer" className="-my-2.5 py-2.5 font-medium underline-offset-4 hover:underline">
                 {pick(site.address)}
               </a>
             </li>

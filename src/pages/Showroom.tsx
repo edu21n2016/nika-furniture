@@ -16,9 +16,9 @@ const grid = 'grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8'
 type Place = { span: string; shape: string; fill?: boolean }
 
 /** Places on the gallery wall for wide screens. Smaller screens show equal cards. */
-const TALL = 'aspect-[4/5] lg:aspect-auto lg:h-[34rem]'
-const SMALL = 'aspect-[4/5] lg:aspect-auto lg:h-80'
-const BIG = 'aspect-[4/5]'
+const TALL = 'aspect-square sm:aspect-[4/5] lg:aspect-auto lg:h-[34rem]'
+const SMALL = 'aspect-square sm:aspect-[4/5] lg:aspect-auto lg:h-80'
+const BIG = 'aspect-square sm:aspect-[4/5]'
 const SINGLE: Place[] = [{ span: 'lg:col-span-7', shape: TALL }]
 const PAIRS: Place[][] = [
   [{ span: 'lg:col-span-7 lg:col-start-1', shape: TALL }, { span: 'lg:col-span-5', shape: TALL }],

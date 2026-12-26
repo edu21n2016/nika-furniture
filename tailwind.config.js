@@ -42,5 +42,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // A phone turned sideways: very little height.
+    ({ addVariant }) => addVariant('flat', '@media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px)'),
+  ],
 }

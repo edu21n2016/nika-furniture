@@ -106,13 +106,13 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
   return (
     <div className="lg:sticky lg:top-28">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
-        <Link to="/showroom" className="transition hover:text-ink">
+        <Link to="/showroom" className="-my-3 py-3 transition hover:text-ink">
           {t.product.breadcrumb}
         </Link>
         {room && (
           <>
             <ChevronRight size={14} />
-            <Link to={`/showroom?room=${room.slug}`} className="transition hover:text-ink">
+            <Link to={`/showroom?room=${room.slug}`} className="-my-3 py-3 transition hover:text-ink">
               {pick(room.name)}
             </Link>
           </>
@@ -217,9 +217,9 @@ export function Product() {
                 </Link>
               }
             />
-            <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 sm:max-lg:[&>:nth-child(3)]:hidden">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-5 lg:grid-cols-3 lg:gap-x-8 max-lg:[&>:nth-child(3)]:hidden">
               {related.map((entry) => (
-                <ProductCard key={entry.slug} product={entry} room={rooms.data?.find((other) => other.slug === entry.room)} />
+                <ProductCard key={entry.slug} product={entry} room={rooms.data?.find((other) => other.slug === entry.room)} sizes="(min-width: 1024px) 33vw, 50vw" />
               ))}
             </div>
           </div>

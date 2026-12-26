@@ -51,6 +51,8 @@
     --lead-leading: 1.85;
   }
   html, body { overflow-x: clip; }
+  /* Older iPhones do not know `clip`. */
+  @supports not (overflow: clip) { html, body { overflow-x: hidden; } }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     min-width: 320px;
@@ -194,7 +196,7 @@
     .group:hover .hover-details > div { transform: none; }
     .touch-only { display: none; }
   }
-  /* A photo that comes forward out of the cabinet, under one sheet of smoked glass. The photo stays sharp. */
+  /* A photo that comes forward out of the screen, under one sheet of smoked glass. The photo stays sharp. */
   .pop-out {
     box-shadow: 0 10px 18px -10px rgba(20, 8, 2, .7);
     transform-origin: 50% 100%;
@@ -205,37 +207,53 @@
     box-shadow: inset 0 0 0 1px rgba(255, 238, 216, .4);
     border-radius: inherit;
   }
-  .pop-out .hover-details > div { background: none; }
+  .pop-out .hover-details > div { @apply pt-3; background: none; }
   .group:focus-visible .pop-out { transform: scale(1.06); box-shadow: 0 34px 50px -16px rgba(20, 8, 2, .75); }
   @media (hover: hover) {
     .group:hover .pop-out { transform: scale(1.06); box-shadow: 0 34px 50px -16px rgba(20, 8, 2, .75); }
   }
-  /* The rooms cabinet: a slim black glass frame like a TV, walnut boards between the spaces, and one glass front. */
-  .cabinet {
-    @apply relative isolate rounded-[26px] p-2 sm:rounded-[32px] sm:p-3;
-    background: linear-gradient(118deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04) 26%, transparent 52%, rgba(255, 255, 255, .14)), rgba(17, 13, 11, .9);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 0 0 3px rgba(0, 0, 0, .35), 0 44px 50px -32px rgba(12, 8, 5, .85), 0 12px 24px -12px rgba(12, 8, 5, .5);
+  /* The rooms on a television. From tablets up it is always a wide screen, and never taller than what the
+     window leaves free beside the header and the stand. */
+  .tv {
+    @apply relative isolate mx-auto rounded-[20px] p-1.5 sm:rounded-[24px] sm:p-2;
+    background: linear-gradient(118deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04) 26%, transparent 52%, rgba(255, 255, 255, .14)), #15110f;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1.5px 0 rgba(255, 255, 255, .6), 0 26px 40px -22px rgba(12, 8, 5, .8), 0 10px 22px -12px rgba(12, 8, 5, .5);
   }
-  .dark .cabinet { box-shadow: inset 0 0 0 1px rgba(255, 238, 218, .34), inset 0 1.5px 0 rgba(255, 244, 230, .7), 0 44px 50px -32px #000; }
+  .dark .tv { box-shadow: inset 0 0 0 1px rgba(255, 238, 218, .34), inset 0 1.5px 0 rgba(255, 244, 230, .7), 0 26px 40px -22px #000; }
+  @media (min-width: 640px) {
+    .tv { aspect-ratio: 2.1; width: min(100%, max(560px, calc((100vh - 226px) * 2.1))); }
+    @supports (height: 1svh) { .tv { width: min(100%, max(560px, calc((100svh - 226px) * 2.1))); } }
+  }
+  @media (min-width: 640px) and (orientation: portrait) { .tv { aspect-ratio: 1.65; } }
+  /* Room at both sides for the lamp and the plant. */
+  @media (min-width: 1280px) { .tv { max-width: calc(100% - 270px); } }
   /* Light lying across the glass. A photo that comes forward passes in front of it. */
-  .cabinet::after {
+  .tv::after {
     content: '';
     @apply pointer-events-none absolute inset-0 z-[5];
     border-radius: inherit;
-    background: linear-gradient(114deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .07) 24%, transparent 24.2% 30%, rgba(255, 255, 255, .09) 30.2% 34%, transparent 34.2% 82%, rgba(255, 255, 255, .1));
+    background: linear-gradient(114deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 24%, transparent 24.2% 30%, rgba(255, 255, 255, .08) 30.2% 34%, transparent 34.2% 82%, rgba(255, 255, 255, .08));
   }
-  .cabinet-boards {
-    border-radius: 18px;
-    background: linear-gradient(rgba(38, 18, 8, .4), rgba(38, 18, 8, .55)), #5a3318 url('/media/wood/grain.webp') 50% 30% / max(1500px, 100vw) auto;
+  /* The screen between the photos: dark water with slow light moving in it. */
+  .tv-screen {
+    border-radius: 15px;
+    background:
+      radial-gradient(38% 60% at 28% 30%, rgba(126, 208, 222, .85), transparent),
+      radial-gradient(34% 58% at 70% 64%, rgba(255, 196, 120, .8), transparent),
+      radial-gradient(44% 70% at 50% 100%, rgba(58, 134, 160, .8), transparent),
+      #0d2129;
+    background-size: 190% 190%, 210% 210%, 170% 170%, auto;
+    animation: tv-water 16s ease-in-out infinite alternate;
   }
-  .dark .cabinet-boards { background-image: linear-gradient(rgba(24, 11, 5, .45), rgba(24, 11, 5, .58)), url('/media/wood/grain.webp'); }
-  /* Photos in the frame's top corners follow its curve. */
-  .cabinet-boards > :first-child .niche { border-radius: 18px 18px 0 0; }
-  @media (min-width: 1024px) {
-    .cabinet-boards > :first-child:not(:only-child) .niche { border-radius: 18px 0 0; }
-    .cabinet-boards > :nth-child(2) .niche { border-radius: 0 18px 0 0; }
+  .tv-off { @apply pointer-events-none absolute inset-0; background: #06090b; opacity: 0; }
+  /* The room's name on a clear, water-like strip of glass. */
+  .tv-label {
+    @apply absolute inset-x-1.5 bottom-1.5 flex flex-wrap items-baseline justify-between gap-x-3 rounded-[8px] px-3 py-1.5 text-white sm:inset-x-2 sm:bottom-2 sm:py-2;
+    background: linear-gradient(100deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .14)), rgba(14, 22, 26, .56);
+    -webkit-backdrop-filter: blur(9px) saturate(1.5);
+    backdrop-filter: blur(9px) saturate(1.5);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 1px 0 rgba(255, 255, 255, .5);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
   }
   /* Warm lamp light on the wall behind the screen. */
   .tv-wall::before {
@@ -245,7 +263,7 @@
   }
   .dark .tv-wall::before { opacity: .55; }
   .tv-table {
-    @apply relative grid h-14 grid-cols-[1fr_1.1fr_1fr] gap-1.5 rounded-[5px] p-1.5 pt-2.5 sm:h-[4.5rem] sm:gap-2 sm:p-2 sm:pt-3.5;
+    @apply relative grid h-12 grid-cols-[1fr_1.1fr_1fr] gap-1.5 rounded-[5px] p-1.5 pt-2.5 sm:h-[3.75rem] sm:gap-2 sm:p-2 sm:pt-3.5;
     background: linear-gradient(rgba(255, 222, 176, .5), rgba(255, 214, 160, .2) 9px, rgba(38, 18, 8, .3) 10px), #8a5429 url('/media/wood/grain.webp') 50% 62% / max(1500px, 100vw) auto;
     box-shadow: 0 30px 34px -22px rgba(20, 8, 2, .7);
   }
@@ -263,17 +281,11 @@
   .picture-lamp { @apply absolute -top-6 left-1/2 z-10 h-2.5 w-2/5 max-w-60 -translate-x-1/2 rounded-full; background: linear-gradient(#f6dba8, #b98a47 55%, #7d5626); box-shadow: 0 5px 16px 2px rgba(255, 200, 120, .75); }
   .picture-lamp::after { content: ''; @apply absolute left-1/2 top-2 h-5 w-1.5 -translate-x-1/2; background: linear-gradient(90deg, #8b6230, #e2bd7e, #8b6230); }
   .lamp-light { @apply pointer-events-none absolute inset-0; background: radial-gradient(ellipse 62% 48% at 50% 0, rgba(255, 218, 156, .5), transparent); }
-  .cabinet-leg {
+  .tv-leg {
     @apply absolute bottom-0 h-10 w-7 sm:h-12 sm:w-9;
     clip-path: polygon(0 0, 100% 0, 48% 100%, 22% 100%);
     background: linear-gradient(90deg, #7a4a26, #3a1d0c);
   }
-  .niche-light, .niche-dark { @apply pointer-events-none absolute inset-0; border-radius: inherit; }
-  .niche-light {
-    background: radial-gradient(ellipse 60% 55% at 50% 0, rgba(255, 208, 138, .34), transparent);
-    box-shadow: inset 0 3px 0 #ffe9c4, inset 0 16px 24px -8px rgba(255, 205, 130, .6), inset 14px 0 18px -12px rgba(20, 8, 2, .75), inset -14px 0 18px -12px rgba(20, 8, 2, .75), inset 0 -12px 16px -12px rgba(20, 8, 2, .8);
-  }
-  .niche-dark { background: #120804; opacity: 0; }
   /* Header search, stretching left from its button. */
   .search-bar {
     @apply flex h-12 items-center overflow-hidden rounded-ui text-white;
@@ -377,6 +389,11 @@
 
 /* Visually hidden but available to screen readers. */
 .sr-only-focusable:not(:focus) { @apply sr-only; }
+
+@keyframes tv-water {
+  from { background-position: 0 0, 100% 100%, 30% 100%, 0 0; }
+  to { background-position: 100% 70%, 0 20%, 80% 60%, 0 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

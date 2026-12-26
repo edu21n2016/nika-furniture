@@ -212,7 +212,7 @@ export function WoodIntro() {
 
     // On a slow connection show the page rather than make the visitor wait for the intro.
     const giveUp = window.setTimeout(finish, 2500)
-    Promise.all([loadImage('/media/wood/logo.webp'), loadImage('/media/wood/grain.webp'), document.fonts.load(`800 ${textSize}px "Archivo Variable"`), document.fonts.load(`800 ${textSize}px "Noto Sans Ethiopic Variable"`, tagline)])
+    Promise.all([loadImage('/media/wood/logo.webp'), loadImage('/media/wood/grain.webp'), document.fonts.load(`800 ${textSize}px "Archivo Variable"`), /[\u1200-\u137f]/.test(tagline) && document.fonts.load(`800 ${textSize}px "Noto Sans Ethiopic Variable"`, tagline)])
       .then(([logo, grain]) => {
         if (stopped) return
         window.clearTimeout(giveUp)

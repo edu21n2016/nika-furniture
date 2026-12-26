@@ -58,7 +58,7 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
     <WoodFrame>
       <section
         aria-label={t.home.slideshow}
-        className="workshop-dark relative isolate flex h-[calc(100svh-132px)] max-h-[640px] min-h-[540px] items-end overflow-hidden text-white lg:items-center lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-156px)] lg:min-h-[480px] lg:w-full"
+        className="workshop-dark relative isolate flex h-[calc(100svh-132px)] max-h-[640px] min-h-[540px] items-end sm:max-lg:max-h-[700px] flat:!h-[calc(100svh-118px)] flat:!min-h-[250px] flat:!items-center overflow-hidden text-white lg:items-center lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-156px)] lg:min-h-[480px] lg:w-full"
         onTouchStart={(event) => {
           touchX.current = event.touches[0].clientX
         }}
@@ -70,10 +70,10 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
       >
         {showFilms ? (
           <div className="absolute inset-0 -z-20">
-            <div className="absolute inset-x-0 top-6 h-[42%] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[64%]">
+            <div className="absolute inset-x-0 top-6 h-[42%] sm:max-lg:h-[52%] flat:!inset-y-0 flat:!left-auto flat:!h-full flat:!w-[56%] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[64%]">
               <FurnitureFilms index={index} playing={!introPlaying} label={t.home.films[FILMS[index % FILMS.length].id].alt} onReady={() => setFilms('ready')} onFail={() => { setIndex(0); setFilms('failed') }} />
             </div>
-            <p className="absolute left-5 top-4 max-w-[70%] text-xs text-white/75 lg:bottom-5 lg:left-auto lg:right-8 lg:top-auto lg:text-sm">{t.home.filmNote}</p>
+            <p className="absolute left-5 top-4 max-w-[70%] text-xs text-white/75 flat:!bottom-3 flat:!left-auto flat:!right-24 flat:!top-auto lg:bottom-5 lg:left-auto lg:right-8 lg:top-auto lg:text-sm">{t.home.filmNote}</p>
           </div>
         ) : (
           <>
@@ -89,19 +89,19 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
 
         <DustBackground inside />
 
-        <div className="px-5 pb-12 sm:px-10 sm:pb-12 lg:px-16 lg:pb-0">
+        <div className="px-5 pb-12 sm:px-10 sm:pb-12 flat:!pb-0 lg:px-16 lg:pb-0">
           <div
-            className="max-w-xl"
+            className="max-w-xl flat:!max-w-[46vw]"
             onPointerEnter={(event) => event.pointerType === 'mouse' && setWaiting(true)}
             onPointerLeave={() => setWaiting(false)}
             onFocus={(event) => event.target.matches(':focus-visible') && setWaiting(true)}
             onBlur={() => setWaiting(false)}
           >
             <div key={index} className="animate-fade-up">
-              <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl">{words.title}</h1>
-              <p className="lead on-photo mt-4 max-w-md text-white">{words.lead}</p>
+              <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl flat:!text-3xl">{words.title}</h1>
+              <p className="lead on-photo mt-4 max-w-md flat:!mt-2 text-white">{words.lead}</p>
             </div>
-            <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
+            <div className="mt-7 flex flex-wrap gap-3 flat:!mt-4 lg:mt-9">
               <Link to="/showroom" className="btn btn-primary">
                 {t.home.heroShowroom} <ArrowRight size={18} />
               </Link>
