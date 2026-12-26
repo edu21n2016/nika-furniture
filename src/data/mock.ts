@@ -2,7 +2,7 @@
 // (set VITE_API_URL). Photos and the short demo videos in public/media are
 // placeholders made from the studio's sample images; the admin replaces them.
 import { brandPhoto as photo } from '../config/media'
-import type { HeroSlide, Product, Room, Video } from './types'
+import type { Hero, Product, Room, Video } from './types'
 
 const img = {
   bed: photo('walnut-bed'),
@@ -44,6 +44,7 @@ export const rooms: Room[] = [
 export const products: Product[] = [
   {
     slug: 'live-edge-dining-table',
+    priceBirr: 185000, // sample price
     name: { en: 'Live-Edge Dining Table', am: 'የተፈጥሮ ጠርዝ የመመገቢያ ጠረጴዛ' },
     room: 'dining',
     summary: { en: 'A single slab, its natural edge left untouched.', am: 'ከአንድ ሙሉ እንጨት የተሠራ፣ የተፈጥሮ ጠርዙ ያልተነካ።' },
@@ -64,6 +65,7 @@ export const products: Product[] = [
   },
   {
     slug: 'oak-trestle-dining-table',
+    priceBirr: 96000, // sample price
     name: { en: 'Oak Trestle Table', am: 'የኦክ መመገቢያ ጠረጴዛ' },
     room: 'dining',
     summary: { en: 'Pale oak, pegged trestle legs, room for six.', am: 'ቀለል ያለ ኦክ፣ በችካል የተያያዙ እግሮች፣ ለስድስት ሰው።' },
@@ -102,6 +104,7 @@ export const products: Product[] = [
   },
   {
     slug: 'walnut-bedside-table',
+    priceBirr: 14500, // sample price
     name: { en: 'Walnut Bedside Table', am: 'የዋልነት የአልጋ ጎን ጠረጴዛ' },
     room: 'bedroom',
     summary: { en: 'A small round table to match the platform bed.', am: 'ከአልጋው ጋር የሚሄድ ትንሽ ክብ ጠረጴዛ።' },
@@ -119,6 +122,7 @@ export const products: Product[] = [
   },
   {
     slug: 'walnut-sideboard',
+    priceBirr: 88000, // sample price
     name: { en: 'Walnut Sideboard', am: 'የዋልነት ቡፌ' },
     room: 'storage',
     summary: { en: 'Long, low storage with book-matched doors.', am: 'ረጅምና ዝቅ ያለ ማስቀመጫ፣ ተመሳሳይ ንድፍ ያላቸው በሮች።' },
@@ -183,6 +187,7 @@ export const products: Product[] = [
     dimensions: { en: 'Made to measure', am: 'በልኬት የሚሠራ' },
     finish: { en: 'Chosen with you', am: 'ከእርስዎ ጋር የሚመረጥ' },
     photos: [img.grain, img.cabinet, img.joinery],
+    newArrival: true,
     madeToOrder: true,
   },
 ]
@@ -250,40 +255,11 @@ export const videos: Video[] = [
   },
 ]
 
-export const heroSlides: HeroSlide[] = [
-  {
-    id: 'live-edge',
-    photo: img.liveEdge,
-    video: '/media/video/live-edge-dining.mp4',
-    eyebrow: { en: 'Furniture & wood work · Addis Ababa', am: 'የቤት ዕቃና የእንጨት ሥራ · አዲስ አበባ' },
-    title: { en: 'Designed for', am: 'ለቤትዎ' },
-    accent: { en: 'your space.', am: 'የተነደፈ።' },
-    copy: {
-      en: 'Solid-wood furniture, made by hand in our workshop and built to stay in your family for decades.',
-      am: 'በዎርክሾፓችን በእጅ የተሠሩ፣ ለአሥርት ዓመታት ከቤተሰብዎ ጋር እንዲቆዩ የተገነቡ የሙሉ እንጨት የቤት ዕቃዎች።',
-    },
+export const hero: Hero = {
+  photo: img.liveEdge,
+  title: { en: 'Furniture made for your home.', am: 'ለቤትዎ የተሠሩ የቤት ዕቃዎች።' },
+  lead: {
+    en: 'Solid-wood furniture, designed and built by our own team in Addis Ababa.',
+    am: 'በአዲስ አበባ በራሳችን ቡድን የተነደፉና የተሠሩ የሙሉ እንጨት የቤት ዕቃዎች።',
   },
-  {
-    id: 'oak-dining',
-    photo: img.oakDining,
-    eyebrow: { en: 'The dining collection', am: 'የመመገቢያ ስብስብ' },
-    title: { en: 'Made for', am: 'ለመሰባሰብ' },
-    accent: { en: 'gathering.', am: 'የተሠራ።' },
-    copy: {
-      en: 'Tables with room for everyone — joined, oiled and finished by our makers.',
-      am: 'ለሁሉም ቦታ ያላቸው ጠረጴዛዎች — በባለሙያዎቻችን የተገጣጠሙና የተጠናቀቁ።',
-    },
-  },
-  {
-    id: 'workshop',
-    photo: img.sideboard,
-    video: '/media/video/walnut-sideboard.mp4',
-    eyebrow: { en: 'From our workshop', am: 'ከዎርክሾፓችን' },
-    title: { en: 'Built with', am: 'በዓላማ' },
-    accent: { en: 'purpose.', am: 'የተገነባ።' },
-    copy: {
-      en: 'Come and see the material, the joinery and the finish in person at our showroom.',
-      am: 'እንጨቱን፣ አገጣጠሙንና አጨራረሱን በማሳያ ክፍላችን በአካል መጥተው ይመልከቱ።',
-    },
-  },
-]
+}

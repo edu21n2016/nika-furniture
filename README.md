@@ -18,14 +18,14 @@ npm run images         # rebuild WebP images from media-src/
 | --- | --- |
 | Phone, Telegram, WhatsApp, email, address, hours, socials | `src/config/site.ts` (items marked TODO are placeholders) |
 | Interface text, English / Amharic | `src/i18n/en.ts`, `src/i18n/am.ts` |
-| Placeholder products, rooms, videos, hero slides | `src/data/mock.ts` |
+| Placeholder products, rooms, videos, home page photo and headline | `src/data/mock.ts` |
 | Data shapes (the backend contract) | `src/data/types.ts` |
 | Data loading / backend endpoints | `src/data/api.ts` |
 | Design tokens (colours, fonts) | `tailwind.config.js`, `src/index.css` |
 
 ## Placeholder media
 
-The photos in `public/media/` and the short clips in `public/media/video/` are placeholders made from the studio's sample images (the clips are slow pans over the photos). The admin replaces them with real photos and films; hero slides accept a video or an image.
+The photos in `public/media/` and the short clips in `public/media/video/` are placeholders made from the studio's sample images (the clips are slow pans over the photos). The admin replaces them with real photos and films.
 
 ## Connecting the Python backend
 

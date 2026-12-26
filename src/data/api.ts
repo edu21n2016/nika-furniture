@@ -3,14 +3,14 @@
 // Without VITE_API_URL they return the placeholder content in mock.ts.
 // With VITE_API_URL=https://api.example.com they call the Python backend:
 //
-//   GET  /hero                → HeroSlide[]
+//   GET  /hero                → Hero
 //   GET  /rooms               → Room[]
 //   GET  /products?room=slug  → Product[]
 //   GET  /products/{slug}     → Product   (404 when missing)
 //   GET  /videos?kind=kind    → Video[]
 //   POST /inquiries           ← Inquiry   (201 on success)
 import * as mock from './mock'
-import type { HeroSlide, Inquiry, Product, Room, Video, VideoKind } from './types'
+import type { Hero, Inquiry, Product, Room, Video, VideoKind } from './types'
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
 
@@ -44,8 +44,8 @@ export class ApiError extends Error {
   }
 }
 
-export function getHeroSlides(): Promise<HeroSlide[]> {
-  return API_URL ? request('/hero') : Promise.resolve(mock.heroSlides)
+export function getHero(): Promise<Hero> {
+  return API_URL ? request('/hero') : Promise.resolve(mock.hero)
 }
 
 export function getRooms(): Promise<Room[]> {

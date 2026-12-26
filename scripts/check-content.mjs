@@ -46,7 +46,7 @@ const localized = (value, path) => {
     for (const [key, child] of Object.entries(value)) localized(child, `${path}.${key}`)
   }
 }
-check('All data is bilingual', () => localized({ rooms: mock.rooms, products: mock.products, videos: mock.videos, heroSlides: mock.heroSlides }, 'data'))
+check('All data is bilingual', () => localized({ rooms: mock.rooms, products: mock.products, videos: mock.videos, hero: mock.hero }, 'data'))
 
 // 3. References between records point at things that exist.
 check('Data references are valid', () => {
@@ -73,14 +73,13 @@ check('Photos exist', () => {
   for (const path of new Set(paths)) assert.ok(existsSync(join(root, 'public', JSON.parse(path))), `missing file public${JSON.parse(path)}`)
 })
 
-// 5. Wording: a showroom, not a shop (limited-time discounts are fine, prices and
-//    carts are not); one brand name.
+// 5. Wording: a showroom, not an online shop (prices are fine, carts are not); one brand name.
 const files = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? files(join(dir, name)) : [join(dir, name)]))
 const sources = [...files(src).filter((file) => /\.(ts|tsx)$/.test(file)), join(root, 'index.html')]
 check('No shop wording or misspelled brand', () => {
   for (const file of sources) {
     const text = readFileSync(file, 'utf8')
-    for (const term of [/buy now/i, /add to cart/i, /checkout/i, /\bprice\b/i]) assert.ok(!term.test(text), `${file.replace(root, '')} contains "${term.source}"`)
+    for (const term of [/buy now/i, /add to cart/i, /checkout/i]) assert.ok(!term.test(text), `${file.replace(root, '')} contains "${term.source}"`)
     assert.ok(!/(?<![A\w])NIKA\b/.test(text), `${file.replace(root, '')} spells the brand "NIKA" — use "ANIKA"`)
   }
 })

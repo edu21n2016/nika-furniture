@@ -39,9 +39,11 @@ export type Product = {
   /** Optional video of this piece (uploaded MP4). */
   video?: { src: string; poster?: Photo }
   tag?: ProductTag
-  /** Shown in the Signature Pieces gallery on the home page. */
+  /** Price in Birr before any offer. Leave empty to show "Ask for price". */
+  priceBirr?: number
+  /** Shown under featured pieces on the home page. */
   featured?: boolean
-  /** Shown in the New Arrivals rail on the home page. */
+  /** Shown under new work on the home page. */
   newArrival?: boolean
   /** Limited-time discount, e.g. { percent: 15 }. */
   offer?: { percent: number }
@@ -65,15 +67,11 @@ export type Video = {
   productSlug?: string
 }
 
-export type HeroSlide = {
-  id: string
+/** The photo and headline at the top of the home page. */
+export type Hero = {
   photo: Photo
-  /** Optional MP4; the photo is used as the poster and as the fallback. */
-  video?: string
-  eyebrow: Localized
   title: Localized
-  accent: Localized
-  copy: Localized
+  lead: Localized
 }
 
 export type Inquiry = {
