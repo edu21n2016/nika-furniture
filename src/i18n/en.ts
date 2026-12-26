@@ -164,7 +164,7 @@ export const en = {
     process: [
       { title: 'Talk', text: 'Tell us about your room. Visit the showroom, call or send a photo.' },
       { title: 'Design', text: 'We measure, sketch and agree on the wood, size and finish with you.' },
-      { title: 'Make', text: 'Our makers cut, join and finish the piece by hand in the workshop.' },
+      { title: 'Make', text: 'Our makers cut, join and finish the piece in our workshop.' },
       { title: 'Deliver', text: 'We deliver and set it up in your home, ready to use.' },
     ],
     ctaTitle: 'Have a room in mind?',

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n'
 import { playInView, type Move } from '../lib/playInView'
 import { BENCH_PARTS } from './benchParts'
@@ -15,8 +16,9 @@ const ENTRANCES: Record<string, { x?: number; y?: number; at: number }> = {
   'making-right': { x: 0.2, at: 0 },
   'making-seat': { y: -0.24, at: 400 },
   'making-back': { y: -0.2, at: 800 },
-  'making-slats': { x: 0.1, at: 1200 },
-  'making-curls': { at: 1900 },
+  'making-saw': { x: 0.14, at: 1100 },
+  'making-slats': { x: 0.14, at: 1300 },
+  'making-curls': { at: 2100 },
   'chair-wood': { y: -0.14, at: 0 },
   'chair-seatpad': { y: -0.24, at: 450 },
   'chair-backpad': { y: -0.18, at: 750 },
@@ -37,6 +39,12 @@ function movesFor(stage: Element, start: number): Move[] {
       const stroke = `translateX(${wide * 0.12}px)`
       const frames = [{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none', offset: 0.1 }, ...[0.25, 0.55, 0.85].flatMap((at) => [{ transform: stroke, offset: at }, { transform: 'none', offset: at + 0.15 }])]
       return { element, frames, delay: start + 1300, time: 2600, easing: 'linear' }
+    }
+    if (name === 'making-blade') {
+      // The electric saw arrives with its foot, then comes down through the wood twice.
+      const down = `translateY(${wide * 0.042}px)`
+      const frames = [{ opacity: 0, transform: `translateX(${wide * 0.14}px)` }, { opacity: 1, transform: 'none', offset: 0.18 }, ...[0.4, 0.72].flatMap((at) => [{ transform: 'none', offset: at }, { transform: down, offset: at + 0.09 }, { transform: down, offset: at + 0.13 }, { transform: 'none', offset: at + 0.22 }]), { opacity: 1, transform: 'none' }]
+      return { element, frames, delay: start + 1100, time: 3200, easing: 'linear' }
     }
     const { x = 0, y = 0, at } = ENTRANCES[name]
     const frames = [{ opacity: 0, transform: `translate(${x * wide}px, ${y * wide}px)` }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }]
@@ -90,6 +98,11 @@ export function Workbench() {
           <div className="px-1 pt-5 sm:px-4 lg:px-10 lg:pt-6">
             <h3 className="h-title text-2xl lg:text-3xl">{stop.title}</h3>
             <p className="mt-2 leading-relaxed text-ink-muted lg:text-[17px]">{stop.text}</p>
+            {index === STAGES.length - 1 && (
+              <Link to="/showroom" className="btn btn-outline mt-5 md:max-lg:px-4 md:max-lg:text-sm">
+                {t.home.viewAll}
+              </Link>
+            )}
           </div>
         </li>
       ))}

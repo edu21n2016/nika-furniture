@@ -53,7 +53,7 @@ export function About() {
             {t.about.values.map((value) => (
               <article key={value.title} className="value-board">
                 <h3 className="text-2xl font-extrabold leading-tight lg:text-3xl">{value.title}</h3>
-                <p className="leading-relaxed lg:text-lg lg:leading-relaxed">{value.text}</p>
+                <p className="leading-relaxed [text-wrap:balance] lg:text-lg lg:leading-relaxed">{value.text}</p>
               </article>
             ))}
           </div>
