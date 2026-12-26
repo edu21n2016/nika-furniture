@@ -4,21 +4,19 @@ import { WoodFrame } from './wood/WoodFrame'
 
 type Props = { title: string; lead: string; photo: Photo }
 
-/** Top of the showroom: the title carved into a wooden panel, joined to a framed photo. */
+/** Top of the showroom: a framed photo with the title on smoked glass. */
 export function ShowroomHeader({ title, lead, photo }: Props) {
   return (
     <header className="container-site pb-10 pt-[88px] sm:pb-14 lg:pt-24">
       <WoodFrame>
-        <div className="flex flex-col-reverse lg:grid lg:min-h-[440px] lg:grid-cols-[1fr_1.35fr]">
-          <div className="wood-panel flex flex-col justify-end px-6 pb-8 pt-7 text-white sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+        <div className="relative flex min-h-[440px] flex-col justify-end bg-mist-deep">
+          <div className="glass-panel relative z-10 px-6 pb-8 pt-7 text-white sm:px-10 lg:flex lg:min-h-[440px] lg:w-[42%] lg:flex-col lg:justify-end lg:px-14 lg:py-14">
             <div key={title} className="animate-fade-up">
-              <h1 className="h-display carved text-4xl font-extrabold sm:text-5xl xl:text-6xl">{title}</h1>
+              <h1 className="h-display wood-light text-4xl sm:text-5xl xl:text-6xl">{title}</h1>
               <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">{lead}</p>
             </div>
           </div>
-          <div className="relative min-h-[230px] overflow-hidden bg-mist-deep sm:min-h-[340px]">
-            <Img key={photo.src} photo={photo} alt="" eager sizes="(min-width: 1024px) 58vw, 100vw" className="absolute inset-0 h-full w-full animate-fade-in object-cover" />
-          </div>
+          <Img key={photo.src} photo={photo} alt="" eager sizes="100vw" className="absolute inset-0 h-full w-full animate-fade-in object-cover" />
         </div>
       </WoodFrame>
     </header>

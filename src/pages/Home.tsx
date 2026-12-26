@@ -153,8 +153,8 @@ export function Home() {
 
   return (
     <>
-      <div className="container-site pt-[88px] lg:pt-24">
-        {hero.data?.length ? <HeroSlider slides={hero.data} /> : <div className="arch h-[calc(100svh-104px)] max-h-[640px] min-h-[500px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-112px)]" />}
+      <div className="mx-auto w-full max-w-[1580px] px-3 pt-[96px] sm:px-5 lg:px-8 lg:pt-28">
+        {hero.data?.length ? <HeroSlider photos={hero.data} /> : <div className="arch h-[calc(100svh-118px)] max-h-[654px] min-h-[554px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-142px)]" />}
       </div>
       {rooms.error || products.error ? (
         <div className="container-site section">

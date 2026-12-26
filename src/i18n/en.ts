@@ -76,6 +76,14 @@ export const en = {
     customTitle: 'Made to your size',
     customLead: 'Need something that is not in the showroom? We design and build it with you.',
     customCta: 'Start an order',
+    films: {
+      block: { title: 'Every tree has a story.', lead: 'We listen to the wood, then shape it for your home.', alt: 'A wooden block shaped like the ANIKA logo opens into a desk and a chair with room for books and makeup.' },
+      chair: { title: 'Sit down. Breathe.', lead: 'A quiet corner of wood can change your whole day.', alt: 'The parts of a wooden reading chair come together, with a side table and a plant beside it.' },
+      table: { title: 'Good wood brings people together.', lead: 'Years from now, your family will still gather around it.', alt: 'A wooden table opens and grows longer, and four stools slide out.' },
+      sofa: { title: 'Home begins with wood.', lead: 'Simple lines, honest wood and a place for everyone.', alt: 'A living room comes together: a wooden sofa, a round glass table, a lamp and a plant.' },
+      bed: { title: 'Sleep close to nature.', lead: 'Real wood is warm and quiet, and stays with you for years.', alt: 'A wooden bed opens to show books behind the headboard, clothes in drawers and shoes at the foot.' },
+    },
+    filmNote: 'Example design. We make yours to your size.',
     stats: {
       years: 'Years of making',
     },

@@ -4,84 +4,111 @@ import { ArrowRight } from 'lucide-react'
 import type { HeroSlide } from '../data/types'
 import { useLanguage } from '../i18n'
 import { Img } from './Img'
+import { DustBackground } from './wood/DustBackground'
+import { FILMS } from './wood/films/timing'
+import { FurnitureFilms } from './wood/FurnitureFilms'
 import { prefersReducedMotion } from './wood/shared'
 import { WoodFrame } from './wood/WoodFrame'
 
 /** How long each photo stays, in ms. */
-const STAY = 6000
+const PHOTO_STAY = 6000
+
+/** True while the opening logo animation covers the page. */
+function useIntroPlaying() {
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    const root = document.documentElement
+    const read = () => setPlaying(root.classList.contains('intro-playing'))
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(root, { attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return playing
+}
 
 /**
- * Framed photos that fade into each other on their own, with the headline and buttons on a
- * soft shade. Phones can swipe. It waits while someone points at, touches or tabs to the
- * words and buttons, so nothing changes while they read or press.
+ * Short 3D films that follow each other, with the headline and buttons beside them.
+ * Phones can swipe. A film holds its last picture while someone points at, touches or tabs to
+ * the words and buttons. Devices that cannot show 3D get the photos instead.
  */
-export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
+export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
   const { t, pick } = useLanguage()
   const [index, setIndex] = useState(0)
   const [waiting, setWaiting] = useState(false)
-  // The first photo loads alone, so it appears fast; the others follow.
-  const [loadRest, setLoadRest] = useState(false)
+  const [films, setFilms] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const introPlaying = useIntroPlaying()
   const touchX = useRef<number | null>(null)
-  const slide = slides[index]
-  const many = slides.length > 1
-  const go = (step: number) => setIndex((current) => (current + step + slides.length) % slides.length)
+
+  const showFilms = films !== 'failed'
+  const count = showFilms ? FILMS.length : photos.length
+  const words = showFilms ? t.home.films[FILMS[index].id] : { title: pick(photos[index].title), lead: pick(photos[index].lead) }
+  const go = (step: number) => setIndex((current) => (current + step + count) % count)
+  const stay = showFilms ? FILMS[index].seconds * 1000 : PHOTO_STAY
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLoadRest(true), 1500)
-    return () => window.clearTimeout(timer)
-  }, [])
-
-  useEffect(() => {
-    if (!many || waiting || prefersReducedMotion()) return undefined
+    if (waiting || introPlaying || films === 'loading' || prefersReducedMotion()) return undefined
     const timer = window.setInterval(() => {
-      const introPlaying = document.documentElement.classList.contains('intro-playing')
-      if (!document.hidden && !introPlaying) setIndex((current) => (current + 1) % slides.length)
-    }, STAY)
+      if (!document.hidden) setIndex((current) => (current + 1) % count)
+    }, stay)
     return () => window.clearInterval(timer)
-  }, [index, many, waiting, slides.length])
+  }, [index, waiting, introPlaying, films, count, stay])
 
   return (
     <WoodFrame>
       <section
         aria-label={t.home.slideshow}
-        className="relative isolate flex h-[calc(100svh-120px)] max-h-[620px] min-h-[480px] items-end overflow-hidden bg-mist-deep text-white lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-140px)] lg:w-full"
+        className="workshop-dark relative isolate flex h-[calc(100svh-132px)] max-h-[640px] min-h-[540px] items-end overflow-hidden text-white lg:items-center lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-156px)] lg:min-h-[480px] lg:w-full"
         onTouchStart={(event) => {
           touchX.current = event.touches[0].clientX
         }}
         onTouchEnd={(event) => {
           const moved = event.changedTouches[0].clientX - (touchX.current ?? 0)
           touchX.current = null
-          if (many && Math.abs(moved) > 50) go(moved < 0 ? 1 : -1)
+          if (Math.abs(moved) > 50) go(moved < 0 ? 1 : -1)
         }}
       >
-        {slides.map((item, i) => (
-          <div key={item.id} aria-hidden="true" className={`absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`}>
-            {(i === index || loadRest) && (
-              <Img photo={item.photo} alt="" eager={i === 0} className={`h-full w-full object-cover transition-transform duration-[8000ms] ease-out ${i === index ? 'scale-100' : 'scale-[1.08]'}`} />
-            )}
+        {showFilms ? (
+          <div className="absolute inset-0 -z-20">
+            <div className="absolute inset-x-0 top-6 h-[42%] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[64%]">
+              <FurnitureFilms index={index} playing={!introPlaying} label={t.home.films[FILMS[index % FILMS.length].id].alt} onReady={() => setFilms('ready')} onFail={() => { setIndex(0); setFilms('failed') }} />
+            </div>
+            <p className="absolute left-5 top-4 max-w-[70%] text-xs text-white/75 lg:bottom-5 lg:left-auto lg:right-8 lg:top-auto lg:text-sm">{t.home.filmNote}</p>
           </div>
-        ))}
-        {/* Shade only where the words are, so the furniture stays bright. */}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/45 via-45% to-transparent to-80% lg:bg-gradient-to-tr lg:from-ink/90 lg:via-ink/40 lg:via-35% lg:to-transparent lg:to-60%" />
+        ) : (
+          <>
+            {photos.map((item, i) => (
+              <div key={item.id} aria-hidden="true" className={`absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`}>
+                <Img photo={item.photo} alt="" eager={i === 0} className="h-full w-full object-cover" />
+              </div>
+            ))}
+            {/* Shade only where the words are, so the furniture stays bright. */}
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/45 via-45% to-transparent to-80% lg:bg-gradient-to-tr lg:from-ink/90 lg:via-ink/40 lg:via-35% lg:to-transparent lg:to-60%" />
+          </>
+        )}
 
-        <div
-          className="max-w-xl px-5 pb-8 sm:px-10 sm:pb-12 lg:px-14 lg:pb-14"
-          onPointerEnter={(event) => event.pointerType === 'mouse' && setWaiting(true)}
-          onPointerLeave={() => setWaiting(false)}
-          onFocus={(event) => event.target.matches(':focus-visible') && setWaiting(true)}
-          onBlur={() => setWaiting(false)}
-        >
-          <div key={slide.id} className="animate-fade-up">
-            <h1 className="h-display wood-light text-[2.4rem] sm:text-6xl xl:text-7xl">{pick(slide.title)}</h1>
-            <p className="lead on-photo mt-4 max-w-md text-white">{pick(slide.lead)}</p>
-          </div>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/showroom" className="btn btn-primary">
-              {t.home.heroShowroom} <ArrowRight size={18} />
-            </Link>
-            <Link to="/contact" className="btn btn-glass">
-              {t.nav.cta}
-            </Link>
+        <DustBackground inside />
+
+        <div className="px-5 pb-12 sm:px-10 sm:pb-12 lg:px-16 lg:pb-0">
+          <div
+            className="max-w-xl"
+            onPointerEnter={(event) => event.pointerType === 'mouse' && setWaiting(true)}
+            onPointerLeave={() => setWaiting(false)}
+            onFocus={(event) => event.target.matches(':focus-visible') && setWaiting(true)}
+            onBlur={() => setWaiting(false)}
+          >
+            <div key={index} className="animate-fade-up">
+              <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl">{words.title}</h1>
+              <p className="lead on-photo mt-4 max-w-md text-white">{words.lead}</p>
+            </div>
+            <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
+              <Link to="/showroom" className="btn btn-primary">
+                {t.home.heroShowroom} <ArrowRight size={18} />
+              </Link>
+              <Link to="/contact" className="btn btn-glass">
+                {t.nav.cta}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
