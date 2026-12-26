@@ -2,38 +2,39 @@ import { useEffect, useRef } from 'react'
 import { drawChip, pixelDensity, prefersReducedMotion, random, WOOD } from './shared'
 
 type Dust = {
-  x: number
   y: number
+  /** How far it has come, 0 at the right edge to 1 where it is gone. */
+  progress: number
+  /** Distance it lives for, in px. Most are short, so dust is thick at the right and thin at the left. */
+  travel: number
   speed: number
-  length: number
-  thickness: number
+  size: number
   alpha: number
   phase: number
   sway: number
   color: string
-  /** A curled shaving, like the ones that fall from a hand plane. */
-  curl: boolean
 }
 
-const makeDust = (width: number, height: number, anywhere: boolean): Dust => {
-  const near = Math.random() ** 1.4 // mostly fine dust far away; close pieces are larger and faster
-  const curl = Math.random() < 0.09
+const makeDust = (width: number, height: number, progress: number): Dust => {
+  const near = Math.random() ** 2 // mostly fine dust, a few closer grains
   return {
-    x: anywhere ? random(0, width) : width + random(10, 70),
-    y: random(-20, height + 20),
-    speed: 12 + near * 32, // px per second
-    length: curl ? random(4, 8) : 2 + near * 6,
-    thickness: curl ? random(1.2, 2) : 0.9 + near * 1.6,
-    alpha: curl ? random(0.35, 0.6) : 0.28 + near * 0.38,
+    y: random(-10, height + 10),
+    progress,
+    travel: width * (0.12 + 0.95 * Math.random() ** 1.7),
+    speed: 16 + near * 34, // px per second
+    size: 1.1 + near * 2.3,
+    alpha: 0.4 + near * 0.35,
     phase: random(0, Math.PI * 2),
-    sway: random(8, 26),
+    sway: random(6, 22),
     color: WOOD[Math.floor(random(0, WOOD.length))],
-    curl,
   }
 }
 
-/** Wood dust and a few curled shavings drifting right to left, always behind the content. */
-export function DustBackground() {
+/**
+ * Fine wood dust that enters thick from the right and vanishes towards the left.
+ * It sits behind the page; with `inside` it fills its parent instead, behind the words on a photo.
+ */
+export function DustBackground({ inside = false }: { inside?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -46,16 +47,18 @@ export function DustBackground() {
     let dust: Dust[] = []
     let frame = 0
     let last = 0
+    let onScreen = true
 
     const resize = () => {
       // Phones fire resize when the address bar hides; only a new width needs new dust.
-      const widthChanged = width !== window.innerWidth
-      width = window.innerWidth
-      height = window.innerHeight
+      const widthChanged = width !== canvas.clientWidth
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       density = pixelDensity()
       canvas.width = Math.round(width * density)
       canvas.height = Math.round(height * density)
-      if (widthChanged) dust = Array.from({ length: width < 720 ? 110 : 300 }, () => makeDust(width, height, true))
+      const count = (width < 720 ? 220 : 850) * (inside ? 0.4 : 1)
+      if (widthChanged) dust = Array.from({ length: count }, () => makeDust(width, height, Math.random()))
     }
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw)
@@ -64,40 +67,38 @@ export function DustBackground() {
       context.setTransform(1, 0, 0, 1, 0, 0)
       context.clearRect(0, 0, canvas.width, canvas.height)
       for (const d of dust) {
-        d.x -= d.speed * delta
-        if (d.x < -20) Object.assign(d, makeDust(width, height, false))
+        d.progress += (d.speed * delta) / d.travel
+        if (d.progress >= 1) Object.assign(d, makeDust(width, height, 0))
+        const left = 1 - d.progress
+        const size = d.size * (0.45 + 0.55 * left)
+        context.globalAlpha = d.alpha * Math.min(1, left * 1.6)
+        context.fillStyle = `rgb(${d.color})`
         const y = d.y + Math.sin(time * 0.0005 + d.phase) * d.sway
-        context.globalAlpha = d.alpha
-        if (d.curl) {
-          context.setTransform(density, 0, 0, density, d.x * density, y * density)
-          context.rotate(d.phase - time * 0.0005)
-          context.strokeStyle = `rgb(${d.color})`
-          context.lineWidth = d.thickness
-          context.beginPath()
-          context.arc(0, 0, d.length, 0, 3.9)
-          context.arc(d.length * 0.25, 0, d.length * 0.55, 3.9, 6.6)
-          context.stroke()
-        } else {
-          context.fillStyle = `rgb(${d.color})`
-          drawChip(context, density, d.x, y, d.length, d.thickness, Math.sin(time * 0.0007 + d.phase) * 1.1)
-        }
+        drawChip(context, density, width + 6 - d.progress * d.travel, y, size * 1.5, size, d.phase + time * 0.0004)
       }
     }
-    const onVisibility = () => {
+    const update = () => {
       cancelAnimationFrame(frame)
-      if (!document.hidden) frame = requestAnimationFrame(draw)
+      if (!document.hidden && onScreen) frame = requestAnimationFrame(draw)
     }
+    // Do not draw while scrolled out of view.
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      update()
+    })
 
     resize()
-    frame = requestAnimationFrame(draw)
+    update()
+    observer.observe(canvas)
     window.addEventListener('resize', resize)
-    document.addEventListener('visibilitychange', onVisibility)
+    document.addEventListener('visibilitychange', update)
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
       window.removeEventListener('resize', resize)
-      document.removeEventListener('visibilitychange', onVisibility)
+      document.removeEventListener('visibilitychange', update)
     }
-  }, [])
+  }, [inside])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-full w-full" />
+  return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none inset-0 h-full w-full ${inside ? 'absolute -z-10' : 'fixed z-0'}`} />
 }
