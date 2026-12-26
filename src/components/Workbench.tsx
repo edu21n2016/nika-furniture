@@ -54,8 +54,7 @@ function movesFor(stage: Element, start: number): Move[] {
 
 /**
  * The shop's story on one long workbench: raw boards, a chair in the making, the finished chair.
- * Each stop shows its own third of the bench picture, so the thirds join into one bench side by side
- * and still make sense one below the other on phones.
+ * On phones the stops stand one below the other, and each shows its own third of the bench picture.
  */
 export function Workbench() {
   const { t } = useLanguage()
@@ -72,40 +71,44 @@ export function Workbench() {
   }, [])
 
   return (
-    <ol ref={listRef} className="workbench">
-      {t.about.story.map((stop, index) => (
-        <li key={STAGES[index]}>
-          <div aria-hidden="true" className="workbench-part">
-            <img src="/media/bench/bench.webp" alt="" loading="lazy" width={3000} height={846} style={{ left: `${-100 * index}%` }} className="workbench-wood" />
-            <div className="absolute inset-x-0 top-0 aspect-[1000/846]">
-              {BENCH_PARTS[STAGES[index]].map((part) => {
-                const name = `${STAGES[index]}-${part.name}`
-                return (
-                  <img
-                    key={name}
-                    data-part={name}
-                    src={`/media/bench/${name}.webp`}
-                    alt=""
-                    width={part.size[0]}
-                    height={part.size[1]}
-                    style={{ left: `${part.left}%`, top: `${part.top}%`, width: `${part.width}%` }}
-                    className="absolute h-auto max-w-none"
-                  />
-                )
-              })}
+    <div className="workbench-stand">
+      {/* Side by side, the bench is one picture behind all three stops, so no joint can show. */}
+      <img src="/media/bench/bench.webp" alt="" loading="lazy" width={3000} height={846} className="workbench-wood hidden w-full sm:block" />
+      <ol ref={listRef} className="workbench">
+        {t.about.story.map((stop, index) => (
+          <li key={STAGES[index]}>
+            <div aria-hidden="true" className="workbench-part">
+              <img src="/media/bench/bench.webp" alt="" loading="lazy" width={3000} height={846} style={{ left: `${-100 * index}%` }} className="workbench-wood w-[300%] sm:hidden" />
+              <div className="absolute inset-x-0 top-0 aspect-[1000/846]">
+                {BENCH_PARTS[STAGES[index]].map((part) => {
+                  const name = `${STAGES[index]}-${part.name}`
+                  return (
+                    <img
+                      key={name}
+                      data-part={name}
+                      src={`/media/bench/${name}.webp`}
+                      alt=""
+                      width={part.size[0]}
+                      height={part.size[1]}
+                      style={{ left: `${part.left}%`, top: `${part.top}%`, width: `${part.width}%` }}
+                      className="absolute h-auto max-w-none"
+                    />
+                  )
+                })}
+              </div>
             </div>
-          </div>
-          <div className="px-1 pt-5 sm:px-4 lg:px-10 lg:pt-6">
-            <h3 className="h-title text-2xl lg:text-3xl">{stop.title}</h3>
-            <p className="mt-2 leading-relaxed text-ink-muted lg:text-[17px]">{stop.text}</p>
-            {index === STAGES.length - 1 && (
-              <Link to="/showroom" className="btn btn-outline mt-5 md:max-lg:px-4 md:max-lg:text-sm">
-                {t.home.viewAll}
-              </Link>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
+            <div className="px-1 pt-5 sm:px-4 lg:px-10 lg:pt-6">
+              <h3 className="h-title text-2xl lg:text-3xl">{stop.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-muted lg:text-[17px]">{stop.text}</p>
+              {index === STAGES.length - 1 && (
+                <Link to="/showroom" className="btn btn-outline mt-5 md:max-lg:px-4 md:max-lg:text-sm">
+                  {t.home.viewAll}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }

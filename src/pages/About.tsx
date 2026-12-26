@@ -29,7 +29,7 @@ export function About() {
             <Img photo={brandMedia.aboutTop} alt="" eager sizes="(min-width: 1024px) 70vw, 100vw" />
           </div>
           <div className="relative -mt-9 animate-fade-up sm:-mt-8 lg:mt-0 lg:w-[46%] flat:!mt-0 flat:!w-[46%]">
-            <h1 className="h-display wood-text text-[2.6rem] sm:text-6xl xl:text-7xl flat:!text-4xl">{t.about.title}</h1>
+            <h1 className="h-display wood-text text-[2.6rem] sm:text-6xl xl:text-7xl lg:[&:lang(am)]:text-[3.2rem] xl:[&:lang(am)]:text-[3.8rem] flat:!text-4xl">{t.about.title}</h1>
             <p className="lead mt-5 max-w-xl lg:max-w-[21rem] xl:max-w-md flat:!mt-3 flat:!max-w-[17.5rem] flat:!text-[15px]">{t.about.lead}</p>
           </div>
         </div>
@@ -53,7 +53,7 @@ export function About() {
             {t.about.values.map((value) => (
               <article key={value.title} className="value-board">
                 <h3 className="text-2xl font-extrabold leading-tight lg:text-3xl">{value.title}</h3>
-                <p className="leading-relaxed [text-wrap:balance] lg:text-lg lg:leading-relaxed">{value.text}</p>
+                <p className="leading-relaxed [text-wrap:pretty] lg:text-lg lg:leading-relaxed">{value.text}</p>
               </article>
             ))}
           </div>
