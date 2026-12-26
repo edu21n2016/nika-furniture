@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "images": "node scripts/optimize-images.mjs",
+    "wood": "node scripts/make-wood.mjs",
     "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {

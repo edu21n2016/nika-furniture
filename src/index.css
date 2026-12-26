@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Only the letters of the word "አማርኛ" (under 2 KB), so the language button looks right
+   without English visitors downloading the full Amharic font. */
+@font-face { font-family: 'Amharic Label'; src: url('./fonts/amharic-label.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
 /* ── Base ─────────────────────────────────────────────── */
 @layer base {
   :root {
@@ -10,6 +14,8 @@
     --display-leading: 1.02;
     --title-leading: 1.2;
     --lead-leading: 1.65;
+    /* Colour behind the content; photo captions are cut out in it. */
+    --surface: #fff;
     /* The logo's arch: one large rounded top-right corner. */
     --arch: clamp(4rem, 13vw, 12rem);
     --arch-sm: clamp(2.75rem, 6vw, 5.5rem);
@@ -40,6 +46,60 @@
 
   /* Page and section headings. */
   .h-display { @apply font-bold text-ink; text-wrap: balance; letter-spacing: var(--title-tracking); line-height: var(--display-leading); }
+  .on-mist { @apply bg-mist; --surface: #f4f4f4; }
+
+  /* ── Wood (images made by `npm run wood`) ── */
+  /* Headings cut from wood: grain inside the letters, a dark lower edge for thickness.
+     The padding keeps descenders inside the painted area. */
+  .wood-text {
+    @apply font-extrabold;
+    padding-bottom: .14em;
+    margin-bottom: -.14em;
+    color: #7a4520;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .wood-text {
+      color: transparent;
+      background: #7a4520 url('/media/wood/grain.webp') 30% 20% / 1000px auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 1px 0 #3b1f0e) drop-shadow(0 1px 0 #3b1f0e) drop-shadow(0 3px 3px rgba(59, 31, 14, .28));
+    }
+  }
+  @media (forced-colors: active) { .wood-text { color: CanvasText; background: none; filter: none; } }
+  /* Pale maple letters, for photos. */
+  .wood-light {
+    @apply font-extrabold;
+    padding-bottom: .14em;
+    margin-bottom: -.14em;
+    color: #f3d9b4;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .wood-light {
+      color: transparent;
+      background: linear-gradient(rgba(255, 236, 210, .8), rgba(252, 220, 176, .7)), #7a4520 url('/media/wood/grain.webp') 30% 20% / 1000px auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 2px 0 rgba(40, 20, 8, .9)) drop-shadow(0 4px 10px rgba(0, 0, 0, .45));
+    }
+  }
+  @media (forced-colors: active) { .wood-light { color: CanvasText; background: none; filter: none; } }
+  /* Soft shadow behind small text on photos. */
+  .on-photo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+  /* Light letters pressed into the board. */
+  .carved { color: #fbeedd; text-shadow: 0 -1px 0 rgba(20, 8, 2, .85), 0 -2px 3px rgba(20, 8, 2, .5), 0 1px 0 rgba(255, 214, 165, .3); }
+  .wood-board {
+    background: linear-gradient(rgba(33, 15, 6, .36), rgba(33, 15, 6, .46)), #4a2912 url('/media/wood/grain.webp') center / cover;
+    box-shadow: inset 0 0 26px 6px rgba(20, 8, 2, .75);
+    filter: url(#live-edge) drop-shadow(0 14px 16px rgba(33, 15, 6, .35));
+  }
+  .wood-rail { @apply rounded-full; background: linear-gradient(rgba(255, 225, 185, .25), rgba(20, 8, 2, .6)), url('/media/wood/grain.webp') center / 900px; }
+  .rope {
+    @apply rounded-full;
+    background: linear-gradient(90deg, rgba(60, 35, 12, .6), transparent 35% 60%, rgba(60, 35, 12, .65)), repeating-linear-gradient(-32deg, #c9a26b 0 4px, #8a6335 4px 6px);
+    box-shadow: 3px 4px 5px rgba(33, 15, 6, .3);
+  }
+
   /* Card and panel titles. */
   .h-title { @apply font-semibold; letter-spacing: calc(var(--title-tracking) / 2); line-height: var(--title-leading); }
   .label { @apply text-sm font-semibold text-ink; }
@@ -54,6 +114,8 @@
   .btn-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-ui transition-colors duration-200; }
   .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
   .btn-outline { @apply border border-ink/25 bg-white text-ink hover:border-ink; }
+  /* Second button on photos. Dark glass keeps the label readable on any picture. */
+  .btn-glass { @apply border border-white/60 bg-ink/45 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-ink; }
   /* On photos and dark areas. */
   .btn-light { @apply bg-white text-ink hover:bg-mist-deep; }
 
@@ -88,6 +150,11 @@
 
   .skeleton { @apply animate-pulse bg-mist-deep; }
 }
+
+/* Time left on the current slide. Waits while the wood intro is playing. */
+.hero-progress { animation: hero-progress 6s linear both; }
+.intro-playing .hero-progress { animation-play-state: paused; }
+@keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Elements revealed as they scroll into view (see useReveal). */
 .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s cubic-bezier(.2, .7, .2, 1), transform .5s cubic-bezier(.2, .7, .2, 1); }

@@ -11,6 +11,8 @@ export default {
         mist: { DEFAULT: '#f4f4f4', deep: '#e6e6e6' },
       },
       fontFamily: {
+        // Language button only; see the @font-face in index.css.
+        label: ['"Archivo Variable"', '"Amharic Label"', 'sans-serif'],
         // Latin first; Ethiopic glyphs fall through to Noto automatically.
         sans: ['"Archivo Variable"', '"Noto Sans Ethiopic Variable"', 'system-ui', 'sans-serif'],
       },
