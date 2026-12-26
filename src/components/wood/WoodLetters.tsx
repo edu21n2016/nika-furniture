@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import { drawChip, loadImage, pixelDensity, prefersReducedMotion, random, WOOD } from './shared'
 
 const WORD = 'ANIKA'
-/** Where the letters stand, in px above the lower edge of the canvas (the bench top is behind it). */
-const STAND = 13
-const SWEEP_RADIUS = 58
+/** Where the letters stand, in px above the lower edge of the canvas (the shelf is behind it). */
+const STAND = 9
+const SWEEP_RADIUS = 34
 
 type Grain = {
   x: number; y: number
@@ -19,7 +19,7 @@ type Grain = {
 }
 
 /**
- * ANIKA in big wooden letters standing on the footer's bench. The dust of the page lands here:
+ * ANIKA in pale wooden letters standing on a shelf in the footer. Dust lands here:
  * it settles on the letters and piles up between them. A pointer passing by sweeps it off.
  */
 export function WoodLetters({ className = '' }: { className?: string }) {
@@ -38,7 +38,7 @@ export function WoodLetters({ className = '' }: { className?: string }) {
     let grain: HTMLImageElement | null = null
     let art: HTMLCanvasElement | null = null
     let grains: Grain[] = []
-    /** Height of the surface under each px column: letter tops, or the bench between them. */
+    /** Height of the surface under each px column: letter tops, or the shelf between them. */
     let floor = new Float32Array(0)
     let visible = false
 
@@ -47,9 +47,8 @@ export function WoodLetters({ className = '' }: { className?: string }) {
       art.width = canvas.width
       art.height = canvas.height
       const c = art.getContext('2d', { willReadFrequently: true })!
-      const side = width < 640 ? 16 : width < 1024 ? 24 : 40 // same as .container-site
-      const room = Math.min(width, 1360) - side * 2
-      const depth = Math.max(4, Math.min(14, width / 90))
+      const room = width - 24
+      const depth = 5
       const font = (size: number) => `800 ${size}px "Archivo Variable", sans-serif`
       c.font = font(100)
       const size = (100 * (room - depth)) / c.measureText(WORD).width
@@ -59,11 +58,11 @@ export function WoodLetters({ className = '' }: { className?: string }) {
       const ratio = density
 
       c.scale(ratio, ratio)
-      // Shadow where the letters touch the bench.
+      // Shadow where the letters touch the shelf.
       c.save()
       c.filter = `blur(${5 * ratio}px)`
       c.fillStyle = 'rgba(25, 10, 3, .55)'
-      c.fillRect(left + 6, base - 3, room - 8, 8)
+      c.fillRect(left + 4, base - 2, room - 6, 5)
       c.restore()
 
       // One layer per letter, each cut from another part of the board.
@@ -75,7 +74,7 @@ export function WoodLetters({ className = '' }: { className?: string }) {
         const x = left + c.measureText(WORD.slice(0, i)).width
         // Thickness, seen from a little above and to the right.
         for (let d = depth; d > 0; d -= 0.5) {
-          c.fillStyle = d > depth - 1 ? '#8a5429' : '#42210f'
+          c.fillStyle = d > depth - 1 ? '#c08a52' : '#6e3f1e'
           c.fillText(WORD[i], x + d, base - d * 0.7)
         }
         l.setTransform(ratio, 0, 0, ratio, 0, 0)
@@ -88,14 +87,14 @@ export function WoodLetters({ className = '' }: { className?: string }) {
         const board = Math.max(size * 1.7, height * 1.5)
         l.drawImage(image, x - board * (0.08 + 0.13 * i), base - board * (0.62 + 0.09 * ((i * 2) % 5)), board * 1.7, board * 1.4)
         l.globalCompositeOperation = 'source-atop'
+        // Pale maple, so the name stands out from the dark wood behind it.
         const light = l.createLinearGradient(0, base - size * 0.7, 0, base)
-        light.addColorStop(0, 'rgba(255, 222, 176, .3)')
-        light.addColorStop(0.5, 'rgba(255, 222, 176, .06)')
-        light.addColorStop(1, 'rgba(30, 12, 4, .38)')
+        light.addColorStop(0, 'rgba(255, 234, 204, .82)')
+        light.addColorStop(1, 'rgba(236, 192, 138, .66)')
         l.fillStyle = light
         l.fillRect(0, 0, width, height)
         // A planed edge that catches the lamp.
-        c.fillStyle = '#e9b981'
+        c.fillStyle = '#fff1da'
         c.fillText(WORD[i], x + 0.8, base - 1)
         c.setTransform(1, 0, 0, 1, 0, 0)
         c.drawImage(letter, 0, 0)
@@ -117,16 +116,16 @@ export function WoodLetters({ className = '' }: { className?: string }) {
     }
 
     const makeGrains = () => {
-      grains = Array.from({ length: width < 720 ? 420 : 1700 }, () => ({
+      grains = Array.from({ length: Math.round(width * 0.75) }, () => ({
         // Thick at the right, thinner to the left, like the dust behind the page.
         x: width * (1.04 - 1.02 * Math.random() ** 1.35),
         y: random(-60, -5),
         vx: random(-34, -8),
         vy: random(20, 70),
-        size: random(1, 2.6),
+        size: random(0.8, 1.9),
         angle: random(0, Math.PI),
         color: `rgb(${WOOD[Math.floor(random(0, WOOD.length))]})`,
-        wait: random(0, 4.5),
+        wait: random(0, 3.5),
         column: -1,
       }))
     }

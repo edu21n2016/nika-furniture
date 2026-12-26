@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock, MapPin } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
+import { GlassHover } from '../components/GlassHover'
 import { HeroSlider } from '../components/HeroSlider'
 import { Img } from '../components/Img'
 import { PhotoCaption } from '../components/PhotoCaption'
 import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
+import { ProductGlass } from '../components/ProductGlass'
 import { SectionHeading } from '../components/SectionHeading'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { WoodSign } from '../components/wood/WoodSign'
@@ -31,6 +33,9 @@ function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
               <div className="relative">
                 <div className="media-frame media-zoom arch-sm aspect-[4/5]">
                   <Img photo={room.cover} alt="" sizes="(min-width: 1024px) 25vw, 50vw" />
+                  <GlassHover action={t.footer.explore}>
+                    <p className="text-lg font-semibold leading-snug">{pick(room.tagline)}</p>
+                  </GlassHover>
                 </div>
                 <PhotoCaption>
                   <h3 className="h-title text-lg transition-colors group-hover:text-accent sm:text-2xl">{pick(room.name)}</h3>
@@ -68,6 +73,7 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
             <div className="relative lg:flex lg:flex-1">
               <div className="media-frame media-zoom aspect-[4/5] lg:aspect-auto lg:flex-1">
                 <Img photo={lead.photos[0]} alt={pick(lead.name)} sizes="(min-width: 1024px) 50vw, 100vw" className="lg:absolute lg:inset-0" />
+                <ProductGlass product={lead} />
                 <ProductBadges product={lead} />
               </div>
               <PhotoCaption large>

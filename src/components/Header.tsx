@@ -106,9 +106,14 @@ export function Header() {
         {/* White only behind the bar itself, so the glass menu below can show the page through it. */}
         <div className={`bg-page transition-shadow dark:border-b dark:border-ink/10 duration-300 ${scrolled && !menuOpen ? 'shadow-[0_10px_30px_-18px_rgba(22,22,22,.35)]' : ''}`}>
           <nav className="container-site relative flex h-[72px] items-center justify-between gap-6 lg:h-20">
-            <Link to="/" aria-label="ANIKA — home" className="shrink-0">
-              <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="logo-mark h-11 w-auto lg:h-12" />
-            </Link>
+            {/* Light/dark sits with the logo, so the right side is not crowded. */}
+            <div className="flex items-center gap-1 min-[350px]:gap-2 lg:gap-3 xl:flex-1">
+              <Link to="/" aria-label="ANIKA — home" className="shrink-0">
+                <img src="/media/logo-mark.webp" alt="ANIKA Furniture & Wood Work" width={56} height={48} className="logo-mark h-11 w-auto lg:h-12" />
+              </Link>
+              {/* Very narrow phones have it in the menu instead. */}
+              <ThemeSwitch className="hidden min-[350px]:grid" />
+            </div>
 
             <div className="hidden items-center gap-2 lg:flex">
               {/* Contact is the red button on wide screens, so it is not repeated here. */}
@@ -137,13 +142,9 @@ export function Header() {
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-5">
+            <div className="flex items-center gap-1.5 sm:gap-3 lg:relative xl:static xl:flex-1 xl:justify-end">
+              <LanguageSwitch />
               <HeaderSearch />
-              <div className="flex items-center lg:gap-1">
-                <LanguageSwitch />
-                {/* Very narrow phones have it in the menu instead. */}
-                <ThemeSwitch className="hidden min-[350px]:grid" />
-              </div>
               <Link to="/contact" className="btn btn-sm btn-primary hidden rounded-tr-[16px] lg:inline-flex">
                 {t.nav.cta}
               </Link>

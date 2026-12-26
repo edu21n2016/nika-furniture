@@ -8,7 +8,7 @@ const BOARD = 0.035
 const ARCH = 0.245 // rounded top-right corner, as in the logo
 const GAP = 0.004 // thin line between the chair and the desk when closed
 
-/** A block shaped like the logo opens into a desk and a chair. Books and makeup go under the seat, a laptop on the desk. */
+/** A block shaped like the logo opens into a desk and a chair. Books and makeup go under the seat and are closed in, a laptop on the desk. */
 export function blockFilm(kit: Kit): Film {
   const group = new Group()
 
@@ -88,7 +88,8 @@ export function blockFilm(kit: Kit): Film {
     turner.position.set(mix(0, 0.68, aside), 0, D / 2 - deep / 2 + mix(0, 0.72, slide) - mix(0, 0.28, aside))
     turner.rotation.y = mix(0, Math.PI * 0.9, turn)
 
-    door.rotation.x = -part(time, 3.7, 4.6) * 1.52
+    // Opens for the books and makeup, then closes on them.
+    door.rotation.x = -(part(time, 3.7, 4.6) - part(time, 6.9, 7.8)) * 1.52
     things.forEach(({ item, x: place, z }, i) => {
       const start = 4.4 + i * 0.11
       const fall = part(time, start, start + 0.7)
@@ -98,13 +99,13 @@ export function blockFilm(kit: Kit): Film {
       item.position.set(place, mix(0.55, 0.052, fall), front + 0.11 + z - mix(0.32, 0, push))
     })
 
-    const land = part(time, 6.6, 7.4)
+    const land = part(time, 7.6, 8.4)
     laptop.visible = land > 0
     laptop.position.y = H + mix(0.35, 0, land)
     laptop.scale.setScalar(Math.max(0.01, Math.min(1, land * 1.6)))
-    lid.rotation.x = mix(Math.PI / 2, -0.28, part(time, 7.3, 8.3))
-    kit.screen.emissiveIntensity = part(time, 8, 8.5) * 0.85
-    const lit = part(time, 7.8, 8.6)
+    lid.rotation.x = mix(Math.PI / 2, -0.28, part(time, 8.3, 9.3))
+    kit.screen.emissiveIntensity = part(time, 9, 9.5) * 0.85
+    const lit = part(time, 8.8, 9.6)
     lamp.scale.setScalar(Math.max(lit, 0.001))
     lamp.visible = lit > 0
     glow.intensity = lit * 0.7

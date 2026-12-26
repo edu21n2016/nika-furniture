@@ -5,6 +5,7 @@ import { Img } from './Img'
 import { PhotoCaption } from './PhotoCaption'
 import { Price } from './Price'
 import { ProductBadges } from './ProductBadges'
+import { ProductGlass } from './ProductGlass'
 
 type Props = {
   product: Product
@@ -20,6 +21,7 @@ export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, 
       <div className="relative">
         <div className="media-frame media-zoom aspect-[4/5]">
           <Img photo={product.photos[0]} alt={name} sizes={sizes} />
+          <ProductGlass product={product} />
           <ProductBadges product={product} />
         </div>
         <PhotoCaption>

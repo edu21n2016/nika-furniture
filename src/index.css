@@ -176,6 +176,20 @@
     backdrop-filter: blur(22px) saturate(1.3);
     box-shadow: inset 0 1px 0 rgba(255, 235, 210, .25), inset 0 -1px 0 rgba(255, 235, 210, .18), 0 26px 44px -22px rgba(20, 8, 2, .6);
   }
+  /* The same smoked glass over a card's photo, only where a mouse or the keyboard can reveal it. */
+  .glass-hover {
+    @apply pointer-events-none absolute inset-0 flex flex-col items-start justify-center px-5 pb-20 pt-12 text-white opacity-0 sm:px-6;
+    background: linear-gradient(115deg, rgba(255, 236, 212, .22), transparent 34%), linear-gradient(90deg, rgba(44, 24, 12, .66), rgba(44, 24, 12, .5) 55%, rgba(44, 24, 12, .22));
+    -webkit-backdrop-filter: blur(6px) saturate(1.25);
+    backdrop-filter: blur(6px) saturate(1.25);
+    text-shadow: 0 1px 6px rgba(20, 8, 2, .75);
+    box-shadow: inset 0 0 0 1px rgba(255, 235, 210, .28);
+    border-radius: inherit;
+    transform: translateY(14px);
+    transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1);
+  }
+  .group:focus-visible .glass-hover { opacity: 1; transform: none; }
+  @media (hover: hover) { .group:hover .glass-hover { opacity: 1; transform: none; } }
   /* Header search, stretching left from its button. */
   .search-bar {
     @apply flex h-12 items-center overflow-hidden rounded-ui text-white;
@@ -206,15 +220,18 @@
     box-shadow: 3px 4px 5px rgba(33, 15, 6, .3);
   }
 
-  /* Footer: the light of a workshop lamp growing towards the bench. Clear at the top, so the dust drifts through. */
-  .workshop-glow { background: radial-gradient(75% 62% at 50% 100%, rgba(214, 150, 84, .34), transparent), linear-gradient(transparent, rgba(222, 184, 140, .3)); }
-  .dark .workshop-glow { background: radial-gradient(75% 66% at 50% 100%, rgba(190, 112, 48, .34), transparent), linear-gradient(transparent, rgba(8, 4, 2, .5)); }
-  /* The bench the big letters stand on: its lit top, then the front edge with the last line of the page. */
-  .bench-top { background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .22)), #a86a37 url('/media/wood/grain.webp') 50% 60% / max(1500px, 100vw) 420px; }
-  .bench-front {
-    background: linear-gradient(rgba(33, 15, 6, .42), rgba(33, 15, 6, .66)), #4a2912 url('/media/wood/grain.webp') 50% 20% / max(1500px, 100vw) auto;
-    box-shadow: inset 0 1px 0 rgba(255, 224, 184, .6), inset 0 9px 10px -6px rgba(20, 8, 2, .6);
+  /* Footer: one dark board, with a clear glass sheet lying on it. */
+  .footer-wood { background: linear-gradient(rgba(33, 15, 6, .42), rgba(33, 15, 6, .62)), #4a2912 url('/media/wood/grain.webp') 50% 20% / max(1500px, 100vw) auto; }
+  .dark .footer-wood { background-image: linear-gradient(rgba(20, 9, 4, .58), rgba(16, 7, 3, .74)), url('/media/wood/grain.webp'); }
+  .footer-glass {
+    border-top-right-radius: var(--arch-sm);
+    background: linear-gradient(118deg, rgba(255, 236, 212, .17), rgba(255, 236, 212, .05) 36%, rgba(255, 236, 212, .03) 64%, rgba(255, 236, 212, .1)), rgba(40, 19, 8, .3);
+    -webkit-backdrop-filter: blur(9px) saturate(1.2);
+    backdrop-filter: blur(9px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px rgba(255, 232, 204, .2), inset 0 1px 0 rgba(255, 240, 220, .5), 0 26px 40px -24px rgba(12, 5, 1, .9);
   }
+  /* Pale lit edge of a board: the top of the footer, and the shelf the letters stand on. */
+  .shelf { background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .22)), #a86a37 url('/media/wood/grain.webp') 50% 60% / max(1500px, 100vw) 420px; box-shadow: 0 3px 5px rgba(12, 5, 1, .5); }
 
   /* Card and panel titles. */
   .h-title { @apply font-semibold; letter-spacing: calc(var(--title-tracking) / 2); line-height: var(--title-leading); }

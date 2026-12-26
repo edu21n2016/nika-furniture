@@ -56,8 +56,8 @@ export function HeaderSearch() {
   }
 
   return (
-    // On phones the bar covers the whole header row; on wide screens it grows to the left of its button.
-    <div ref={wrapRef} className="lg:relative">
+    // On phones the bar covers the whole header row; on small laptops it covers the buttons beside it; on wide screens it grows to the left of its button.
+    <div ref={wrapRef} className="xl:relative">
       <button ref={buttonRef} type="button" onClick={start} aria-expanded={open} aria-label={t.nav.search} className="btn-wood lg:px-4">
         <Search size={19} strokeWidth={2.5} aria-hidden="true" />
         <span className="hidden lg:inline">{t.search.submit}</span>
@@ -67,7 +67,7 @@ export function HeaderSearch() {
           role="search"
           onSubmit={submit}
           onKeyDown={(event) => event.key === 'Escape' && close()}
-          className="search-bar absolute inset-x-4 top-1/2 z-10 -translate-y-1/2 sm:inset-x-6 lg:inset-x-auto lg:right-0 lg:w-52 xl:w-[300px] 2xl:w-[370px]"
+          className="search-bar absolute inset-x-4 top-1/2 z-10 -translate-y-1/2 sm:inset-x-6 lg:inset-x-auto lg:right-0 lg:w-full xl:w-[272px] 2xl:w-[330px]"
         >
           <input
             autoFocus
