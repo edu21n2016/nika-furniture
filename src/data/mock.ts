@@ -284,22 +284,6 @@ export const videos: Video[] = [
     ...uprightFilm('oak-dining'),
     productSlug: 'oak-trestle-dining-table',
   },
-  {
-    id: 'upright-front',
-    title: { en: 'Lines in walnut', am: 'የዋልነት መስመሮች' },
-    caption: { en: 'Our carpenter at the workbench.', am: 'አናጺያችን በሥራ ጠረጴዛው ላይ።' },
-    kind: 'workshop',
-    ...uprightFilm('fluted-cabinet'),
-    productSlug: 'fluted-walnut-cabinet',
-  },
-  {
-    id: 'upright-one-slab',
-    title: { en: 'One piece of wood', am: 'አንድ ወጥ እንጨት' },
-    caption: { en: 'The table top and its strong foot.', am: 'የጠረጴዛው ገጽና ጠንካራ እግሩ።' },
-    kind: 'showroom',
-    ...uprightFilm('live-edge-dining'),
-    productSlug: 'live-edge-dining-table',
-  },
 ]
 
 export const heroSlides: HeroSlide[] = [

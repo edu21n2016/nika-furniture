@@ -15,16 +15,13 @@ function evenRows<T>(items: T[], most: number): T[][] {
 
 /**
  * Films made with a phone, held upright: they hang close together under the wide ones.
- * On phones they hang on one long rail that slides sideways; on larger screens in rows, twelve at a time.
+ * On phones they hang on one long rail that slides sideways; on larger screens four in a row, and more only when the visitor asks for them.
  */
 export function UprightFilms({ films, products, quiet, onPlay }: Props) {
   const { t, pick } = useLanguage()
-  const wide = useMedia('(min-width: 1024px)')
   const tablet = useMedia('(min-width: 640px)')
-  // A sideways phone is low, so more and smaller films hang in a row.
-  const low = useMedia('(orientation: landscape) and (max-height: 520px) and (max-width: 1023px)')
-  const { limit, showMore, more } = useShown(films.length, 12, 'upright')
-  const rows = tablet ? evenRows(films.slice(0, limit), wide || low ? 6 : 4) : [films]
+  const { limit, showMore, more } = useShown(films.length, 4, 'upright')
+  const rows = tablet ? evenRows(films.slice(0, limit), 4) : [films]
   const most = Math.max(...rows.map((row) => row.length))
 
   return (
@@ -42,7 +39,7 @@ export function UprightFilms({ films, products, quiet, onPlay }: Props) {
                     product={products.find((product) => product.slug === film.productSlug)}
                     onPlay={() => onPlay(film)}
                     quiet={quiet}
-                    sizes="(min-width: 1024px) 17vw, (min-width: 640px) 30vw, 44vw"
+                    sizes="(min-width: 640px) 23vw, 44vw"
                     className="w-full"
                     style={{ aspectRatio: 9 / 16 }}
                   />

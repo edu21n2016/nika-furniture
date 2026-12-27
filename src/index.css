@@ -416,7 +416,7 @@
   }
   /* Upright phone films: rows on wide screens, one long sliding rail on phones. */
   .upright-rail { @apply flex justify-center gap-5 lg:gap-7; }
-  .upright-film { flex: 0 1 calc((100% - (var(--most) - 1) * 1.25rem) / var(--most)); max-width: max(210px, 38vh); }
+  .upright-film { flex: 0 1 calc((100% - (var(--most) - 1) * 1.25rem) / var(--most)); max-width: max(210px, 40vh); }
   @media (max-width: 639px) {
     .upright-row { @apply -mx-4 snap-x overflow-x-auto px-4 pb-2; scroll-padding-left: 1rem; scrollbar-width: none; }
     .upright-row::-webkit-scrollbar { display: none; }
