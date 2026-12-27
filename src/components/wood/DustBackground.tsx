@@ -1,38 +1,44 @@
 import { useEffect, useRef } from 'react'
-import { drawChip, pixelDensity, prefersReducedMotion, random, WOOD } from './shared'
+import { pixelDensity, prefersReducedMotion, random } from './shared'
 
-type Dust = {
+type Grain = {
   y: number
   /** How far it has come, 0 at the right edge to 1 where it is gone. */
   progress: number
   /** Distance it lives for, in px. Most are short, so dust is thick at the right and thin at the left. */
   travel: number
   speed: number
-  size: number
+  radius: number
   alpha: number
   phase: number
   sway: number
-  color: string
+  color: number
 }
 
-const makeDust = (width: number, height: number, progress: number): Dust => {
+/** Honey and oak on white; pale, lit grains on dark. */
+const ON_LIGHT = ['158,92,38', '184,116,52', '204,142,76']
+const ON_DARK = ['255,214,160', '240,190,130', '222,168,110']
+
+const makeGrain = (width: number, height: number, progress: number): Grain => {
   const near = Math.random() ** 2 // mostly fine dust, a few closer grains
   return {
     y: random(-10, height + 10),
     progress,
     travel: width * (0.12 + 0.95 * Math.random() ** 1.7),
     speed: 16 + near * 34, // px per second
-    size: 1.1 + near * 2.3,
-    alpha: 0.4 + near * 0.35,
+    radius: 0.6 + near * 1.3,
+    // Closer grains are paler, like something out of focus: no single grain asks to be looked at.
+    alpha: 0.5 - near * 0.22,
     phase: random(0, Math.PI * 2),
     sway: random(6, 22),
-    color: WOOD[Math.floor(random(0, WOOD.length))],
+    color: Math.floor(random(0, 3)),
   }
 }
 
 /**
- * Fine wood dust that enters thick from the right and vanishes towards the left.
- * `faint` is for pages with a lot to read. It sits behind the page; with `inside` it fills its parent instead, behind the words on a photo.
+ * Fine sawdust in the warm light of a workshop window: it enters thick from the right and vanishes towards the left.
+ * Soft and pale on purpose, because the furniture is what people should see.
+ * `faint` is for pages with a lot to read. It sits behind the page; with `inside` it fills its parent instead, behind the furniture and the words.
  */
 export function DustBackground({ inside = false, faint = false }: { inside?: boolean; faint?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -44,7 +50,7 @@ export function DustBackground({ inside = false, faint = false }: { inside?: boo
     let width = 0
     let height = 0
     let density = 1
-    let dust: Dust[] = []
+    let dust: Grain[] = []
     let frame = 0
     let last = 0
     let onScreen = true
@@ -57,24 +63,25 @@ export function DustBackground({ inside = false, faint = false }: { inside?: boo
       density = pixelDensity()
       canvas.width = Math.round(width * density)
       canvas.height = Math.round(height * density)
-      const count = (width < 720 ? 220 : 850) * (inside ? 0.4 : 1)
-      if (widthChanged) dust = Array.from({ length: count }, () => makeDust(width, height, Math.random()))
+      const count = Math.round((width < 720 ? 150 : 560) * (inside ? 0.35 : 1))
+      if (widthChanged) dust = Array.from({ length: count }, () => makeGrain(width, height, Math.random()))
     }
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw)
       const delta = Math.min(time - last, 60) / 1000
       last = time
-      context.setTransform(1, 0, 0, 1, 0, 0)
-      context.clearRect(0, 0, canvas.width, canvas.height)
-      for (const d of dust) {
-        d.progress += (d.speed * delta) / d.travel
-        if (d.progress >= 1) Object.assign(d, makeDust(width, height, 0))
-        const left = 1 - d.progress
-        const size = d.size * (0.45 + 0.55 * left)
-        context.globalAlpha = d.alpha * Math.min(1, left * 1.6)
-        context.fillStyle = `rgb(${d.color})`
-        const y = d.y + Math.sin(time * 0.0005 + d.phase) * d.sway
-        drawChip(context, density, width + 6 - d.progress * d.travel, y, size * 1.5, size, d.phase + time * 0.0004)
+      context.setTransform(density, 0, 0, density, 0, 0)
+      context.clearRect(0, 0, width, height)
+      const colors = inside || document.documentElement.classList.contains('dark') ? ON_DARK : ON_LIGHT
+      for (const grain of dust) {
+        grain.progress += (grain.speed * delta) / grain.travel
+        if (grain.progress >= 1) Object.assign(grain, makeGrain(width, height, 0))
+        const left = 1 - grain.progress
+        context.globalAlpha = grain.alpha * Math.min(1, left * 1.6)
+        context.fillStyle = `rgb(${colors[grain.color]})`
+        context.beginPath()
+        context.arc(width + 6 - grain.progress * grain.travel, grain.y + Math.sin(time * 0.0005 + grain.phase) * grain.sway, grain.radius * (0.5 + 0.5 * left), 0, Math.PI * 2)
+        context.fill()
       }
     }
     const update = () => {
@@ -100,5 +107,10 @@ export function DustBackground({ inside = false, faint = false }: { inside?: boo
     }
   }, [inside])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none inset-0 h-full w-full transition-opacity ${faint ? 'opacity-30' : ''} ${inside ? 'absolute -z-10' : 'fixed z-0'}`} />
+  return (
+    <>
+      {!inside && <div aria-hidden="true" className="window-light" />}
+      <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none inset-0 h-full w-full transition-opacity ${faint ? 'opacity-50' : ''} ${inside ? 'absolute -z-30' : 'fixed z-0'}`} />
+    </>
+  )
 }

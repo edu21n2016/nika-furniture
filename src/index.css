@@ -75,6 +75,14 @@
   .on-mist { background: rgba(22, 22, 22, .047); --surface: #f4f4f4; }
   .dark .on-mist { background: rgba(255, 238, 220, .04); --surface: #201a15; }
 
+  /* Warm light from a window at the top right; the dust floats in it. It scrolls away with the top of the page,
+     so the white cut-outs on the cards further down keep their colour. */
+  .window-light {
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[min(90svh,46rem)];
+    background: radial-gradient(75% 100% at 100% 0, rgba(236, 178, 104, .3), rgba(236, 178, 104, .1) 48%, transparent 76%);
+  }
+  .dark .window-light { background: radial-gradient(75% 100% at 100% 0, rgba(255, 190, 110, .17), rgba(255, 190, 110, .05) 48%, transparent 76%); }
+
   /* ── Wood (images made by `npm run wood`) ── */
   /* Headings cut from wood: grain inside the letters, a dark lower edge for thickness.
      The padding keeps descenders inside the painted area. */
@@ -564,7 +572,7 @@
   .on-floor::before { content: ''; @apply absolute -bottom-2 left-1/2 h-4 w-32 -translate-x-1/2; background: radial-gradient(closest-side, rgba(20, 8, 2, .6), transparent); }
   .dark .on-floor::before { background: radial-gradient(closest-side, #000, transparent); }
   .floating-contact { transition: opacity .25s, visibility .25s; }
-  .chat-aside .floating-contact { @apply invisible opacity-0; }
+  .floating-away, .chat-aside .floating-contact { @apply invisible opacity-0; }
   .sofa-back {
     @apply relative flex min-h-[13.5rem] flex-col justify-center rounded-tl-[26px] px-5 pb-9 pt-7 text-white sm:min-h-[15.5rem] sm:pl-11 sm:pr-48;
     margin: 0 calc(var(--arm) * .55);

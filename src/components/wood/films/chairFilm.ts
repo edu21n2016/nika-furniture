@@ -23,11 +23,12 @@ export function chairFilm(kit: Kit): Film {
   for (const z of [-0.26, 0.29]) add(seat, box(WIDE - 0.02, 0.05, 0.03), kit.woodSide, 0, 0.27, z)
   group.add(seat)
 
-  // Slatted back, leaning.
+  // Slatted back, leaning. Its two posts stand against the sides and carry both rails, so nothing hangs in the air.
   const back = new Group()
   back.position.set(0, 0.3, -0.27)
   back.rotation.x = -0.24
   for (const y of [0.05, 0.62]) add(back, box(WIDE - 0.05, 0.06, 0.028), kit.wood, 0, y, 0)
+  for (const x of [-1, 1]) add(back, box(0.045, 0.73, 0.036), kit.wood, x * (WIDE / 2 - 0.04), 0.295, 0)
   for (let i = 0; i < 7; i++) add(back, box(0.035, 0.56, 0.018), kit.woodSide, (i - 3) * 0.095, 0.33, 0)
   group.add(back)
 

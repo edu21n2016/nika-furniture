@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { CrashGuard } from './components/CrashGuard'
 import { FloatingContact } from './components/FloatingContact'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -34,6 +35,16 @@ function Layout() {
     return () => cancelAnimationFrame(frame)
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A menu or footer link to the page that is already open: go to its top, or the press seems to do nothing.
+  const fromMenu = useRef(false)
+  const onMenuClick = (event: MouseEvent) => {
+    fromMenu.current = Boolean((event.target as Element).closest('a[href^="/"]')) && !event.metaKey && !event.ctrlKey && !event.shiftKey
+  }
+  useEffect(() => {
+    if (fromMenu.current) window.scrollTo({ top: 0, behavior: 'instant' })
+    fromMenu.current = false
+  }, [key])
+
   // Remember the place on each page. The delay skips the jump when the page is just being replaced.
   useEffect(() => {
     let timer: number | undefined
@@ -50,14 +61,21 @@ function Layout() {
 
   return (
     // Product pages have a fixed contact bar on phones; leave room for it under the footer.
-    <div id="top" className={`flex min-h-svh flex-col ${pathname.startsWith('/showroom/') ? 'pb-[73px] lg:pb-0' : ''}`}>
+    <div id="top" className={`relative flex min-h-svh flex-col ${pathname.startsWith('/showroom/') ? 'pb-[73px] lg:pb-0' : ''}`}>
       <DustBackground faint={pathname.startsWith('/showroom/')} />
       <WoodIntro />
-      <Header />
+      <div className="contents" onClick={onMenuClick}>
+        <Header />
+      </div>
       <main id="main" className="relative z-10 flex-1">
-        <Outlet />
+        {/* A new page gets a new guard, so the menu still leads out of a page that failed. */}
+        <CrashGuard key={pathname}>
+          <Outlet />
+        </CrashGuard>
       </main>
-      <Footer />
+      <div className="contents" onClick={onMenuClick}>
+        <Footer />
+      </div>
       <FloatingContact />
     </div>
   )

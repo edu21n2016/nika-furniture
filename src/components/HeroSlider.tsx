@@ -100,7 +100,7 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
 
         <div className="px-5 pb-12 sm:px-10 sm:pb-12 flat:!pb-0 lg:px-16 lg:pb-0">
           <div
-            className="max-w-xl flat:!max-w-[46vw]"
+            className="max-w-xl flat:!max-w-[46vw] lg:max-w-[23rem] xl:max-w-xl"
             onPointerEnter={(event) => {
               mouseOn.current = event.pointerType === 'mouse'
             }}
@@ -115,7 +115,7 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
             }}
           >
             <div key={index} className="animate-fade-up">
-              <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl flat:!text-3xl">{words.title}</h1>
+              <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl flat:!text-3xl lg:text-[2.75rem] xl:text-6xl">{words.title}</h1>
               <p className="lead on-photo mt-4 max-w-md flat:!mt-2 text-white">{words.lead}</p>
             </div>
             <div className="mt-7 flex flex-wrap gap-3 flat:!mt-4 lg:mt-9">

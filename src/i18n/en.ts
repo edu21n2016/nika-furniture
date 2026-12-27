@@ -12,7 +12,7 @@ export const en = {
     about: 'About',
     contact: 'Contact',
     notFound: 'Page not found',
-    description: 'ANIKA is a furniture and woodwork studio in Addis Ababa. Visit the showroom, watch the workshop and ask about handmade solid-wood pieces.',
+    description: 'ANIKA is a furniture and woodwork studio in Addis Ababa. Visit the showroom, watch the workshop and ask about modern solid-wood pieces.',
   },
   nav: {
     home: 'Home',
@@ -77,7 +77,7 @@ export const en = {
     slideshow: 'Photo slideshow',
     roomsTitle: 'Find the piece for your room',
     signatureTitle: 'Pieces we are proud of',
-    signatureLead: 'A selection of our finest work, designed with care and made by hand from solid wood.',
+    signatureLead: 'A selection of our finest work, designed with care and made from solid wood.',
     viewAll: 'View all pieces',
     customTitle: 'Made to your size',
     customLead: 'Need something that is not in the showroom? We design and build it with you.',
@@ -208,7 +208,7 @@ export const en = {
     openMap: 'Open in Google Maps',
   },
   footer: {
-    statement: 'Made by hand in Addis Ababa, built to stay for generations.',
+    statement: 'Made in Addis Ababa, built to stay for generations.',
     explore: 'Explore',
     rooms: 'Rooms',
     visit: 'Visit us',
