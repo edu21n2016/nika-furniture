@@ -64,7 +64,7 @@ export function FilmPlayer({ films, index, products, onChange, onClose }: Props)
           </div>
           <p className="hidden leading-relaxed text-white/80 lg:block">{pick(film.caption)}</p>
           {product && (
-            <Link to={`/showroom/${product.slug}`} className="group flex flex-wrap items-center gap-3 bg-white/10 p-2 text-white transition-colors hover:bg-white/15">
+            <Link replace to={`/showroom/${product.slug}`} className="group flex flex-wrap items-center gap-3 bg-white/10 p-2 text-white transition-colors hover:bg-white/15">
               <span className="media-frame h-14 w-14 shrink-0 lg:h-20 lg:w-24">
                 <Img photo={product.photos[0]} alt="" sizes="120px" />
               </span>

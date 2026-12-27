@@ -88,6 +88,14 @@ export function Header() {
     }
   }, [menuOpen, roomsOpen])
 
+  // The keyboard must not walk behind the open phone menu.
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const behind = document.querySelectorAll<HTMLElement>('#main, footer, .floating-contact, .bottom-bar')
+    behind.forEach((part) => (part.inert = true))
+    return () => behind.forEach((part) => (part.inert = false))
+  }, [menuOpen])
+
   const links = [
     { to: '/showroom', label: t.nav.showroom },
     { to: '/videos', label: t.nav.videos },

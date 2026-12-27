@@ -144,10 +144,10 @@ export const products: Product[] = [
     slug: 'fluted-walnut-cabinet',
     name: { en: 'Fluted Walnut Cabinet', am: 'ባለ መስመር የዋልነት ቁም ሳጥን' },
     room: 'storage',
-    summary: { en: 'Hand-cut fluting on a compact cabinet.', am: 'በእጅ የተቀረጹ መስመሮች ያሉት ትንሽ ቁም ሳጥን።' },
+    summary: { en: 'Fine fluting on a compact cabinet.', am: 'ቀጭን የተቀረጹ መስመሮች ያሉት ትንሽ ቁም ሳጥን።' },
     description: {
-      en: 'Each vertical flute on the front is cut and sanded by hand, giving the cabinet a soft rhythm of light and shadow. Works as a bar, a record cabinet or a hallway piece.',
-      am: 'በፊት ለፊቱ ያሉት ቁልቁል መስመሮች እያንዳንዳቸው በእጅ ተቀርጸው ተሞርደዋል፤ ይህም የብርሃንና የጥላ ውበት ይሰጠዋል። ለመጠጥ፣ ለሙዚቃ ወይም ለመተላለፊያ ያገለግላል።',
+      en: 'Each vertical flute on the front is cut and sanded with care, giving the cabinet a soft rhythm of light and shadow. Works as a bar, a record cabinet or a hallway piece.',
+      am: 'በፊት ለፊቱ ያሉት ቁልቁል መስመሮች እያንዳንዳቸው በጥንቃቄ ተቀርጸው ተሞርደዋል፤ ይህም የብርሃንና የጥላ ውበት ይሰጠዋል። ለመጠጥ፣ ለሙዚቃ ወይም ለመተላለፊያ ያገለግላል።',
     },
     material: { en: 'Solid walnut', am: 'ሙሉ ዋልነት እንጨት' },
     dimensions: { en: '120 × 45 × 70 cm', am: '120 × 45 × 70 ሴ.ሜ' },
@@ -205,7 +205,7 @@ export const videos: Video[] = [
   {
     id: 'workshop-fluting',
     title: { en: 'Fluting a walnut cabinet', am: 'የዋልነት ቁም ሳጥን መቅረጽ' },
-    caption: { en: 'Every line on the front is cut by hand.', am: 'በፊት ለፊቱ ያለው እያንዳንዱ መስመር በእጅ ይቀረጻል።' },
+    caption: { en: 'Every line on the front is cut with care.', am: 'በፊት ለፊቱ ያለው እያንዳንዱ መስመር በጥንቃቄ ይቀረጻል።' },
     src: '/media/video/fluted-cabinet.mp4',
     kind: 'workshop',
     poster: img.cabinet,
@@ -286,7 +286,7 @@ export const videos: Video[] = [
   },
   {
     id: 'upright-front',
-    title: { en: 'Lines cut by hand', am: 'በእጅ የተቀረጹ መስመሮች' },
+    title: { en: 'Lines in walnut', am: 'የዋልነት መስመሮች' },
     caption: { en: 'Our carpenter at the workbench.', am: 'አናጺያችን በሥራ ጠረጴዛው ላይ።' },
     kind: 'workshop',
     ...uprightFilm('fluted-cabinet'),
@@ -331,7 +331,7 @@ export const heroSlides: HeroSlide[] = [
     id: 'workshop',
     photo: img.cabinet,
     title: { en: 'Made slowly. Made well.', am: 'በጥንቃቄ፣ በጥራት የተሠራ።' },
-    lead: { en: 'Every line is cut and finished by hand.', am: 'እያንዳንዱ መስመር በእጅ ተቆርጦ ይጠናቀቃል።' },
+    lead: { en: 'Every line is cut and finished with care.', am: 'እያንዳንዱ መስመር በጥንቃቄ ተቆርጦ ይጠናቀቃል።' },
   },
   {
     id: 'custom',

@@ -19,6 +19,27 @@ type Form = { name: string; phone: string; room: string; message: string } & Rec
 type Errors = Partial<Record<keyof Form, string>>
 const EMPTY: Form = { name: '', phone: '', room: '', message: '', length: '', width: '', height: '' }
 
+/** What was filled in so far, kept until the message goes out or the tab is closed. */
+const DRAFT_KEY = 'anika-order'
+const readDraft = (): Partial<Form> => {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+const saveDraft = (form: Form | null) => {
+  try {
+    if (form) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form))
+    else window.sessionStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // Storage can be blocked; the form still works.
+  }
+}
+
+/** Digits with one dot at most; a comma counts as a dot. */
+const measure = (text: string) => text.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/^(\d*\.?\d*).*$/, '$1')
+
 /** Ethiopian or foreign numbers, with or without +, spaces or dashes: 9 to 15 digits. */
 const isPhone = (text: string) => /^\+?[\d\s()-]+$/.test(text) && /^\d{9,15}$/.test(text.replace(/\D/g, ''))
 
@@ -48,10 +69,15 @@ function InquiryForm() {
   const pieceSlug = params.get('piece') ?? ''
   const { data: rooms } = useApi(getRooms)
   const { data: piece, loading: pieceLoading } = useApi(() => (pieceSlug ? getProduct(pieceSlug) : Promise.resolve(null)), [pieceSlug])
-  const [form, setForm] = useState<Form>({ ...EMPTY, room: params.get('room') ?? '' })
+  const [form, setForm] = useState<Form>(() => {
+    const draft = { ...EMPTY, ...readDraft() }
+    return { ...draft, room: params.get('room') ?? draft.room }
+  })
   const [errors, setErrors] = useState<Errors>({})
   // idle → (no backend) handoff: choose an app → opened | (backend) sending → sent / failed
   const [status, setStatus] = useState<'idle' | 'handoff' | 'opened' | 'sending' | 'sent' | 'failed'>('idle')
+
+  useEffect(() => saveDraft(status === 'opened' || status === 'sent' ? null : form), [form, status])
 
   // The answer is shorter than the form: bring it into view, and take the keyboard along both ways.
   const answerRef = useRef<HTMLHeadingElement>(null)
@@ -66,7 +92,7 @@ function InquiryForm() {
 
   const room = rooms?.find((entry) => entry.slug === form.room)
   const topic = piece ? `${pick(piece.name)} (${site.url}/showroom/${piece.slug})` : pick(room?.name)
-  const size = SIZES.filter((key) => form[key]).map((key) => `${t.contactPage.size[key]} ${form[key]}`).join(' × ')
+  const size = SIZES.filter((key) => Number(form[key])).map((key) => `${t.contactPage.size[key]} ${Number(form[key])}`).join(' × ')
   const text = { name: form.name.trim(), phone: form.phone.trim(), topic, size, message: form.message.trim() }
   const composed = t.contactPage.inquiryMessage(text)
 
@@ -200,7 +226,7 @@ function InquiryForm() {
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             {SIZES.map((key) => (
               <label key={key} className="block">
-                <input type="text" inputMode="numeric" maxLength={5} value={form[key]} onChange={(event) => change(key, event.target.value.replace(/[^\d.]/g, ''))} className="field text-center text-lg font-bold tabular-nums" />
+                <input type="text" inputMode="decimal" maxLength={5} value={form[key]} onChange={(event) => change(key, measure(event.target.value))} className="field text-center text-lg font-bold tabular-nums" />
                 <span className="mt-1.5 block text-center text-sm text-ink-muted">{t.contactPage.size[key]}</span>
               </label>
             ))}

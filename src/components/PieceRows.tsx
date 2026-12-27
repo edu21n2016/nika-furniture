@@ -25,7 +25,7 @@ export function PieceRows({ products, rooms, limit }: Props) {
   })
 
   return (
-    <div className="grid gap-10 lg:gap-12">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12">
       {shown.map((row) => {
         const sum = row.reduce((total, product) => total + ratio(product), 0)
         // A few tall photos alone in a wide row would lose their top and bottom: keep them narrower, in the middle.

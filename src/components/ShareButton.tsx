@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, Link2, Share2 } from 'lucide-react'
+import { useDismiss } from '../hooks/useDismiss'
 import { useLanguage } from '../i18n'
 import { copyText, shareLinks } from '../lib/contact'
 import { TelegramIcon, WhatsAppIcon } from './Icons'
@@ -14,23 +15,7 @@ export function ShareButton({ name, url }: { name: string; url: string }) {
   const text = t.product.shareText(name)
   const links = shareLinks(text, url)
 
-  useEffect(() => {
-    if (!open) return undefined
-    const onPress = (event: PointerEvent) => {
-      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false)
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      buttonRef.current?.focus()
-    }
-    window.addEventListener('pointerdown', onPress)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('pointerdown', onPress)
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  useDismiss(open, () => setOpen(false), wrapRef, buttonRef)
 
   const share = () => {
     setCopied(false)

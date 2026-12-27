@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
@@ -275,9 +276,13 @@ export function Product() {
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-card px-4 py-3 lg:hidden">
-        <ContactActions variant="bar" message={t.contact.productMessage(name, `${site.url}/showroom/${item.slug}`)} channels={['call', 'telegram', 'whatsapp']} />
-      </div>
+      {/* Outside the page's own layer, or the footer would cover it. */}
+      {createPortal(
+        <div className="bottom-bar fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-card px-4 py-3 lg:hidden">
+          <ContactActions variant="bar" message={t.contact.productMessage(name, `${site.url}/showroom/${item.slug}`)} channels={['call', 'telegram', 'whatsapp']} />
+        </div>,
+        document.body,
+      )}
     </>
   )
 }
