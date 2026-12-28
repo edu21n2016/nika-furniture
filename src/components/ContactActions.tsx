@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Mail, Phone } from 'lucide-react'
-import { site } from '../config/site'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
-import { copyText, emailLink, telegramLink, telLink, whatsappLink, type Channel } from '../lib/contact'
+import { copyText, emailLink, openChannels, telegramLink, telLink, whatsappLink, type Channel } from '../lib/contact'
 import { TelegramIcon, WhatsAppIcon } from './Icons'
 
 type Props = {
@@ -25,8 +25,10 @@ const icons = {
 }
 
 /** Call / Telegram / WhatsApp / Email, with the message pre-filled where the app allows it. */
-export function ContactActions({ message, subject, variant = 'buttons', channels = ['call', 'telegram', 'whatsapp', 'email'], onOpen }: Props) {
+export function ContactActions({ message, subject, variant = 'buttons', channels: wanted = ['call', 'telegram', 'whatsapp', 'email'], onOpen }: Props) {
   const { t } = useLanguage()
+  const site = useSite()
+  const channels = openChannels(site, wanted)
   const [copied, setCopied] = useState(false)
   const text = message ?? t.contact.generalMessage
 
@@ -37,16 +39,16 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
   }, [copied])
 
   const items: Record<Channel, { href: string; label: string; detail: string; external: boolean; onClick?: () => void }> = {
-    call: { href: telLink(), label: t.contact.call, detail: site.phone.display, external: false },
+    call: { href: telLink(site), label: t.contact.call, detail: site.phone.display, external: false },
     telegram: {
-      href: telegramLink(text),
+      href: telegramLink(site, text),
       label: t.contact.telegram,
       detail: `@${site.telegram}`,
       external: true,
       onClick: () => void copyText(text).then((ok) => ok && setCopied(true)),
     },
-    whatsapp: { href: whatsappLink(text), label: t.contact.whatsapp, detail: site.phone.display, external: true },
-    email: { href: emailLink(t.contact.emailSubject(subject), text), label: t.contact.email, detail: site.email, external: false },
+    whatsapp: { href: whatsappLink(site, text), label: t.contact.whatsapp, detail: site.phone.display, external: true },
+    email: { href: emailLink(site, t.contact.emailSubject(subject), text), label: t.contact.email, detail: site.email, external: false },
   }
 
   const open = (item: { onClick?: () => void }) => {
@@ -93,7 +95,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
   if (variant === 'seats') {
     return (
       <>
-        <div className="grid grid-cols-3 gap-[3px]">
+        <div className="grid auto-cols-fr grid-flow-col gap-[3px]">
           {channels.map((channel) => {
             const item = items[channel]
             return (
@@ -115,11 +117,11 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
 
   const bar = variant === 'bar'
   // Three buttons share one line on phones.
-  const oneLine = channels.length === 3
+  const oneLine = channels.length <= 3
   return (
     <div>
       {bar && toast}
-      <div className={bar ? 'grid grid-cols-3 gap-2' : oneLine ? 'grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3' : 'flex flex-wrap gap-3'}>
+      <div className={bar ? 'grid auto-cols-fr grid-flow-col gap-2' : oneLine ? 'grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap sm:gap-3' : 'flex flex-wrap gap-3'}>
         {channels.map((channel, index) => {
           const item = items[channel]
           return (

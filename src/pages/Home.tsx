@@ -12,12 +12,13 @@ import { RoomTv } from '../components/RoomTv'
 import { ShopMap } from '../components/ShopMap'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { WoodSign } from '../components/wood/WoodSign'
-import { mapLink, site } from '../config/site'
 import { getHeroSlides, getProducts, getRooms } from '../data/api'
 import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { useChatAside } from '../hooks/useChatAside'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useSite } from '../hooks/useSite'
+import { mapLink } from '../lib/contact'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
@@ -154,6 +155,7 @@ function CustomOrder() {
 /** Address, hours, contact buttons and map. */
 function VisitSection({ title, lead }: { title: string; lead: string }) {
   const { t, pick } = useLanguage()
+  const site = useSite()
   const partRef = useChatAside<HTMLElement>()
   return (
     <section ref={partRef} className="section">
@@ -164,7 +166,7 @@ function VisitSection({ title, lead }: { title: string; lead: string }) {
           <ul className="mt-8 space-y-4">
             <li className="flex gap-3">
               <MapPin size={20} className="mt-0.5 shrink-0 text-accent" />
-              <a href={mapLink} target="_blank" rel="noreferrer" className="-my-2.5 py-2.5 font-medium underline-offset-4 hover:underline">
+              <a href={mapLink(site)} target="_blank" rel="noreferrer" className="-my-2.5 py-2.5 font-medium underline-offset-4 hover:underline">
                 {pick(site.address)}
               </a>
             </li>
@@ -192,7 +194,8 @@ export function Home() {
   return (
     <>
       <div className="mx-auto w-full max-w-[1800px] px-3 pt-[96px] sm:px-5 lg:px-8 lg:pt-28">
-        {hero.data?.length ? <HeroSlider photos={hero.data} /> : <div className="arch h-[calc(100svh-118px)] max-h-[654px] min-h-[554px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-142px)]" />}
+        {/* The films need no data, so Home still opens well when the slides cannot be loaded. */}
+        {hero.data || hero.error ? <HeroSlider photos={hero.data ?? []} /> : <div className="arch h-[calc(100svh-118px)] max-h-[654px] min-h-[554px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-142px)]" />}
       </div>
       {rooms.error || products.error ? (
         <div className="container-site section">

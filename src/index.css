@@ -619,11 +619,13 @@
   .sofa-leg { @apply absolute bottom-0 w-7; height: var(--legs); clip-path: polygon(0 0, 100% 0, 52% 100%, 22% 100%); background: linear-gradient(90deg, #8a5429, #43220f); }
   /* Contact: one walnut board, a brass plate for each way to reach the shop, a cut groove between them. */
   .brass-board {
-    @apply grid grid-cols-2 overflow-hidden rounded-[6px] lg:grid-cols-4 flat:!grid-cols-4;
+    @apply grid grid-cols-2 overflow-hidden rounded-[6px] lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none flat:!auto-cols-fr flat:!grid-flow-col flat:!grid-cols-none;
     border-top-right-radius: var(--arch-sm);
     background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 50% 62% / max(1500px, 100vw) auto;
     box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -4px 3px rgba(20, 8, 2, .55), 0 26px 34px -20px rgba(33, 15, 6, .65);
   }
+  /* With three ways to reach the shop, the last one fills its line on phones. */
+  .brass-link:last-child:nth-child(odd) { @apply col-span-2 lg:col-span-1 flat:!col-span-1; }
   .dark .brass-board { box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -4px 3px rgba(20, 8, 2, .55), 0 26px 34px -20px #000; }
   .brass-link {
     @apply flex flex-col items-center gap-3 px-3 py-6 text-center text-white transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0 sm:flex-row sm:gap-4 sm:px-7 sm:text-left lg:max-xl:flex-col lg:max-xl:px-3 lg:max-xl:text-center xl:py-8 flat:!flex-col flat:!gap-2.5 flat:!px-2 flat:!py-4 flat:!text-center;
@@ -657,6 +659,8 @@
     box-shadow: 0 1px 1px rgba(33, 15, 6, .4), 3px 4px 0 -1px #f3ead8, 4px 5px 1px -1px rgba(33, 15, 6, .4), 0 12px 16px -8px rgba(33, 15, 6, .55);
   }
   .order-paper .field { @apply border-ink/20; border-bottom: 2px solid rgb(var(--ink) / .55); }
+  .photo-slot { @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-ui border border-dashed border-ink/35 px-4 font-semibold text-ink transition-colors hover:border-accent hover:text-accent; }
+  .peer:focus-visible ~ .photo-slot { box-shadow: 0 0 0 3px #4a2912; }
   .order-paper .field:focus { border-color: #6b3c1c; box-shadow: 0 0 0 4px rgba(214, 164, 94, .38); }
   .order-paper .field[aria-invalid='true'] { border-color: #a92b2c; }
   /* Drawings to choose from. The red pencil circles the chosen one. */

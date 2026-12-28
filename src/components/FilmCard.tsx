@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import type { Product, Video } from '../data/types'
 import { useLanguage } from '../i18n'
+import { TikTokIcon } from './Icons'
 import { FilmPreview, usePreview } from './FilmPreview'
 import { Img } from './Img'
 import { Price } from './Price'
@@ -25,7 +26,7 @@ function Cover({ video, product, sizes, eager }: { video: Video; product?: Produ
 
 type Props = { video: Video; product?: Product; onPlay: () => void; /** Moves by itself as soon as it is seen. */ auto?: boolean; /** No silent preview now, because the player is open. */ quiet?: boolean; sizes?: string; eager?: boolean; className?: string; style?: CSSProperties }
 
-/** A film hanging from the rail by two leather loops. Pressing it opens the player. */
+/** A film hanging from the rail by two leather loops. Pressing it opens the player, or TikTok when the film is only there. */
 export function HangingFilm({ video, product, onPlay, auto = false, quiet = false, sizes = '100vw', eager = false, className = '', style }: Props) {
   const { t, pick } = useLanguage()
   const ref = useRef<HTMLButtonElement>(null)
@@ -43,6 +44,10 @@ export function HangingFilm({ video, product, onPlay, auto = false, quiet = fals
           <span className="film-button">
             <Play size={22} fill="currentColor" className="ml-0.5" aria-hidden="true" />
           </span>
+        ) : video.tiktokUrl ? (
+          <span className="film-button">
+            <TikTokIcon size={22} />
+          </span>
         ) : (
           <span className="absolute bottom-3 left-3 rounded-ui bg-night/75 px-3 py-1.5 text-sm font-semibold text-white">{t.common.comingSoon}</span>
         )}
@@ -51,6 +56,13 @@ export function HangingFilm({ video, product, onPlay, auto = false, quiet = fals
     </>
   )
   const shared = { className: `film-hang ${className}`, style: { aspectRatio: filmRatio(video), ...style } }
+  if (!video.src && video.tiktokUrl) {
+    return (
+      <a href={video.tiktokUrl} target="_blank" rel="noreferrer" aria-label={`${t.common.watch}: ${title} (TikTok)`} {...shared}>
+        {inside}
+      </a>
+    )
+  }
   if (!video.src) return <div {...shared}>{inside}</div>
   return (
     <button ref={ref} type="button" onClick={onPlay} aria-label={`${t.common.watch}: ${title}`} {...shared}>

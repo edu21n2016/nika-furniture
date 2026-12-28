@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom'
 import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react'
-import { mapLink, site } from '../config/site'
 import { getRooms } from '../data/api'
 import { useApi } from '../hooks/useApi'
 import { useChatAside } from '../hooks/useChatAside'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
-import { telLink } from '../lib/contact'
+import { mapLink, telLink } from '../lib/contact'
 import { FacebookIcon, InstagramIcon, TelegramIcon, TikTokIcon } from './Icons'
 import { WoodLetters } from './wood/WoodLetters'
 
 export function Footer() {
   const { t, pick } = useLanguage()
+  const site = useSite()
   const { data: rooms } = useApi(getRooms)
   const footerRef = useChatAside<HTMLElement>()
 
@@ -18,8 +19,8 @@ export function Footer() {
     { href: site.socials.tiktok, label: 'TikTok', icon: <TikTokIcon /> },
     { href: site.socials.instagram, label: 'Instagram', icon: <InstagramIcon /> },
     { href: site.socials.facebook, label: 'Facebook', icon: <FacebookIcon /> },
-    { href: `https://t.me/${site.telegram}`, label: 'Telegram', icon: <TelegramIcon /> },
-  ]
+    { href: site.telegram && `https://t.me/${site.telegram}`, label: 'Telegram', icon: <TelegramIcon /> },
+  ].filter((social) => social.href)
   const heading = 'label text-white'
   // Tall enough for a finger on touch screens.
   const link = 'inline-flex min-h-11 items-center text-[15px] text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline lg:min-h-9'
@@ -85,7 +86,7 @@ export function Footer() {
             <h2 className={heading}>{t.footer.visit}</h2>
             <ul className="mt-2 text-[15px] text-white/80">
               <li>
-                <a href={mapLink} target="_blank" rel="noreferrer" className="flex gap-3 py-2.5 transition-colors hover:text-white">
+                <a href={mapLink(site)} target="_blank" rel="noreferrer" className="flex gap-3 py-2.5 transition-colors hover:text-white">
                   <MapPin size={16} className="mt-1 shrink-0" />
                   <span>
                     {pick(site.address)}
@@ -94,15 +95,17 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href={telLink()} className="flex gap-3 py-2.5 transition-colors hover:text-white">
+                <a href={telLink(site)} className="flex gap-3 py-2.5 transition-colors hover:text-white">
                   <Phone size={16} className="mt-1 shrink-0" /> {site.phone.display}
                 </a>
               </li>
-              <li>
-                <a href={`mailto:${site.email}`} className="flex gap-3 py-2.5 transition-colors hover:text-white">
-                  <Mail size={16} className="mt-1 shrink-0" /> {site.email}
-                </a>
-              </li>
+              {site.email && (
+                <li>
+                  <a href={`mailto:${site.email}`} className="flex gap-3 py-2.5 transition-colors hover:text-white">
+                    <Mail size={16} className="mt-1 shrink-0" /> {site.email}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

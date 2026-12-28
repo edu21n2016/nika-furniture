@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { MessageCircle, Phone, X } from 'lucide-react'
 import { useDismiss } from '../hooks/useDismiss'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 import { copyText, telegramLink, telLink, whatsappLink } from '../lib/contact'
 import { TelegramIcon, WhatsAppIcon } from './Icons'
@@ -9,6 +10,7 @@ import { TelegramIcon, WhatsAppIcon } from './Icons'
 /** Small chat button in the corner on phones and tablets, so contacting ANIKA is always one tap away. */
 export function FloatingContact() {
   const { t } = useLanguage()
+  const site = useSite()
   const { pathname, key } = useLocation()
   const [open, setOpen] = useState(false)
 
@@ -41,15 +43,19 @@ export function FloatingContact() {
     <div ref={wrapRef} className={`floating-contact ${away && !open ? 'floating-away' : ''} fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2 lg:hidden`}>
       {open && (
         <div className="flex animate-fade-up flex-col items-end gap-2">
-          <a href={telLink()} className={item}>
+          <a href={telLink(site)} className={item}>
             <Phone size={18} className="text-accent" /> {t.contact.call}
           </a>
-          <a href={telegramLink(message)} target="_blank" rel="noreferrer" onClick={() => void copyText(message)} className={item}>
-            <TelegramIcon className="text-[#229ED9]" /> {t.contact.telegram}
-          </a>
-          <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className={item}>
-            <WhatsAppIcon className="text-[#25D366]" /> {t.contact.whatsapp}
-          </a>
+          {site.telegram && (
+            <a href={telegramLink(site, message)} target="_blank" rel="noreferrer" onClick={() => void copyText(message)} className={item}>
+              <TelegramIcon className="text-[#229ED9]" /> {t.contact.telegram}
+            </a>
+          )}
+          {site.whatsapp && (
+            <a href={whatsappLink(site, message)} target="_blank" rel="noreferrer" className={item}>
+              <WhatsAppIcon className="text-[#25D366]" /> {t.contact.whatsapp}
+            </a>
+          )}
         </div>
       )}
       <button

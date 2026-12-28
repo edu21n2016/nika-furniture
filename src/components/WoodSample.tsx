@@ -9,6 +9,9 @@ const TONES: [RegExp, string][] = [
   [/oak|pine|ash|maple|birch|light/i, 'chest-pale'],
 ]
 
+/** Drawers beside each other, for one to four facts. */
+const COLUMNS = ['', '', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-2 lg:grid-cols-4']
+
 /** Keeps "180 × 200 cm" on one line. */
 const keepSizes = (text: string) => text.replace(/ × /g, '\u00a0×\u00a0').replace(/(\d) (?=cm|ሴ)/g, '$1\u00a0')
 
@@ -21,11 +24,11 @@ export function WoodSample({ product }: { product: Product }) {
     [t.product.dimensions, pick(product.dimensions)],
     [t.product.finish, pick(product.finish)],
     [t.product.madeIn, t.product.madeInValue],
-  ]
+  ].filter(([, value]) => value)
   return (
     <section aria-label={t.product.sample} className={`chest ${tone}`}>
       <div className="chest-body">
-        <dl className="grid gap-1.5 sm:grid-cols-2 sm:gap-2 lg:grid-cols-4">
+        <dl className={`grid gap-1.5 sm:gap-2 ${COLUMNS[facts.length]}`}>
           {facts.map(([label, value]) => (
             <div key={label} className="drawer">
               <dt className="text-[15px] font-semibold opacity-90 lg:text-base">{label}</dt>

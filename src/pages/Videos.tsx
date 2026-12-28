@@ -9,18 +9,19 @@ import { UprightFilms } from '../components/UprightFilms'
 import { filmRatio } from '../components/FilmCard'
 import { TikTokShelf } from '../components/TikTokShelf'
 import { EmptyState, ErrorState } from '../components/States'
-import { site } from '../config/site'
 import { getProducts, getVideos } from '../data/api'
 import type { Video, VideoKind } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useShown } from '../hooks/useShown'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 
 const kinds: VideoKind[] = ['workshop', 'showroom', 'delivery']
 
 export function Videos() {
   const { t } = useLanguage()
+  const site = useSite()
   const [params] = useSearchParams()
   const requested = params.get('kind')
   const kind = kinds.find((value) => value === requested)
@@ -61,11 +62,13 @@ export function Videos() {
                   {tag.label}
                 </Link>
               ))}
-            <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="film-tag film-tag-tiktok">
-              <TikTokIcon />
-              <span className="lg:hidden">TikTok</span>
-              <span className="max-lg:hidden">{t.videos.onTikTok}</span>
-            </a>
+            {site.socials.tiktok && (
+              <a href={site.socials.tiktok} target="_blank" rel="noreferrer" className="film-tag film-tag-tiktok">
+                <TikTokIcon />
+                <span className="lg:hidden">TikTok</span>
+                <span className="max-lg:hidden">{t.videos.onTikTok}</span>
+              </a>
+            )}
           </nav>
         </header>
         {!ready && !failed && <div className="skeleton mt-12 aspect-video max-h-[60svh] w-full" aria-hidden="true" />}

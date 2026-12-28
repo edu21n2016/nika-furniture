@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent, type Ref } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle2, CircleAlert, MapPin, Pencil, Send, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, CloudOff, ImagePlus, MapPin, Pencil, Phone, Send, X } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
 import { Img } from '../components/Img'
 import { OpenSign } from '../components/OpenSign'
 import { OrderSketches } from '../components/OrderSketches'
 import { PageHeader } from '../components/SectionHeading'
 import { ShopMap } from '../components/ShopMap'
-import { mapLink, site } from '../config/site'
-import { getProduct, getRooms, hasBackend, submitInquiry } from '../data/api'
+import { getProduct, getRooms, hasBackend } from '../data/api'
+import { forgetOrders, onOrderNews, sendOrder, waitingOrders } from '../data/outbox'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
+import { mapLink, telLink } from '../lib/contact'
+import { isPhone } from '../lib/phone'
+import { shrinkPhoto } from '../lib/shrinkPhoto'
+import { prepareHelper, wakeForOrders } from '../lib/wakeForOrders'
 
 type Size = 'length' | 'width' | 'height'
 const SIZES: Size[] = ['length', 'width', 'height']
@@ -40,13 +45,10 @@ const saveDraft = (form: Form | null) => {
 /** Digits with one dot at most; a comma counts as a dot. */
 const measure = (text: string) => text.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/^(\d*\.?\d*).*$/, '$1')
 
-/** Ethiopian or foreign numbers, with or without +, spaces or dashes: 9 to 15 digits. */
-const isPhone = (text: string) => /^\+?[\d\s()-]+$/.test(text) && /^\d{9,15}$/.test(text.replace(/\D/g, ''))
-
 /** The shop's rubber stamp, pressed on the paper when the message goes out. */
 const Stamp = () => (
   <span aria-hidden="true" className="order-stamp">
-    {site.name}
+    {useSite().name}
   </span>
 )
 
@@ -59,12 +61,89 @@ const PaperTitle = ({ title, lead, titleRef }: { title: string; lead: string; ti
   </>
 )
 
+/** One photo or drawing for the shop, clipped on the paper. It is made small here, before it is sent. */
+function PhotoField({ photo, onChange }: { photo?: Blob; onChange: (photo?: Blob) => void }) {
+  const { t } = useLanguage()
+  const [state, setState] = useState<'ready' | 'working' | 'failed'>('ready')
+  const [preview, setPreview] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!photo) return undefined
+    const url = URL.createObjectURL(photo)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [photo])
+
+  const choose = async (file?: File) => {
+    if (!file) return
+    setState('working')
+    try {
+      onChange((await shrinkPhoto(file, 1600)).blob)
+      setState('ready')
+    } catch {
+      setState('failed')
+    }
+  }
+
+  return (
+    <div>
+      <p id="photo-label" className="field-label">
+        {t.contactPage.photo}
+      </p>
+      {/* The real input stays in place for keyboards and screen readers; the button-like label is what people see. */}
+      <input
+        ref={inputRef}
+        id="inquiry-photo"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="peer sr-only"
+        aria-labelledby="photo-label"
+        aria-describedby={state === 'failed' ? 'photo-error' : undefined}
+        onChange={(event) => {
+          void choose(event.target.files?.[0])
+          // The same photo can be chosen again after it was removed.
+          event.target.value = ''
+        }}
+      />
+      {photo && preview ? (
+        <div className="flex items-center gap-4 border border-ink/15 bg-white p-2.5 pr-1">
+          <img src={preview} alt={t.contactPage.photoReady} className="h-20 w-24 shrink-0 object-cover" />
+          <p className="min-w-0 flex-1 font-semibold leading-snug">{t.contactPage.photoReady}</p>
+          <button
+            type="button"
+            onClick={() => {
+              onChange(undefined)
+              inputRef.current?.focus()
+            }}
+            aria-label={t.contactPage.removePhoto}
+            title={t.contactPage.removePhoto}
+            className="btn-icon text-ink-soft hover:text-accent"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      ) : (
+        <label htmlFor="inquiry-photo" className="photo-slot">
+          <ImagePlus size={22} aria-hidden="true" className="shrink-0 text-accent" />
+          {state === 'working' ? t.contactPage.photoWorking : t.contactPage.addPhoto}
+        </label>
+      )}
+      {state === 'failed' && (
+        <p id="photo-error" role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-accent">
+          <CircleAlert size={16} className="shrink-0" /> {t.contactPage.photoFailed}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /**
  * The order paper. `/contact?room=custom#order` opens it with a drawing already chosen,
  * `/contact?piece=<slug>#order` with a piece from the showroom clipped on.
  */
 function InquiryForm() {
   const { t, pick, lang } = useLanguage()
+  const site = useSite()
   const [params, setParams] = useSearchParams()
   const pieceSlug = params.get('piece') ?? ''
   const { data: rooms } = useApi(getRooms)
@@ -74,16 +153,33 @@ function InquiryForm() {
     return { ...draft, room: params.get('room') ?? draft.room }
   })
   const [errors, setErrors] = useState<Errors>({})
-  // idle → (no backend) handoff: choose an app → opened | (backend) sending → sent / failed
-  const [status, setStatus] = useState<'idle' | 'handoff' | 'opened' | 'sending' | 'sent' | 'failed'>('idle')
+  const [photo, setPhoto] = useState<Blob>()
+  const trapRef = useRef<HTMLInputElement>(null)
+  // idle → sending → sent | waiting: no internet, it goes out later | (no backend, or it could not be sent) handoff: choose an app → opened
+  const [status, setStatus] = useState<'idle' | 'handoff' | 'opened' | 'sending' | 'sent' | 'waiting'>('idle')
+  const [failed, setFailed] = useState(false)
 
-  useEffect(() => saveDraft(status === 'opened' || status === 'sent' ? null : form), [form, status])
+  useEffect(() => saveDraft(['opened', 'sent', 'waiting'].includes(status) ? null : form), [form, status])
+
+  // An order from before may still wait for the internet.
+  useEffect(() => {
+    if (!hasBackend) return undefined
+    void prepareHelper()
+    void waitingOrders().then((orders) => orders.length && setStatus((current) => (current === 'idle' ? 'waiting' : current)))
+    return onOrderNews((news) => setStatus((current) => (current !== 'waiting' ? current : news === 'sent' ? 'sent' : 'idle')))
+  }, [])
+  const startAgain = () => {
+    setForm({ ...EMPTY, name: form.name, phone: form.phone })
+    setPhoto(undefined)
+    editing.current = true
+    setStatus('idle')
+  }
 
   // The answer is shorter than the form: bring it into view, and take the keyboard along both ways.
   const answerRef = useRef<HTMLHeadingElement>(null)
   const editing = useRef(false)
   useEffect(() => {
-    if (status === 'handoff' || status === 'sent') {
+    if (status === 'handoff' || status === 'sent' || status === 'waiting') {
       answerRef.current?.focus({ preventScroll: true })
       document.getElementById('order')?.scrollIntoView({ block: 'start' })
     } else if (status === 'idle' && editing.current) document.getElementById('inquiry-name')?.focus()
@@ -109,7 +205,7 @@ function InquiryForm() {
     if (!text.name) next.name = t.contactPage.required
     if (!text.phone) next.phone = t.contactPage.required
     else if (!isPhone(text.phone)) next.phone = t.contactPage.invalidPhone
-    if (!text.message && !topic) next.message = t.contactPage.required
+    if (!text.message && !topic && !photo) next.message = t.contactPage.required
     setErrors(next)
     if (Object.keys(next).length) {
       document.getElementById(`inquiry-${Object.keys(next)[0]}`)?.focus()
@@ -119,13 +215,11 @@ function InquiryForm() {
       setStatus('handoff')
       return
     }
+    setFailed(false)
     setStatus('sending')
-    try {
-      await submitInquiry({ name: text.name, phone: text.phone, room: room?.slug, productSlug: piece?.slug, message: [size && `${size} cm`, text.message].filter(Boolean).join('\n'), lang })
-      setStatus('sent')
-    } catch {
-      setStatus('failed')
-    }
+    const result = await sendOrder({ name: text.name, phone: text.phone, room: piece ? undefined : room?.slug, productSlug: piece?.slug, size: size && `${size} ${t.contactPage.cm}`, message: text.message, photo, lang, leave_empty: trapRef.current?.value }, () => void wakeForOrders())
+    setFailed(result === 'failed')
+    setStatus(result === 'failed' ? 'handoff' : result)
   }
 
   if (status === 'sent') {
@@ -140,12 +234,37 @@ function InquiryForm() {
     )
   }
 
+  if (status === 'waiting') {
+    return (
+      <div className="py-6 text-center">
+        <CloudOff size={40} className="mx-auto mb-5 text-ink-soft" />
+        <PaperTitle titleRef={answerRef} title={t.contactPage.waitingTitle} lead={t.contactPage.waitingLead} />
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <a href={telLink(site)} className="btn btn-primary">
+            <Phone size={18} /> {t.contact.call}
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              void forgetOrders()
+              startAgain()
+            }}
+            className="btn btn-outline"
+          >
+            {t.contactPage.doNotSend}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (status === 'handoff' || status === 'opened') {
     return (
       <div>
-        <PaperTitle titleRef={answerRef} title={t.contactPage.handoffTitle} lead={t.contactPage.handoffLead} />
+        <PaperTitle titleRef={answerRef} title={failed ? t.contactPage.failedTitle : t.contactPage.handoffTitle} lead={failed ? t.contactPage.failedLead : t.contactPage.handoffLead} />
+        {photo && <p className="mt-3 font-semibold">{t.contactPage.photoInChat}</p>}
         <div className="mt-6 [&_.btn]:h-14 [&_.btn]:text-base sm:[&_.btn]:flex-1 max-sm:[&_.grid]:grid-cols-1">
-          <ContactActions message={composed} channels={['whatsapp', 'telegram', 'email']} onOpen={() => setStatus('opened')} />
+          <ContactActions message={composed} channels={failed ? ['call', 'whatsapp', 'telegram'] : ['whatsapp', 'telegram', 'email']} onOpen={() => setStatus('opened')} />
         </div>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">{t.contactPage.pasteHint}</p>
         <pre className="mt-6 whitespace-pre-wrap bg-mist p-5 font-sans text-[15px] leading-7 text-ink-soft [overflow-wrap:anywhere]">{composed}</pre>
@@ -195,14 +314,14 @@ function InquiryForm() {
           <label htmlFor="inquiry-name" className="field-label">
             {t.contactPage.name}
           </label>
-          <input {...field('name')} type="text" autoComplete="name" className="field" />
+          <input {...field('name')} type="text" autoComplete="name" maxLength={80} className="field" />
           {error('name')}
         </div>
         <div>
           <label htmlFor="inquiry-phone" className="field-label">
             {t.contactPage.phone}
           </label>
-          <input {...field('phone')} type="tel" autoComplete="tel" inputMode="tel" placeholder="09…" className="field" />
+          <input {...field('phone')} type="tel" maxLength={30} autoComplete="tel" inputMode="tel" placeholder="09…" className="field" />
           {error('phone')}
         </div>
       </div>
@@ -237,14 +356,15 @@ function InquiryForm() {
         <label htmlFor="inquiry-message" className="field-label">
           {t.contactPage.message}
         </label>
-        <textarea {...field('message')} rows={5} placeholder={t.contactPage.messagePlaceholder} className="field resize-y" />
+        <textarea {...field('message')} rows={5} maxLength={2000} placeholder={t.contactPage.messagePlaceholder} className="field resize-y" />
         {error('message')}
       </div>
-      {status === 'failed' && (
-        <p role="alert" className="rounded-ui bg-brand-soft px-4 py-3 text-sm text-accent">
-          {t.contactPage.sendFailed}
-        </p>
-      )}
+      {hasBackend && <PhotoField photo={photo} onChange={(next) => {
+        setPhoto(next)
+        setErrors((current) => ({ ...current, message: undefined }))
+      }} />}
+      {/* A trap for robots, hidden from people. */}
+      <input ref={trapRef} type="text" name="leave_empty" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-px w-px" />
       <button type="submit" disabled={status === 'sending'} className="btn btn-primary w-full sm:w-auto">
         <Send size={16} /> {status === 'sending' ? t.contactPage.sending : hasBackend ? t.contactPage.submit : t.contactPage.prepare}
       </button>
@@ -254,6 +374,7 @@ function InquiryForm() {
 
 export function Contact() {
   const { t, pick } = useLanguage()
+  const site = useSite()
   usePageMeta(t.meta.contact, t.contactPage.lead)
 
   return (
@@ -288,7 +409,7 @@ export function Contact() {
                 <MapPin size={18} className="shrink-0 text-accent" /> {pick(site.address)}
               </p>
             </div>
-            <a href={mapLink} target="_blank" rel="noreferrer" className="btn btn-outline shrink-0 max-sm:w-full">
+            <a href={mapLink(site)} target="_blank" rel="noreferrer" className="btn btn-outline shrink-0 max-sm:w-full">
               {t.contactPage.openMap}
             </a>
           </div>

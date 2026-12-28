@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { site } from '../config/site'
 import type { Product, Video } from '../data/types'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 import { ContactActions } from './ContactActions'
 import { Dialog } from './Dialog'
@@ -18,6 +18,7 @@ type Props = { films: Video[]; index: number; products: Product[]; onChange: (in
  */
 export function FilmPlayer({ films, index, products, onChange, onClose }: Props) {
   const { t, pick } = useLanguage()
+  const site = useSite()
   const film = films[index]
   const title = pick(film.title)
   const product = products.find((entry) => entry.slug === film.productSlug)

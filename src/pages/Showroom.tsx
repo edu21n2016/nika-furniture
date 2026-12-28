@@ -80,7 +80,7 @@ export function Showroom() {
     if (show && !SHOW[show](product)) return false
     if (!query.trim()) return true
     const room = rooms.data?.find((entry) => entry.slug === product.room)
-    return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query)
+    return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query, product.otherNames)
   })
   const visible = activeRoom ? found?.filter((product) => product.room === activeRoom.slug) : found
   usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)

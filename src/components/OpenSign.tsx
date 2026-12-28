@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import { site } from '../config/site'
+import type { SiteSettings } from '../data/types'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 
 const DAY = 24 * 60 * 60 * 1000
 
 /** Open at this moment? If not, when next? By the clock in Addis Ababa (UTC+3, no summer time). */
-function readClock() {
+function readClock({ days, from, to }: SiteSettings['openTimes']) {
   const now = new Date(Date.now() + 3 * 60 * 60 * 1000)
   const hour = now.getUTCHours() + now.getUTCMinutes() / 60
-  const { days, from, to } = site.openTimes
   const openToday = days.includes(now.getUTCDay())
   if (openToday && hour >= from && hour < to) return { open: true, inDays: 0, next: now }
   let inDays = openToday && hour < from ? 0 : 1
@@ -19,12 +19,14 @@ function readClock() {
 /** The wooden board on the shop door: open or closed now, when it opens next, and the hours. */
 export function OpenSign() {
   const { t, pick, lang } = useLanguage()
-  const [clock, setClock] = useState(readClock)
+  const site = useSite()
+  // Looks at the clock again every minute.
+  const [, setMinute] = useState(0)
   useEffect(() => {
-    const timer = window.setInterval(() => setClock(readClock()), 60_000)
+    const timer = window.setInterval(() => setMinute((value) => value + 1), 60_000)
     return () => window.clearInterval(timer)
   }, [])
-  const { open, inDays, next } = clock
+  const { open, inDays, next } = readClock(site.openTimes)
   const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' }).format(next)
 
   return (

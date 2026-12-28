@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { site } from '../config/site'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 import { FilmPreview, usePreview } from './FilmPreview'
 import { TikTokIcon } from './Icons'
@@ -40,9 +40,11 @@ const CLIP = { src: '/media/video/mini-sofa.mp4', poster: { src: '/media/mini-so
 /** The way to the shop's TikTok: its sign carved from walnut on a shelf, beside a phone that plays a small film. */
 export function TikTokShelf({ quiet }: { quiet: boolean }) {
   const { t } = useLanguage()
+  const site = useSite()
   const ref = useRef<HTMLAnchorElement>(null)
   const live = usePreview(ref, true, !quiet, true)
 
+  if (!site.socials.tiktok) return null
   return (
     <section className="container-site pb-12 pt-6 sm:pb-16 sm:pt-8">
       <div className="tiktok-stage">

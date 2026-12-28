@@ -4,6 +4,7 @@ import { CrashGuard } from './components/CrashGuard'
 import { FloatingContact } from './components/FloatingContact'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { OrderNotice } from './components/OrderNotice'
 import { DustBackground } from './components/wood/DustBackground'
 import { WoodIntro } from './components/wood/WoodIntro'
 import { About } from './pages/About'
@@ -77,6 +78,7 @@ function Layout() {
         <Footer />
       </div>
       <FloatingContact />
+      <OrderNotice />
     </div>
   )
 }

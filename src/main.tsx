@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { CrashGuard } from './components/CrashGuard'
+import { SiteProvider } from './hooks/useSite'
 import { LanguageProvider } from './i18n'
 import '@fontsource-variable/archivo/wght.css'
 import '@fontsource-variable/noto-sans-ethiopic/wght.css'
@@ -15,9 +16,11 @@ createRoot(rootElement).render(
   <StrictMode>
     <BrowserRouter>
       <LanguageProvider>
-        <CrashGuard>
-          <App />
-        </CrashGuard>
+        <SiteProvider>
+          <CrashGuard>
+            <App />
+          </CrashGuard>
+        </SiteProvider>
       </LanguageProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -45,7 +45,7 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
 
   const showFilms = films !== 'failed'
   const count = showFilms ? FILMS.length : photos.length
-  const words = showFilms ? t.home.films[FILMS[index].id] : { title: pick(photos[index].title), lead: pick(photos[index].lead) }
+  const words = showFilms || !photos.length ? t.home.films[FILMS[showFilms ? index : 0].id] : { title: pick(photos[index].title), lead: pick(photos[index].lead) }
   const go = (step: number) => setIndex((current) => (current + step + count) % count)
   const stay = showFilms ? FILMS[index].seconds * 1000 : PHOTO_STAY
 

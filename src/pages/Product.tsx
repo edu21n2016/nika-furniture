@@ -14,11 +14,11 @@ import { ShareButton } from '../components/ShareButton'
 import { ErrorState } from '../components/States'
 import { WoodFrame } from '../components/wood/WoodFrame'
 import { WoodSample } from '../components/WoodSample'
-import { site } from '../config/site'
 import { getProduct, getProducts, getRooms } from '../data/api'
 import type { Product as ProductType, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 import { ratioOf } from '../lib/photoRows'
 
@@ -157,6 +157,7 @@ function Gallery({ product }: { product: ProductType }) {
 
 function Details({ product, room }: { product: ProductType; room?: Room }) {
   const { t, pick } = useLanguage()
+  const site = useSite()
   const name = pick(product.name)
   const url = `${site.url}/showroom/${product.slug}`
   const saved = product.offer && product.priceBirr ? Math.round((product.priceBirr * product.offer.percent) / 100) : 0
@@ -187,7 +188,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
       </div>
       {product.offer && <p className="mt-2 font-semibold text-accent">{saved ? t.product.youSave(t.common.price(saved.toLocaleString('en-US'))) : t.product.offerNoteNoPrice}</p>}
 
-      <p className="lead mt-6 max-w-[34rem] sm:mt-8">{pick(product.description)}</p>
+      <p className="lead mt-6 max-w-[34rem] sm:mt-8">{pick(product.description) || pick(product.summary)}</p>
 
       {/* Phones and tablets have the same buttons in a bar at the bottom of the screen. */}
       <div className="mt-10 hidden lg:block lg:max-xl:[&_.btn]:px-3.5">
@@ -201,6 +202,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
 export function Product() {
   const { slug = '' } = useParams()
   const { t, pick } = useLanguage()
+  const site = useSite()
   const product = useApi(() => getProduct(slug), [slug])
   const rooms = useApi(getRooms)
   const all = useApi(() => getProducts())

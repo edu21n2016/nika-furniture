@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
-import { mapEmbed, site } from '../config/site'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
+import { mapEmbed } from '../lib/contact'
 
 /** The Google map. Until it is loaded (or when it cannot load) the address stands in its place, not an empty box. */
 export function ShopMap({ className = '' }: { className?: string }) {
   const { t, pick } = useLanguage()
+  const site = useSite()
   const [loaded, setLoaded] = useState(false)
   return (
     <div className={`map-place ${className}`}>
@@ -14,7 +16,7 @@ export function ShopMap({ className = '' }: { className?: string }) {
       </p>
       <iframe
         title={t.contactPage.visitTitle}
-        src={mapEmbed}
+        src={mapEmbed(site)}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         onLoad={() => setLoaded(true)}

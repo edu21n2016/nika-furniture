@@ -17,7 +17,7 @@ const plain = (text: string) =>
     return String.fromCharCode(code)
   })
 
-/** Other words for things the shop makes, until each piece can carry its own (admin). */
+/** Other words for things the shop makes. A piece can also carry its own (otherNames). */
 const ALSO: Record<string, string> = { wardrobe: 'cabinet', closet: 'cabinet', cupboard: 'cabinet', couch: 'sofa' }
 
 /** The word itself and the same word without its plural ending. */
@@ -38,9 +38,9 @@ function forms(word: string) {
   return [...all, ...all.flatMap((form) => ALSO[form] ?? [])]
 }
 
-/** True when every word of the query is in the fields, in either language and in any usual spelling. */
-export function matchesQuery(fields: Array<{ en: string; am: string } | undefined>, query: string) {
-  const text = plain(fields.flatMap((field) => (field ? [field.en, field.am] : [])).join(' '))
+/** True when every word of the query is in the fields, in either language and in any usual spelling. `also` holds more words that are not shown. */
+export function matchesQuery(fields: Array<{ en: string; am: string } | undefined>, query: string, also = '') {
+  const text = plain(fields.flatMap((field) => (field ? [field.en, field.am] : [])).join(' ') + ` ${also}`)
   // ቁምሳጥን and ቁም ሳጥን are the same word.
   const joined = text.replace(/\s+/g, '')
   return plain(query)
