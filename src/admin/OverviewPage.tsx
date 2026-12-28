@@ -15,21 +15,27 @@ export function OverviewPage() {
     <div className="grid gap-4 sm:gap-5">
       <div className="mb-2 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="h-display text-2xl sm:text-4xl">{a.hello}</h1>
-        <Link to="/admin/furniture/new" className="btn btn-primary shrink-0">
-          <Plus size={20} /> {a.add}
-        </Link>
+        <div className="grid shrink-0 grid-cols-2 gap-3">
+          <Link to="/admin/furniture/new" className="btn btn-primary max-sm:px-3">
+            <Plus size={20} /> {a.add}
+          </Link>
+          <Link to="/admin/videos/new" className="btn btn-outline max-sm:px-3">
+            <Plus size={20} /> {a.addVideo}
+          </Link>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
         {[
           { to: '/admin/furniture?show=published', label: a.onSite, count: data?.published },
           { to: '/admin/furniture?show=draft', label: a.drafts, count: data?.drafts },
+          { to: '/admin/videos', label: a.nav.videos, count: data?.videos },
         ].map(({ to, label, count }) => (
           <Link key={to} to={to} className="rounded-[6px] border border-ink/10 bg-card p-4 transition-colors hover:border-brand sm:p-6">
             <span className="block text-[15px] font-semibold text-ink-soft">{label}</span>
             <span className="mt-2 block text-4xl font-extrabold tabular-nums sm:text-5xl">{count ?? '…'}</span>
           </Link>
         ))}
-        <Panel className="max-lg:col-span-2">
+        <Panel>
           <span className="block text-[15px] font-semibold text-ink-soft">{a.newOrders}</span>
           <span className={`mt-2 block text-4xl font-extrabold tabular-nums sm:text-5xl ${data?.newOrders ? 'text-accent' : ''}`}>{data?.newOrders ?? '…'}</span>
         </Panel>

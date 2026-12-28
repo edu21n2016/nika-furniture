@@ -12,6 +12,8 @@ import { forgetDrafts } from './drafts'
 import { PieceForm } from './PieceForm'
 import { PieceList } from './PieceList'
 import type { Me } from './types'
+import { VideoForm } from './VideoForm'
+import { VideoList } from './VideoList'
 
 function Shell({ me, children }: { me: Me; children: ReactNode }) {
   const a = useAdminText()
@@ -27,6 +29,7 @@ function Shell({ me, children }: { me: Me; children: ReactNode }) {
             {[
               { to: '/admin', label: a.nav.overview, end: true },
               { to: '/admin/furniture', label: a.nav.furniture, end: false },
+              { to: '/admin/videos', label: a.nav.videos, end: false },
             ].map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => `whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[15px] font-semibold transition-colors sm:py-5 ${isActive ? 'border-brand text-ink' : 'border-transparent text-ink-muted hover:text-accent'}`}>
                 {label}
@@ -97,6 +100,9 @@ export default function Admin() {
           <Route path="furniture" element={<PieceList />} />
           <Route path="furniture/new" element={<PieceForm key="new" />} />
           <Route path="furniture/:id" element={<PieceForm key={pathname} />} />
+          <Route path="videos" element={<VideoList />} />
+          <Route path="videos/new" element={<VideoForm key="new" />} />
+          <Route path="videos/:id" element={<VideoForm key={pathname} />} />
           <Route path="orders" element={<Navigate to="/admin" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

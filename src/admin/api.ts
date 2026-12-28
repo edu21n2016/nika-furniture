@@ -1,5 +1,5 @@
 import { shrinkPhoto } from '../lib/shrinkPhoto'
-import type { Me, Overview, Piece, PieceInput, PieceLine, Refusal, Status, StoredFilm, StoredPhoto } from './types'
+import type { Me, Overview, Piece, PieceInput, PieceLine, Refusal, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
 
 /** `out`: not logged in any more. `offline`: no answer. `server`: a fault on our side. The rest are the server's own reasons. */
 export type Trouble = Refusal | 'out' | 'offline' | 'server'
@@ -11,7 +11,7 @@ export class AdminError extends Error {
 }
 export const troubleOf = (error: unknown): Trouble => (error instanceof AdminError ? error.trouble : 'server')
 
-const REASONS: Refusal[] = ['name', 'room', 'photos', 'price', 'offer', 'text', 'film', 'file', 'large', 'full', 'gone', 'many', 'missing', 'changed']
+const REASONS: Refusal[] = ['name', 'room', 'photos', 'price', 'offer', 'text', 'film', 'file', 'large', 'full', 'gone', 'many', 'missing', 'changed', 'link', 'source']
 const reason = (status: number, error?: string): Trouble => (status === 401 || status === 403 ? 'out' : (REASONS.find((entry) => entry === error) ?? (status === 413 ? 'large' : 'server')))
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -44,8 +44,16 @@ export const setStatus = (id: number, status: Status) => call('PUT', `/products/
 export const deletePiece = (id: number) => call('DELETE', `/products/${id}`)
 export const saveOrder = (ids: number[]) => call('PUT', '/products/order', { ids })
 
+export const getAdminVideos = () => call<StoredVideo[]>('GET', '/videos')
+export const getAdminVideo = (id: string) => call<StoredVideo>('GET', `/videos/${encodeURIComponent(id)}`)
+export const changeVideo = (id: string, video: VideoInput & { updatedAt: string }) => call<StoredVideo>('PUT', `/videos/${encodeURIComponent(id)}`, video)
+export const addVideo = (video: VideoInput & { clientId: string }) => call<StoredVideo>('POST', '/videos', video)
+export const setVideoStatus = (id: string, status: Status) => call('PUT', `/videos/${encodeURIComponent(id)}/status`, { status })
+export const deleteVideo = (id: string) => call('DELETE', `/videos/${encodeURIComponent(id)}`)
+export const saveVideoOrder = (ids: string[]) => call('PUT', '/videos/order', { ids })
+
 /** Makes a photo small in the browser and stores it. Large for the piece's page, small for cards. */
-export async function uploadPhoto(file: File): Promise<StoredPhoto> {
+export async function uploadPhoto(file: Blob): Promise<StoredPhoto> {
   const [large, small] = await shrinkPhoto(file, [1600, 800]).catch(() => {
     throw new AdminError('file')
   })

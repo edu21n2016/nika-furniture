@@ -1,15 +1,14 @@
 // What the shop does in the admin. Every route here is behind onlyAdmin (auth.ts).
-import { Hono, type Context } from 'hono'
+import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import type { Me, Overview, Piece, PieceLine, Refusal, StoredFilm, StoredPhoto } from '../src/admin/types'
-import type { Localized } from '../src/data/types'
+import type { Overview, Piece, PieceLine, Refusal, StoredFilm, StoredPhoto } from '../src/admin/types'
+import { clientIdOf, isId, isStatus, no, NOW, sent, textColumns, wholeIn, type Setup } from './adminInput'
+import { videos } from './adminVideos'
 import { onlyAdmin } from './auth'
 import type { Env } from './index'
 import { filmOf, photoOf, textOf, type Row } from './shapes'
 import { file, forget } from './site'
 import { hasRoom, isMp4, keepFilm, keepPhoto, MOST_STORED, photoType, storedBytes } from './storage'
-
-type Setup = { Bindings: Env; Variables: { me: Me } }
 
 const MOST_PHOTO = 3 * 1024 * 1024
 const MOST_FILM = 50 * 1024 * 1024
@@ -17,8 +16,7 @@ const MOST_PHOTOS = 24
 
 export const admin = new Hono<Setup>()
 admin.use(onlyAdmin)
-
-const no = (c: Context<Setup>, error: Refusal, status: 400 | 404 | 409 | 413 | 507 = 400) => c.json({ error }, status)
+admin.route('/videos', videos)
 
 admin.get('/me', (c) => c.json(c.get('me')))
 
@@ -26,8 +24,9 @@ admin.get('/overview', async (c) => {
   const counts = await c.env.DB.prepare(
     `SELECT (SELECT count(*) FROM inquiries WHERE status = 'new') AS newOrders,
             (SELECT count(*) FROM products WHERE status = 'published') AS published,
-            (SELECT count(*) FROM products WHERE status = 'draft') AS drafts`,
-  ).first<Pick<Overview, 'newOrders' | 'published' | 'drafts'>>()
+            (SELECT count(*) FROM products WHERE status = 'draft') AS drafts,
+            (SELECT count(*) FROM videos WHERE status = 'published') AS videos`,
+  ).first<Pick<Overview, 'newOrders' | 'published' | 'drafts' | 'videos'>>()
   return c.json({ ...counts!, storedBytes: await storedBytes(c.env), mostStored: MOST_STORED } satisfies Overview)
 })
 
@@ -94,21 +93,11 @@ admin.get('/products/:id{[0-9]+}', async (c) => {
   return piece ? c.json(piece) : no(c, 'gone', 404)
 })
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
-const wholeIn = (value: unknown, from: number, to: number): value is number => Number.isInteger(value) && (value as number) >= from && (value as number) <= to
-
 /** The columns of a piece from what the admin sent, or the reason why it is not right. Nothing from the browser is trusted. */
-async function checkPiece(env: Env, input: unknown): Promise<{ columns: Record<string, string | number | null>; photoIds: number[] } | Refusal> {
-  if (!isObject(input)) return 'text'
-  const columns: Record<string, string | number | null> = {}
-  for (const field of TEXTS) {
-    const text = input[field] as Partial<Localized> | undefined
-    for (const lang of ['en', 'am'] as const) {
-      const value = text?.[lang] ?? ''
-      if (typeof value !== 'string' || value.length > (field === 'description' ? 3000 : field === 'name' ? 120 : 300)) return 'text'
-      columns[`${field}_${lang}`] = value.trim()
-    }
-  }
+async function checkPiece(env: Env, input: Record<string, unknown>): Promise<{ columns: Record<string, string | number | null>; photoIds: number[] } | Refusal> {
+  const texts = textColumns(input, { name: 120, summary: 300, description: 3000, material: 300, dimensions: 300, finish: 300 })
+  if (!texts) return 'text'
+  const columns: Record<string, string | number | null> = texts
   if (!columns.name_en && !columns.name_am) return 'name'
 
   const { otherNames = '', priceBirr = null, offerPercent = null, tag = null, filmId = null, photoIds = [], status } = input
@@ -116,11 +105,11 @@ async function checkPiece(env: Env, input: unknown): Promise<{ columns: Record<s
   if (priceBirr !== null && !wholeIn(priceBirr, 1, 100_000_000)) return 'price'
   if (offerPercent !== null && !wholeIn(offerPercent, 1, 90)) return 'offer'
   if (tag !== null && tag !== 'new' && tag !== 'limited') return 'text'
-  if (status !== 'draft' && status !== 'published') return 'text'
+  if (!isStatus(status)) return 'text'
   if (Array.isArray(photoIds) && photoIds.length > MOST_PHOTOS) return 'many'
-  if (!Array.isArray(photoIds) || new Set(photoIds).size !== photoIds.length || !photoIds.every((id) => wholeIn(id, 1, 1e12))) return 'photos'
+  if (!Array.isArray(photoIds) || new Set(photoIds).size !== photoIds.length || !photoIds.every(isId)) return 'photos'
   if (status === 'published' && !photoIds.length) return 'photos'
-  if (filmId !== null && !wholeIn(filmId, 1, 1e12)) return 'film'
+  if (filmId !== null && !isId(filmId)) return 'film'
 
   const [room, photos, film] = (
     await env.DB.batch<Row>([
@@ -160,8 +149,6 @@ async function newSlug(env: Env, name: string) {
   return `${plain}-${number}`
 }
 
-const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
-
 type Checked = Exclude<Awaited<ReturnType<typeof checkPiece>>, string>
 
 /** Writes a changed piece. With `seen`, only when nobody changed it since then; the answer tells whether it was written. */
@@ -190,10 +177,10 @@ async function addPiece(env: Env, { columns, photoIds }: Checked, clientId: stri
 }
 
 admin.post('/products', async (c) => {
-  const input = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
+  const input = await sent(c)
   const checked = await checkPiece(c.env, input)
   if (typeof checked === 'string') return no(c, checked)
-  const clientId = typeof input.clientId === 'string' && /^[0-9a-f-]{36}$/.test(input.clientId) ? (input.clientId as string) : null
+  const clientId = clientIdOf(input.clientId)
   const save = async () => {
     // The phone did not hear our first answer and sends the piece again, perhaps with more text by now.
     const known = clientId && (await c.env.DB.prepare('SELECT id FROM products WHERE client_id = ?').bind(clientId).first<number>('id'))
@@ -211,7 +198,7 @@ admin.put('/products/:id{[0-9]+}', async (c) => {
   const id = Number(c.req.param('id'))
   const slug = await c.env.DB.prepare('SELECT slug FROM products WHERE id = ?').bind(id).first<string>('slug')
   if (!slug) return no(c, 'gone', 404)
-  const input = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>)
+  const input = await sent(c)
   const checked = await checkPiece(c.env, input)
   if (typeof checked === 'string') return no(c, checked)
   // Without this, the last of two people to save would wipe the work of the other.
@@ -222,8 +209,8 @@ admin.put('/products/:id{[0-9]+}', async (c) => {
 
 admin.put('/products/:id{[0-9]+}/status', async (c) => {
   const id = Number(c.req.param('id'))
-  const { status } = await c.req.json<{ status?: string }>().catch(() => ({ status: undefined }))
-  if (status !== 'draft' && status !== 'published') return no(c, 'text')
+  const { status } = await sent(c)
+  if (!isStatus(status)) return no(c, 'text')
   const piece = await c.env.DB.prepare('SELECT slug, EXISTS (SELECT 1 FROM product_photos WHERE product_id = products.id) AS photos FROM products WHERE id = ?').bind(id).first<Row>()
   if (!piece) return no(c, 'gone', 404)
   if (status === 'published' && !piece.photos) return no(c, 'photos')
@@ -242,8 +229,8 @@ admin.delete('/products/:id{[0-9]+}', async (c) => {
 
 /** All pieces in their new order. */
 admin.put('/products/order', async (c) => {
-  const { ids } = await c.req.json<{ ids?: unknown }>().catch(() => ({ ids: undefined }))
-  if (!Array.isArray(ids) || !ids.every((id) => wholeIn(id, 1, 1e12))) return no(c, 'text')
+  const { ids } = await sent(c)
+  if (!Array.isArray(ids) || !ids.every(isId)) return no(c, 'text')
   await c.env.DB.prepare('UPDATE products SET sort = place.key FROM json_each(?) AS place WHERE products.id = place.value').bind(JSON.stringify(ids)).run()
   await forget(c)
   return c.json({ ok: true })

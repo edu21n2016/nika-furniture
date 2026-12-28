@@ -136,7 +136,8 @@ site.get('/videos', (c) => {
         ...(src && { src }),
         ...(row.tiktok_url && { tiktokUrl: row.tiktok_url }),
         ...(poster && { poster }),
-        ...(row.film_width && row.film_height && { width: row.film_width, height: row.film_height }),
+        // A film that is only on TikTok hangs in the shape of its cover.
+        ...(row.film_width && row.film_height ? { width: row.film_width, height: row.film_height } : !src && poster?.width && { width: poster.width, height: poster.height }),
         ...(row.duration && { duration: row.duration }),
         ...(row.product && { productSlug: row.product }),
       }

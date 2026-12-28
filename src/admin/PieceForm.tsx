@@ -1,20 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Film, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { getRooms } from '../data/api'
 import type { ProductTag } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { useLanguage } from '../i18n'
-import { addPiece, changePiece, deletePiece, getPiece, troubleOf, uploadFilm, type Trouble } from './api'
-import { keepDraft, readDraft } from './drafts'
-import { LogInAgain } from './LogInAgain'
-import { Panel, StatusMark, Tick, TwoLanguages, useAdminText, Wrong } from './parts'
+import { addPiece, changePiece, deletePiece, getPiece, troubleOf, type Trouble } from './api'
+import { useDraft } from './drafts'
+import { FilmPicker } from './FilmPicker'
+import { DeleteButton, FormTop, SaveBar, showField, type Saving } from './formParts'
+import type { Saved } from './listParts'
+import { Panel, Tick, TwoLanguages, useAdminText, Wrong } from './parts'
 import { PhotoPicker, type Uploading } from './PhotoPicker'
-import type { Saved } from './PieceList'
 import type { Piece, PieceInput, Status, StoredFilm, StoredPhoto } from './types'
 import { useLoad } from './useLoad'
 
-export type Form = Omit<PieceInput, 'photoIds' | 'filmId' | 'status' | 'priceBirr' | 'offerPercent'> & { price: string; offer: string; photos: StoredPhoto[]; film: StoredFilm | null }
+type Form = Omit<PieceInput, 'photoIds' | 'filmId' | 'status' | 'priceBirr' | 'offerPercent'> & { price: string; offer: string; photos: StoredPhoto[]; film: StoredFilm | null }
 
 const both = () => ({ en: '', am: '' })
 const EMPTY: Form = { room: '', name: both(), summary: both(), description: both(), material: both(), dimensions: both(), finish: both(), otherNames: '', price: '', offer: '', tag: null, featured: false, madeToOrder: true, photos: [], film: null }
@@ -31,55 +31,29 @@ export function PieceForm() {
   const { data: piece, problem } = useLoad<Piece | null>(() => (id === 'new' ? Promise.resolve(null) : getPiece(Number(id) || 0)))
   if (problem) return problem
   if (piece === undefined) return <div className="skeleton h-[60vh] rounded-[6px]" aria-hidden="true" />
-  return <Fields id={id} piece={piece} />
+  return <Fields id={id} opened={piece} />
 }
 
-function Fields({ id, piece: opened }: { id: string; piece: Piece | null }) {
+function Fields({ id, opened }: { id: string; opened: Piece | null }) {
   const a = useAdminText()
   const { pick } = useLanguage()
   const navigate = useNavigate()
   const { data: rooms } = useApi(getRooms)
-  /** The piece as the server has it. Newer than `opened` when somebody else changed it meanwhile. */
-  const [piece, setPiece] = useState(opened)
-  const start = piece ? toForm(piece) : EMPTY
-  const [kept] = useState(() => readDraft(id))
-  const [draft] = useState(() => ({ at: kept?.at ?? Date.now(), clientId: kept?.clientId ?? crypto.randomUUID() }))
-  const [form, setForm] = useState<Form>(() => kept?.form ?? start)
-  const updatedAt = piece?.updatedAt ?? ''
-  const [note, setNote] = useState<'restored' | 'changed' | null>(kept && (kept.updatedAt === updatedAt ? 'restored' : 'changed'))
+  const { stored: piece, form, setForm, note, updatedAt, clientId, startOver, done, meet } = useDraft(`piece-${id}`, opened, toForm, EMPTY)
   const [uploading, setUploading] = useState<Uploading>(null)
-  const [filmPart, setFilmPart] = useState<number | null>(null)
+  const [filmBusy, setFilmBusy] = useState(false)
   const [photoTrouble, setPhotoTrouble] = useState<Trouble | null>(null)
-  const [filmTrouble, setFilmTrouble] = useState<Trouble | null>(null)
   const [trouble, setTrouble] = useState<Trouble | null>(null)
-  const [saving, setSaving] = useState<Status | 'delete' | null>(null)
-  const [sure, setSure] = useState(false)
+  const [saving, setSaving] = useState<Saving>(null)
   const status: Status = piece?.status ?? 'draft'
-
-  // Not on the first showing: a piece that was only looked at has nothing to keep.
-  const first = useRef(form)
-  useEffect(() => {
-    if (form !== first.current) keepDraft(id, { form, updatedAt, ...draft })
-  }, [form, id, updatedAt, draft])
 
   const set = <K extends keyof Form>(field: K, value: Form[K]) => {
     setForm((now) => ({ ...now, [field]: value }))
     setTrouble(null)
   }
-  const startOver = () => {
-    first.current = start
-    setForm(start)
-    keepDraft(id, null)
-    setNote(null)
-    setTrouble(null)
-  }
-
   const fail = (what: Trouble) => {
     setTrouble(what)
-    const place = { name: 'piece-name-en', room: 'piece-room', photos: 'piece-photos', price: 'piece-price', offer: 'piece-offer' }[what as string]
-    const element = place ? document.getElementById(place) : null
-    element?.focus({ preventScroll: true })
-    element?.scrollIntoView({ block: 'center' })
+    showField({ name: 'piece-name-en', room: 'piece-room', photos: 'piece-photos', price: 'piece-price', offer: 'piece-offer' }[what as string])
   }
 
   const save = async (next: Status) => {
@@ -93,18 +67,13 @@ function Fields({ id, piece: opened }: { id: string; piece: Piece | null }) {
     setTrouble(null)
     try {
       const input = { ...texts, priceBirr: price ? Number(price) : null, offerPercent: percent, photoIds: photos.map((photo) => photo.id), filmId: film?.id ?? null, status: next }
-      const saved = piece ? await changePiece(piece.id, { ...input, updatedAt }) : await addPiece({ ...input, clientId: draft.clientId })
-      keepDraft(id, null)
-      navigate('/admin/furniture', { state: { note: next === 'published' ? 'savedPublished' : 'savedDraft', slug: saved.slug } satisfies Saved })
+      const saved = piece ? await changePiece(piece.id, { ...input, updatedAt }) : await addPiece({ ...input, clientId })
+      done()
+      navigate('/admin/furniture', { state: { note: next === 'published' ? 'savedPublished' : 'savedDraft', to: `/showroom/${saved.slug}` } satisfies Saved })
     } catch (error) {
       const what = troubleOf(error)
       const newer = what === 'changed' && piece ? await getPiece(piece.id).catch(() => null) : null
-      if (newer) {
-        // Shown once. Saving again is then a choice.
-        setPiece(newer)
-        setNote('changed')
-        window.scrollTo({ top: 0, behavior: 'instant' })
-      }
+      if (newer) meet(newer)
       fail(what)
       setSaving(null)
     }
@@ -115,49 +84,32 @@ function Fields({ id, piece: opened }: { id: string; piece: Piece | null }) {
     setSaving('delete')
     try {
       await deletePiece(piece.id)
-      keepDraft(id, null)
+      done()
       navigate('/admin/furniture', { state: { note: 'deleted' } satisfies Saved })
     } catch (error) {
       setTrouble(troubleOf(error))
       setSaving(null)
     }
   }
-  const addFilm = async (file?: File) => {
-    if (!file) return
-    setFilmTrouble(null)
-    setFilmPart(0)
-    try {
-      const film = await uploadFilm(file, setFilmPart)
-      setForm((now) => ({ ...now, film }))
-    } catch (error) {
-      setFilmTrouble(troubleOf(error))
-    }
-    setFilmPart(null)
-  }
-
   const price = Number(form.price)
   const offer = Number(form.offer)
   const visitorPrice = price && offer >= 1 && offer <= 90 ? Math.round(price * (1 - offer / 100)) : price
-  const waiting = Boolean(uploading) || filmPart !== null
+  const waiting = Boolean(uploading) || filmBusy
   const text = (field: 'name' | 'summary' | 'description' | 'material' | 'dimensions' | 'finish') => ({ id: `piece-${field}`, value: form[field], onChange: (value: Form[typeof field]) => set(field, value) })
 
   return (
     <div>
-      <Link to="/admin/furniture" className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-[15px] font-semibold text-ink-soft hover:text-accent">
-        <ArrowLeft size={18} /> {a.back}
-      </Link>
-      <div className="mb-5 mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <h1 className="h-display text-2xl sm:text-4xl">{piece ? pick(piece.name) || a.editPiece : a.newPiece}</h1>
-        {piece && <StatusMark status={status} />}
-      </div>
-      {note && (
-        <p role="status" className="mb-5 flex flex-wrap items-center gap-x-4 rounded-[6px] border-l-4 border-brand bg-card px-4 py-1.5 font-medium">
-          <span className="py-2">{note === 'changed' ? a.changedNote : a.restored}</span>
-          <button type="button" onClick={startOver} className="min-h-11 font-semibold text-accent underline underline-offset-4">
-            {note === 'changed' ? a.takeNew : a.startOver}
-          </button>
-        </p>
-      )}
+      <FormTop
+        to="/admin/furniture"
+        back={a.back}
+        title={piece ? pick(piece.name) : a.newPiece}
+        status={piece?.status}
+        note={note}
+        onStartOver={() => {
+          startOver()
+          setTrouble(null)
+        }}
+      />
 
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="grid gap-4 sm:gap-5">
@@ -267,68 +219,15 @@ function Fields({ id, piece: opened }: { id: string; piece: Piece | null }) {
               <div>
                 <p className="mb-1 font-semibold">{a.film}</p>
                 <p className="mb-3 text-sm text-ink-muted">{a.filmLead}</p>
-                {form.film ? (
-                  <div className="flex flex-wrap items-end gap-3">
-                    <video src={form.film.src} controls playsInline preload="metadata" className="max-h-56 rounded-[4px] bg-black" />
-                    <button type="button" onClick={() => set('film', null)} className="btn btn-outline btn-sm">
-                      <Trash2 size={16} /> {a.remove}
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <input id="piece-film" type="file" accept="video/mp4" disabled={filmPart !== null} className="peer sr-only" aria-label={a.addFilm} onChange={(event) => {
-                      void addFilm(event.target.files?.[0])
-                      event.target.value = ''
-                    }} />
-                    <label htmlFor="piece-film" className={`btn btn-outline ${filmPart !== null ? 'pointer-events-none opacity-70' : 'cursor-pointer'} peer-focus-visible:ring-2 peer-focus-visible:ring-accent`}>
-                      <Film size={18} /> <span role="status">{filmPart === null ? a.addFilm : a.filmUploading(Math.round(filmPart * 100))}</span>
-                    </label>
-                  </>
-                )}
-                <Wrong>{filmTrouble && a.trouble[filmTrouble]}</Wrong>
+                <FilmPicker id="piece-film" film={form.film} onChange={(film) => set('film', film)} onBusy={setFilmBusy} />
               </div>
             </div>
           </Panel>
 
-          {piece && (
-            <div className="px-1 py-2">
-              {sure ? (
-                <div className="flex flex-wrap items-center gap-3">
-                  <p className="w-full font-semibold sm:w-auto">{a.deleteSure}</p>
-                  <button type="button" disabled={Boolean(saving)} onClick={() => void remove()} className="btn btn-primary btn-sm">
-                    {a.deleteYes}
-                  </button>
-                  <button type="button" autoFocus onClick={() => setSure(false)} className="btn btn-outline btn-sm">
-                    {a.cancel}
-                  </button>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setSure(true)} className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline">
-                  <Trash2 size={18} /> {a.delete}
-                </button>
-              )}
-            </div>
-          )}
+          {piece && <DeleteButton label={a.delete} question={a.deleteSure} busy={Boolean(saving)} onDelete={() => void remove()} />}
         </div>
       </div>
-
-      {trouble === 'out' && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-night/70 p-4">
-          <LogInAgain />
-        </div>
-      )}
-      <div className="save-bar">
-        <Wrong>{trouble && !['name', 'room', 'photos', 'price', 'offer', 'out'].includes(trouble) && a.trouble[trouble]}</Wrong>
-        <button type="button" disabled={waiting || Boolean(saving)} onClick={() => void save('draft')} className="btn btn-outline">
-          {saving === 'draft' ? a.saving : status === 'published' ? a.hideSave : a.saveDraft}
-        </button>
-        <button type="button" disabled={waiting || Boolean(saving)} onClick={() => void save('published')} title={waiting ? a.waitUpload : undefined} className="btn btn-primary">
-          {saving === 'published' ? a.saving : status === 'published' ? a.save : a.publish}
-        </button>
-      </div>
-      <span className="sr-only" role="status">
-        {waiting && a.waitUpload}
-      </span>
+      <SaveBar status={status} saving={saving} waiting={waiting} trouble={trouble} shown={['name', 'room', 'photos', 'price', 'offer']} onSave={(next) => void save(next)} />
     </div>
   )
 }

@@ -92,7 +92,7 @@ test('only a true and fresh login gets in', async () => {
   }
   const unsigned = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${good.split('.')[1]}.`
   for (const [what, jwt] of [...Object.entries(wrong), ['not signed', unsigned]]) {
-    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/nothing']]) {
+    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/nothing']]) {
       assert.equal((await call(method, path, method === 'POST' ? {} : undefined, { jwt })).status, 401, `${what}: ${method} ${path}`)
     }
   }
@@ -240,6 +240,59 @@ test('films can be played in parts', async () => {
   assert.deepEqual(await part('bytes=0-1'), [206, `bytes 0-1/${size}`, bytes.subarray(0, 2)])
   assert.deepEqual(await part(`bytes=${size - 5}-`), [206, `bytes ${size - 5}-${size - 1}/${size}`, bytes.subarray(-5)])
   assert.deepEqual(await part('bytes=-7'), [206, `bytes ${size - 7}-${size - 1}/${size}`, bytes.subarray(-7)])
+})
+
+const clip = (more = {}) => ({ title: both('New film', 'አዲስ ፊልም'), caption: both(''), kind: 'workshop', filmId: null, posterId: null, tiktokUrl: '', duration: '', productId: null, status: 'draft', ...more })
+
+test('a video from draft to the site, changed, hidden and deleted', async () => {
+  const old = await get('/videos')
+  const film = (await call('POST', '/films?width=540&height=960', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
+  const poster = (await upload()).body
+  const product = (await call('GET', '/products')).body.find((item) => item.status === 'published')
+  const clientId = crypto.randomUUID()
+  const input = clip({ filmId: film.id, posterId: poster.id, duration: '0:08', productId: product.id, clientId })
+  const made = await call('POST', '/videos', input)
+  assert.equal(made.status, 201)
+  await call('POST', '/videos', input) // the first answer was lost
+  assert.equal((await call('GET', '/videos')).body.length, old.length + 1)
+  assert.equal((await get('/videos')).length, old.length)
+
+  const { id } = made.body
+  assert.equal((await call('PUT', `/videos/${id}/status`, { status: 'published' })).status, 200)
+  const now = await get('/videos')
+  assert.equal(now.length, old.length + 1) // the older ones stay
+  assert.deepEqual([now[0].id, now[0].src, now[0].width, now[0].height, now[0].productSlug, now[0].duration], [id, film.src, 540, 960, product.slug, '0:08'])
+
+  assert.equal((await call('PUT', `/videos/${id}`, clip({ updatedAt: made.body.updatedAt }))).body.error, 'changed')
+  const { updatedAt } = (await call('GET', `/videos/${id}`)).body
+  const changed = await call('PUT', `/videos/${id}`, clip({ status: 'published', tiktokUrl: 'https://vm.tiktok.com/ZMabc/?_r=1&u=2', posterId: poster.id, updatedAt }))
+  assert.equal(changed.body.tiktokUrl, 'https://vm.tiktok.com/ZMabc/')
+  const [linked] = await get('/videos')
+  assert.deepEqual([linked.src, linked.tiktokUrl, linked.width], [undefined, 'https://vm.tiktok.com/ZMabc/', 1200])
+
+  const ids = (await call('GET', '/videos')).body.map((video) => video.id).reverse()
+  assert.equal((await call('PUT', '/videos/order', { ids })).status, 200)
+  assert.deepEqual((await get('/videos')).map((video) => video.id), ids)
+  await call('PUT', `/videos/${id}/status`, { status: 'draft' })
+  assert.equal((await get('/videos')).length, old.length)
+  assert.equal((await call('DELETE', `/videos/${id}`)).status, 200)
+  assert.equal((await call('GET', `/videos/${id}`)).status, 404)
+  assert.equal((await call('PUT', `/videos/${id}`, clip({ updatedAt }))).status, 404)
+})
+
+test('wrong videos are refused with the reason', async () => {
+  const photo = (await upload()).body
+  const links = ['http://www.tiktok.com/@a/video/1', 'https://tiktok.com.evil.com/x', 'https://eviltiktok.com/x', 'https://www.tiktok.com@evil.com/x', 'javascript:alert(1)', 'https://www.tiktok.com/', 5]
+  const wrong = [
+    ['name', { title: both('') }], ['text', { title: both('a'.repeat(121)) }], ['text', { kind: 'party' }], ['text', { duration: '<b>' }], ['text', { status: 'online' }],
+    ['source', { status: 'published' }], ['missing', { filmId: photo.id }], ['missing', { posterId: 999999 }], ['missing', { filmId: 'x' }],
+    ...links.map((tiktokUrl) => ['link', { tiktokUrl }]),
+  ]
+  for (const [reason, change] of wrong) {
+    const answer = await call('POST', '/videos', clip(change))
+    assert.deepEqual([answer.status, answer.body.error], [400, reason], JSON.stringify(change))
+  }
+  assert.equal((await call('POST', '/videos', clip({ productId: 999999, title: both('Piece is gone') }))).body.productId, null)
 })
 
 test('a full storage takes nothing more', async () => {
