@@ -19,6 +19,7 @@ import { useChatAside } from '../hooks/useChatAside'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSite } from '../hooks/useSite'
 import { mapLink } from '../lib/contact'
+import { HOME_PLACES } from '../lib/homePlaces'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
@@ -54,17 +55,14 @@ const SIDE_PLACES: Record<number, string[]> = {
 }
 const LEAD_PLACES: Record<number, string> = { 0: 'lg:col-span-3', 1: 'lg:col-span-2 lg:col-start-1' }
 
-/** Most pieces in this section. The first featured piece is the main one. */
-const FEATURED_MAX = 9
-
 /**
  * The main piece under a picture lamp in the middle, with up to four at both sides. When the shop
- * features more, the rest stand in a row below, never one alone. Any number from 1 to 9 fills the section.
+ * allows more places (HOME_PLACES), the rest stand in a row below, never one alone. Any number from 1 to 9 fills the section.
  */
 function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
   const { t, pick } = useLanguage()
   const ref = useReveal<HTMLDivElement>()
-  const [lead, ...rest] = products.filter((product) => product.featured).slice(0, FEATURED_MAX)
+  const [lead, ...rest] = products.filter((product) => product.featured).sort((one, two) => (one.homePlace ?? 0) - (two.homePlace ?? 0)).slice(0, HOME_PLACES)
   if (!lead) return null
   const sideCount = rest.length <= 4 ? rest.length : rest.length === 5 ? 2 : 4
   const side = rest.slice(0, sideCount)

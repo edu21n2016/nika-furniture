@@ -92,7 +92,7 @@ test('only a true and fresh login gets in', async () => {
   }
   const unsigned = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${good.split('.')[1]}.`
   for (const [what, jwt] of [...Object.entries(wrong), ['not signed', unsigned]]) {
-    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/nothing']]) {
+    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/nothing']]) {
       assert.equal((await call(method, path, method === 'POST' ? {} : undefined, { jwt })).status, 401, `${what}: ${method} ${path}`)
     }
   }
@@ -293,6 +293,118 @@ test('wrong videos are refused with the reason', async () => {
     assert.deepEqual([answer.status, answer.body.error], [400, reason], JSON.stringify(change))
   }
   assert.equal((await call('POST', '/videos', clip({ productId: 999999, title: both('Piece is gone') }))).body.productId, null)
+})
+
+test('an order from the website is read, marked and deleted', async () => {
+  const send = async (fields, photo) => {
+    const form = new FormData()
+    for (const [name, value] of Object.entries({ lang: 'am', ...fields })) form.append(name, value)
+    if (photo) form.append('photo', photo)
+    assert.equal((await fetch(`${base}/api/inquiries`, { method: 'POST', body: form, headers: { 'Sec-Fetch-Site': 'same-origin' } })).status, 201)
+  }
+  const [product] = await get('/products')
+  await send({ name: 'አበበ', phone: '0911 22 33 44', room: 'dining', productSlug: product.slug, size: '200 cm', message: '<b>Hello</b>\nTwo lines' }, image())
+  await send({ name: 'Sara', phone: '+251 912 000 000', message: 'Only words' })
+  const { body } = await call('GET', '/orders')
+  assert.deepEqual(body.counts, { new: 2, contacted: 0, closed: 0 })
+  const [second, first] = body.orders
+  assert.deepEqual([second.name, second.room, second.piece, second.hasPhoto], ['Sara', null, null, false])
+  assert.deepEqual([first.name, first.phone, first.size, first.message, first.lang, first.status], ['አበበ', '0911 22 33 44', '200 cm', '<b>Hello</b>\r\nTwo lines', 'am', 'new'])
+  assert.deepEqual([first.piece, first.room.en], [{ slug: product.slug, name: product.name }, 'Dining'])
+  const photo = await fetch(`${base}/api/admin/orders/${first.id}/photo`, { headers: { 'Cf-Access-Jwt-Assertion': good } })
+  assert.deepEqual([photo.status, photo.headers.get('content-type'), photo.headers.get('cache-control')], [200, 'image/webp', 'no-store'])
+  assert.equal((await photo.arrayBuffer()).byteLength, (await image().arrayBuffer()).byteLength)
+  assert.equal((await fetch(`${base}/api/admin/orders/${first.id}/photo`)).status, 401)
+  assert.equal((await call('GET', `/orders/${second.id}/photo`)).status, 404)
+
+  assert.equal((await call('PUT', `/orders/${first.id}`, { status: 'contacted' })).status, 200)
+  assert.equal((await call('PUT', `/orders/${first.id}`, { note: ' Comes on Monday ' })).status, 200)
+  for (const wrong of [{ status: 'lost' }, { note: 5 }, { note: 'a'.repeat(1001) }]) assert.equal((await call('PUT', `/orders/${first.id}`, wrong)).status, 400)
+  const contacted = (await call('GET', '/orders?status=contacted')).body
+  assert.deepEqual([contacted.orders.length, contacted.orders[0].note, contacted.orders[0].status], [1, 'Comes on Monday', 'contacted'])
+  assert.equal((await call('GET', `/orders?before=${second.id}`)).body.orders[0].id, first.id)
+
+  for (const { id } of body.orders) assert.equal((await call('DELETE', `/orders/${id}`)).status, 200)
+  assert.equal((await call('GET', `/orders/${first.id}/photo`)).status, 404)
+  assert.equal((await call('PUT', `/orders/${first.id}`, { status: 'new' })).status, 404)
+})
+
+test('long order lists come a page at a time', async () => {
+  sql(`INSERT INTO inquiries (name, phone, lang, message, told_at) VALUES ${Array.from({ length: 45 }, (_, index) => `('Page ${index}', '0911000000', 'en', 'x', 'before')`).join(', ')}`)
+  const seen = []
+  let page
+  do {
+    page = (await call('GET', `/orders${seen.length ? `?before=${seen.at(-1)}` : ''}`)).body
+    seen.push(...page.orders.map(({ id }) => id))
+  } while (page.more)
+  assert.equal(seen.length, 45)
+  assert.equal(new Set(seen).size, 45)
+  sql("DELETE FROM inquiries WHERE name LIKE 'Page %'")
+})
+
+test('the home page always has five pieces: a new one comes first and the last one leaves', async () => {
+  const onHome = async () => (await call('GET', '/home')).body.pieces.map(({ id }) => id)
+  const seenByVisitors = async () => (await get('/products')).filter((item) => item.featured).sort((a, b) => (a.homePlace ?? 0) - (b.homePlace ?? 0)).slice(0, 5).map((item) => item.slug)
+  const slugOf = async (id) => (await call('GET', `/products/${id}`)).body.slug
+  const before = await onHome()
+  assert.equal(before.length, 5)
+  const photo = (await upload()).body
+  const made = (await call('POST', '/products', piece({ name: both('For home'), photoIds: [photo.id], featured: true, status: 'published' }))).body
+  assert.deepEqual(await onHome(), [made.id, ...before.slice(0, 4)])
+  assert.equal((await fetch(`${base}/api/products/${await slugOf(before[4])}`)).status, 200) // still in the Showroom
+  assert.equal((await seenByVisitors())[0], made.slug)
+
+  const order = [before[1], before[4], made.id, before[0], before[2]]
+  assert.equal((await call('PUT', '/home/pieces', { ids: order })).status, 200)
+  assert.deepEqual(await onHome(), order)
+  assert.deepEqual(await seenByVisitors(), await Promise.all(order.map(slugOf)))
+  for (const ids of [[1, 1], ['x'], [1, 2, 3, 4, 5, 6], 'x']) assert.equal((await call('PUT', '/home/pieces', { ids })).status, 400)
+  assert.equal((await call('PUT', '/home/pieces', { ids: [999999] })).status, 404)
+  // Hidden: it leaves. Shown again: it comes back to the front.
+  await call('PUT', `/products/${made.id}/status`, { status: 'draft' })
+  assert.equal((await onHome()).length, 4)
+  await call('PUT', `/products/${made.id}/status`, { status: 'published' })
+  assert.equal((await onHome())[0], made.id)
+  await call('DELETE', `/products/${made.id}`)
+})
+
+test('photos and words of the rooms and the slideshow', async () => {
+  const { rooms, slides } = (await call('GET', '/home')).body
+  const photo = (await upload()).body
+  const film = (await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
+  await get('/rooms')
+  await get('/hero')
+  const room = { name: both('Dining rooms', 'ምግብ ቤት'), tagline: both('Sit down'), coverId: photo.id, topId: rooms[0].top?.id ?? null }
+  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, room)).status, 200)
+  const [shown] = await get('/rooms')
+  assert.deepEqual([shown.name.en, shown.cover.src], ['Dining rooms', photo.src])
+  assert.equal((await get('/rooms')).length, rooms.length)
+  assert.equal((await call('PUT', `/home/slides/${slides[0].id}`, { title: both('New title'), lead: both(''), photoId: photo.id })).status, 200)
+  assert.deepEqual([(await get('/hero'))[0].title.en, (await get('/hero'))[0].photo.src], ['New title', photo.src])
+  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, { ...room, name: both('') })).body.error, 'name')
+  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, { ...room, coverId: film.id })).body.error, 'missing')
+  assert.equal((await call('PUT', '/home/slides/none', { title: both('x'), lead: both(''), photoId: photo.id })).status, 404)
+})
+
+test('the shop details', async () => {
+  const old = (await call('GET', '/settings')).body
+  const before = await get('/settings')
+  // Saving without a change must not change the site.
+  assert.equal((await call('PUT', '/settings', old)).status, 200)
+  assert.deepEqual(await get('/settings'), before)
+  const next = { ...old, phone: '0911 22 33 44', whatsapp: '0922334455', telegram: 'https://t.me/new_shop', facebook: '', tiktok: 'https://www.tiktok.com/@shop?_t=abc', address: both('Bole', 'ቦሌ'), mapQuery: '9.01, 38.76', days: [0, 6, 1], from: 13, to: 20.5 }
+  assert.equal((await call('PUT', '/settings', next)).status, 200)
+  const now = await get('/settings')
+  assert.deepEqual(now.phone, { display: '0911 22 33 44', tel: '+251911223344' })
+  assert.deepEqual([now.whatsapp, now.telegram, now.socials.facebook, now.socials.tiktok], ['251922334455', 'new_shop', '', 'https://www.tiktok.com/@shop'])
+  assert.deepEqual(now.hours, { en: 'Monday, Saturday, Sunday, 1:00 PM – 8:30 PM', am: 'ሰኞ፣ ቅዳሜ፣ እሑድ፣ ከቀኑ 7:00 – ምሽት 2:30' })
+  const wrong = [
+    ['phone', { phone: '' }], ['phone', { phone: '12' }], ['whatsapp', { whatsapp: 'abc' }], ['telegram', { telegram: 'a b' }], ['email', { email: 'x@y' }], ['email', { email: 'a@b.com?bcc=evil@x.com' }],
+    ['social', { tiktok: 'javascript:alert(1)' }], ['social', { instagram: 'https://evil.com/instagram.com' }], ['address', { address: both('') }], ['hours', { days: [] }], ['hours', { days: [7] }], ['hours', { from: 20, to: 8 }],
+  ]
+  for (const [reason, change] of wrong) assert.equal((await call('PUT', '/settings', { ...next, ...change })).body.error, reason, JSON.stringify(change))
+  assert.deepEqual(await get('/settings'), now)
+  await call('PUT', '/settings', old)
 })
 
 test('a full storage takes nothing more', async () => {

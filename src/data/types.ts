@@ -50,6 +50,8 @@ export type Product = {
   priceBirr?: number
   /** Shown under featured pieces on the home page. */
   featured?: boolean
+  /** Its place on the home page, smallest first. */
+  homePlace?: number
   /** Limited-time discount, e.g. { percent: 15 }. */
   offer?: { percent: number }
   /** Can be made to other sizes / finishes on request. */

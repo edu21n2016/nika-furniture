@@ -1,22 +1,34 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ExternalLink, LogOut } from 'lucide-react'
 import { CrashGuard } from '../components/CrashGuard'
 import { LanguageSwitch, ThemeSwitch } from '../components/Header'
 import { NotFound } from '../pages/NotFound'
 import { getMe, troubleOf, type Trouble } from './api'
+import { HomePage } from './HomePage'
+import { HomePhotoForm } from './HomePhotoForm'
 import { LogInAgain } from './LogInAgain'
+import { OrdersPage } from './OrdersPage'
 import { OverviewPage } from './OverviewPage'
 import { useAdminText } from './parts'
 import { forgetDrafts } from './drafts'
 import { PieceForm } from './PieceForm'
 import { PieceList } from './PieceList'
+import { ShopForm } from './ShopForm'
 import type { Me } from './types'
 import { VideoForm } from './VideoForm'
 import { VideoList } from './VideoList'
 
 function Shell({ me, children }: { me: Me; children: ReactNode }) {
   const a = useAdminText()
+  const { pathname } = useLocation()
+  const tabsRef = useRef<HTMLElement>(null)
+  // On phones the tabs slide sideways: the open one is always in view.
+  useEffect(() => {
+    const tabs = tabsRef.current
+    const open = tabs?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (tabs && open) tabs.scrollLeft += open.getBoundingClientRect().left - tabs.getBoundingClientRect().left - (tabs.clientWidth - open.offsetWidth) / 2
+  }, [pathname, a])
   const small = 'inline-flex h-11 items-center gap-2 rounded-ui px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-mist hover:text-accent'
   return (
     <div className="flex min-h-svh flex-col bg-mist">
@@ -25,20 +37,23 @@ function Shell({ me, children }: { me: Me; children: ReactNode }) {
           <Link to="/admin" className="flex items-center py-2.5" aria-label={a.title}>
             <img src="/media/logo-mark.webp" alt="" width={56} height={48} className="logo-mark h-10 w-auto" />
           </Link>
-          <nav aria-label={a.title} className="order-last -mx-4 flex w-screen gap-1 overflow-x-auto border-t border-ink/10 px-3 sm:order-none sm:mx-0 sm:w-auto sm:border-0 sm:px-0">
+          <nav ref={tabsRef} aria-label={a.title} className="order-last -mx-4 flex w-screen gap-1 overflow-x-auto border-t border-ink/10 px-3 [scrollbar-width:none] sm:-mx-6 lg:order-none lg:mx-0 lg:w-auto lg:border-0 lg:px-0">
             {[
               { to: '/admin', label: a.nav.overview, end: true },
+              { to: '/admin/orders', label: a.nav.orders, end: false },
               { to: '/admin/furniture', label: a.nav.furniture, end: false },
               { to: '/admin/videos', label: a.nav.videos, end: false },
+              { to: '/admin/home', label: a.nav.home, end: false },
+              { to: '/admin/shop', label: a.nav.shop, end: false },
             ].map(({ to, label, end }) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => `whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[15px] font-semibold transition-colors sm:py-5 ${isActive ? 'border-brand text-ink' : 'border-transparent text-ink-muted hover:text-accent'}`}>
+              <NavLink key={to} to={to} end={end} className={({ isActive }) => `whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[15px] font-semibold transition-colors lg:py-5 ${isActive ? 'border-brand text-ink' : 'border-transparent text-ink-muted hover:text-accent'}`}>
                 {label}
               </NavLink>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <a href="/" target="_blank" rel="noreferrer" className={small} title={a.viewSite} aria-label={a.viewSite}>
-              <ExternalLink size={18} /> <span className="max-lg:hidden">{a.viewSite}</span>
+              <ExternalLink size={18} /> <span className="hidden sm:max-lg:inline">{a.viewSite}</span>
             </a>
             <ThemeSwitch />
             <LanguageSwitch />
@@ -103,7 +118,11 @@ export default function Admin() {
           <Route path="videos" element={<VideoList />} />
           <Route path="videos/new" element={<VideoForm key="new" />} />
           <Route path="videos/:id" element={<VideoForm key={pathname} />} />
-          <Route path="orders" element={<Navigate to="/admin" replace />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="home" element={<HomePage />} />
+          <Route path="home/rooms/:id" element={<HomePhotoForm key={pathname} kind="room" />} />
+          <Route path="home/slides/:id" element={<HomePhotoForm key={pathname} kind="slide" />} />
+          <Route path="shop" element={<ShopForm />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </CrashGuard>

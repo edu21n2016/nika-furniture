@@ -4,9 +4,9 @@ import { Film, Plus } from 'lucide-react'
 import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { getAdminVideos, saveVideoOrder, setVideoStatus, troubleOf, type Trouble } from './api'
-import { MoreButton, OrderButton, SavedNote, ShowButton, Thumb, Waiting } from './listParts'
+import { MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
-import { StatusMark, useAdminText, Wrong } from './parts'
+import { useAdminText, Wrong } from './parts'
 import type { Status, StoredVideo } from './types'
 import { useLoad } from './useLoad'
 
@@ -79,12 +79,11 @@ export function VideoList() {
                         {video.film && video.duration && ` · ${video.duration}`}
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <StatusMark status={video.status} />
                         {[video.title, video.caption].some(({ en, am }) => Boolean(en) !== Boolean(am)) && <span className="text-sm font-medium text-accent">{a.half}</span>}
                       </span>
                     </span>
                   </Link>
-                  <ShowButton status={video.status} name={name} busy={busy === video.id} onPress={() => void toggle(video)} />
+                  <ShowSwitch status={video.status} name={name} busy={busy === video.id} onPress={() => void toggle(video)} />
                 </div>
                 {trouble?.id === video.id && (
                   <div className="px-4 pb-3">

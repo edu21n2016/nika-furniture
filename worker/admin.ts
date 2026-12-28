@@ -3,8 +3,12 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { Overview, Piece, PieceLine, Refusal, StoredFilm, StoredPhoto } from '../src/admin/types'
 import { clientIdOf, isId, isStatus, no, NOW, sent, textColumns, wholeIn, type Setup } from './adminInput'
+import { home } from './adminHome'
+import { adminOrders } from './adminOrders'
+import { settings } from './adminSettings'
 import { videos } from './adminVideos'
 import { onlyAdmin } from './auth'
+import { settleHome } from './homePlaces'
 import type { Env } from './index'
 import { filmOf, photoOf, textOf, type Row } from './shapes'
 import { file, forget } from './site'
@@ -17,6 +21,9 @@ const MOST_PHOTOS = 24
 export const admin = new Hono<Setup>()
 admin.use(onlyAdmin)
 admin.route('/videos', videos)
+admin.route('/orders', adminOrders)
+admin.route('/home', home)
+admin.route('/settings', settings)
 
 admin.get('/me', (c) => c.json(c.get('me')))
 
@@ -189,6 +196,7 @@ admin.post('/products', async (c) => {
   }
   // Fails when another piece takes the same address at the same moment. The second time it gets the next one.
   const id = await save().catch(save)
+  await settleHome(c.env)
   const piece = await readPiece(c.env, id!)
   await forget(c, piece!.slug)
   return c.json(piece, 201)
@@ -203,6 +211,7 @@ admin.put('/products/:id{[0-9]+}', async (c) => {
   if (typeof checked === 'string') return no(c, checked)
   // Without this, the last of two people to save would wipe the work of the other.
   if (typeof input.updatedAt !== 'string' || !(await updatePiece(c.env, id, checked, input.updatedAt))) return no(c, 'changed', 409)
+  await settleHome(c.env)
   await forget(c, slug)
   return c.json(await readPiece(c.env, id))
 })
@@ -215,6 +224,7 @@ admin.put('/products/:id{[0-9]+}/status', async (c) => {
   if (!piece) return no(c, 'gone', 404)
   if (status === 'published' && !piece.photos) return no(c, 'photos')
   await c.env.DB.prepare(`UPDATE products SET status = ?, updated_at = ${NOW} WHERE id = ?`).bind(status, id).run()
+  await settleHome(c.env)
   await forget(c, piece.slug)
   return c.json({ ok: true })
 })

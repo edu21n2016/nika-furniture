@@ -1,5 +1,5 @@
 // What the admin pages and /api/admin send to each other.
-import type { Localized, Photo, ProductTag, VideoKind } from '../data/types'
+import type { Lang, Localized, Photo, ProductTag, VideoKind } from '../data/types'
 
 export type StoredPhoto = Photo & { id: number }
 export type StoredFilm = { id: number; src: string }
@@ -59,6 +59,52 @@ export type StoredVideo = {
 }
 export type VideoInput = Omit<StoredVideo, 'id' | 'film' | 'poster' | 'updatedAt'> & { filmId: number | null; posterId: number | null }
 
+export type OrderStatus = 'new' | 'contacted' | 'closed'
+
+/** An order from the Contact page. */
+export type Order = {
+  id: number
+  name: string
+  phone: string
+  room: Localized | null
+  /** `slug` only while visitors can see the piece. */
+  piece: { slug: string | null; name: Localized } | null
+  size: string
+  message: string
+  hasPhoto: boolean
+  /** The language the customer used on the site. */
+  lang: Lang
+  status: OrderStatus
+  /** Only the shop reads this. */
+  note: string
+  writtenAt: string
+}
+export type OrderPage = { orders: Order[]; more: boolean; counts: Record<OrderStatus, number> }
+
+export type HomeRoom = { id: number; name: Localized; tagline: Localized; cover: StoredPhoto; /** Wide, above the room in the Showroom. */ top: StoredPhoto | null }
+export type HomeSlide = { id: string; title: Localized; lead: Localized; photo: StoredPhoto }
+/** What stands on the home page. The number of places never changes. */
+export type HomePage = { pieces: { id: number; name: Localized; cover: Photo }[]; rooms: HomeRoom[]; slides: HomeSlide[] }
+
+/** The shop's details as the shop types them. The site gets the hours in words from these. */
+export type ShopInput = {
+  phone: string
+  whatsapp: string
+  telegram: string
+  email: string
+  tiktok: string
+  instagram: string
+  facebook: string
+  address: Localized
+  /** A place name or coordinates for Google Maps. */
+  mapQuery: string
+  /** 0 = Sunday. */
+  days: number[]
+  /** 8.5 = 8:30 in the morning. */
+  from: number
+  to: number
+}
+
 export type Me = { email: string; /** The test login of this computer. */ local: boolean }
 
 export type Overview = { newOrders: number; published: number; drafts: number; videos: number; storedBytes: number; mostStored: number }
@@ -68,4 +114,4 @@ export type Overview = { newOrders: number; published: number; drafts: number; v
  * `many`: too many photos. `missing`: a photo or film is no longer stored. `changed`: somebody else saved it in between.
  * `link`: not a TikTok link. `source`: a video without film and without link.
  */
-export type Refusal = 'name' | 'room' | 'photos' | 'price' | 'offer' | 'text' | 'film' | 'file' | 'large' | 'full' | 'gone' | 'many' | 'missing' | 'changed' | 'link' | 'source'
+export type Refusal = 'name' | 'room' | 'photos' | 'price' | 'offer' | 'text' | 'film' | 'file' | 'large' | 'full' | 'gone' | 'many' | 'missing' | 'changed' | 'link' | 'source' | 'phone' | 'whatsapp' | 'telegram' | 'email' | 'social' | 'address' | 'hours'

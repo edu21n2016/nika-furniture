@@ -83,6 +83,31 @@ export function SaveBar({ status, saving, waiting, trouble, shown, onSave }: { s
   )
 }
 
+/** One Save button, for pages that are always on the site. */
+export function OneSaveBar({ saving, waiting, saved = false, trouble, onSave }: { saving: boolean; waiting: boolean; saved?: boolean; trouble: Trouble | null; onSave: () => void }) {
+  const a = useAdminText()
+  return (
+    <>
+      {trouble === 'out' && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-night/70 p-4">
+          <LogInAgain />
+        </div>
+      )}
+      <div className="save-bar">
+        <Wrong>{trouble && trouble !== 'out' && a.trouble[trouble]}</Wrong>
+        {saved && (
+          <p role="status" className="text-center font-semibold">
+            {a.savedPublished}
+          </p>
+        )}
+        <button type="button" disabled={waiting || saving} onClick={onSave} title={waiting ? a.waitUpload : undefined} className="btn btn-primary">
+          {saving ? a.saving : a.save}
+        </button>
+      </div>
+    </>
+  )
+}
+
 /** Brings the field with a problem into view. */
 export function showField(id?: string) {
   const element = id ? document.getElementById(id) : null

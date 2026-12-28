@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { ImagePlus, Plus } from 'lucide-react'
 import { getOverview } from './api'
 import { Panel, useAdminText } from './parts'
 import { useLoad } from './useLoad'
@@ -13,32 +13,32 @@ export function OverviewPage() {
   const part = data ? data.storedBytes / data.mostStored : 0
   return (
     <div className="grid gap-4 sm:gap-5">
-      <div className="mb-2 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-2 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <h1 className="h-display text-2xl sm:text-4xl">{a.hello}</h1>
-        <div className="grid shrink-0 grid-cols-2 gap-3">
+        <div className="grid shrink-0 grid-cols-2 gap-3 sm:flex sm:flex-wrap">
           <Link to="/admin/furniture/new" className="btn btn-primary max-sm:px-3">
             <Plus size={20} /> {a.add}
           </Link>
           <Link to="/admin/videos/new" className="btn btn-outline max-sm:px-3">
             <Plus size={20} /> {a.addVideo}
           </Link>
+          <Link to="/admin/home" className="btn btn-outline max-sm:col-span-2">
+            <ImagePlus size={20} /> {a.changeHome}
+          </Link>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
         {[
+          { to: '/admin/orders?show=new', label: a.newOrders, count: data?.newOrders, alert: Boolean(data?.newOrders) },
           { to: '/admin/furniture?show=published', label: a.onSite, count: data?.published },
           { to: '/admin/furniture?show=draft', label: a.drafts, count: data?.drafts },
           { to: '/admin/videos', label: a.nav.videos, count: data?.videos },
-        ].map(({ to, label, count }) => (
+        ].map(({ to, label, count, alert }) => (
           <Link key={to} to={to} className="rounded-[6px] border border-ink/10 bg-card p-4 transition-colors hover:border-brand sm:p-6">
             <span className="block text-[15px] font-semibold text-ink-soft">{label}</span>
-            <span className="mt-2 block text-4xl font-extrabold tabular-nums sm:text-5xl">{count ?? '…'}</span>
+            <span className={`mt-2 block text-4xl font-extrabold tabular-nums sm:text-5xl ${alert ? 'text-accent' : ''}`}>{count ?? '…'}</span>
           </Link>
         ))}
-        <Panel>
-          <span className="block text-[15px] font-semibold text-ink-soft">{a.newOrders}</span>
-          <span className={`mt-2 block text-4xl font-extrabold tabular-nums sm:text-5xl ${data?.newOrders ? 'text-accent' : ''}`}>{data?.newOrders ?? '…'}</span>
-        </Panel>
       </div>
       <Panel>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

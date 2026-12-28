@@ -24,13 +24,19 @@ export function SavedNote() {
   )
 }
 
-export function ShowButton({ status, name, busy, onPress }: { status: Status; name: string; busy: boolean; onPress: () => void }) {
+/** On or off, like a light switch. The eye shows how it is now: open when visitors see it, crossed out when they do not. */
+export function ShowSwitch({ status, name, busy, onPress }: { status: Status; name: string; busy: boolean; onPress: () => void }) {
   const a = useAdminText()
-  const word = status === 'published' ? a.hide : a.publish
+  const on = status === 'published'
+  const Sign = on ? Eye : EyeOff
   return (
-    <button type="button" disabled={busy} onClick={onPress} aria-label={`${word}: ${name}`} className="flex min-h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-ui px-2 text-xs font-semibold text-ink-soft transition-colors hover:bg-mist hover:text-accent disabled:opacity-40">
-      {status === 'published' ? <EyeOff size={20} /> : <Eye size={20} />}
-      {word}
+    <button type="button" role="switch" aria-checked={on} aria-label={`${a.status.published}: ${name}`} disabled={busy} onClick={onPress} className="group flex min-h-16 w-[5.5rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-ui px-1 text-center text-xs font-semibold leading-tight text-ink-soft disabled:opacity-40 sm:w-28 sm:text-sm">
+      <span aria-hidden="true" className={`flex h-8 w-14 items-center rounded-full p-1 transition-colors ${on ? 'bg-[#2f7f50]' : 'bg-ink/30'}`}>
+        <span className={`grid h-6 w-6 place-items-center rounded-full bg-white text-night transition-transform ${on ? 'translate-x-6' : ''}`}>
+          <Sign size={15} />
+        </span>
+      </span>
+      {a.status[status]}
     </button>
   )
 }

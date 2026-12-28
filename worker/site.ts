@@ -29,7 +29,7 @@ async function kept(c: Ctx, name: string, load: () => Promise<unknown>) {
 /** After a change in the admin: the next visitor here gets a fresh answer. Other places in the world follow within a minute. */
 export async function forget(c: Context<{ Bindings: Env; Variables: { me: Me } }>, slug?: string) {
   const { results } = await c.env.DB.prepare('SELECT slug FROM rooms').all<{ slug: string }>()
-  const names = ['products', 'videos', ...results.map((room) => `products?room=${room.slug}`), ...(slug ? [`products/${slug}`] : [])]
+  const names = ['products', 'videos', 'rooms', 'hero', 'settings', ...results.map((room) => `products?room=${room.slug}`), ...(slug ? [`products/${slug}`] : [])]
   await Promise.all(names.map((name) => caches.default.delete(keptAs(c.req.url, name))))
 }
 
@@ -93,6 +93,7 @@ async function pieces(env: Env, where = '', ...values: string[]): Promise<Produc
       ...(row.tag && { tag: row.tag }),
       ...(row.price_birr && { priceBirr: row.price_birr }),
       ...(row.featured && { featured: true }),
+      ...(row.home_place !== null && { homePlace: row.home_place }),
       ...(row.offer_percent && { offer: { percent: row.offer_percent } }),
       ...(row.made_to_order && { madeToOrder: true }),
     }

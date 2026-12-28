@@ -9,9 +9,9 @@ import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { matchesQuery } from '../lib/search'
 import { getPieces, saveOrder, setStatus, troubleOf, type Trouble } from './api'
-import { MoreButton, OrderButton, SavedNote, ShowButton, Thumb, Waiting } from './listParts'
+import { MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
-import { StatusMark, useAdminText, Wrong } from './parts'
+import { useAdminText, Wrong } from './parts'
 import type { PieceLine, Status } from './types'
 import { useLoad } from './useLoad'
 
@@ -117,8 +117,7 @@ export function PieceList() {
                   <Price product={{ priceBirr: piece.priceBirr ?? undefined, offer: piece.offerPercent ? { percent: piece.offerPercent } : undefined } as Product} className="!font-medium" />
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <StatusMark status={piece.status} />
-                  {piece.featured && (
+                  {piece.featured && piece.status === 'published' && (
                     <span className="inline-flex items-center gap-1 text-sm text-ink-muted">
                       <Star size={14} aria-hidden="true" /> {a.featured}
                     </span>
@@ -134,7 +133,7 @@ export function PieceList() {
                         {picture(piece)}
                         {words}
                       </Link>
-                      <ShowButton status={piece.status} name={name} busy={busy === piece.id} onPress={() => void toggle(piece)} />
+                      <ShowSwitch status={piece.status} name={name} busy={busy === piece.id} onPress={() => void toggle(piece)} />
                 </div>
                 {trouble?.id === piece.id && (
                   <div className="px-4 pb-3">
