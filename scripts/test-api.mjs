@@ -88,7 +88,7 @@ test('answers are the same as the sample data', async () => {
 
 test('one piece, one room, one kind of film', async () => {
   assert.deepEqual(plain((await get(`/products/${mock.products[0].slug}`)).body), mock.products[0])
-  assert.deepEqual((await get('/products?room=dining')).body.map(plain), mock.products.filter((item) => item.room === 'dining'))
+  assert.deepEqual((await get('/products?room=kitchen')).body.map(plain), mock.products.filter((item) => item.room === 'kitchen'))
   assert.deepEqual((await get('/videos?kind=delivery')).body, mock.videos.filter((item) => item.kind === 'delivery'))
 })
 
@@ -153,12 +153,12 @@ const photo = () => new Blob([readFileSync(join(root, 'public/media/mini-sofa.we
 test('an order is saved with its photo, and the shop is told without the customer details', async () => {
   const before = rows().length
   telegram.got.length = 0
-  assert.equal(await send({ ...order, name: "O'Neil ሀበሻ", size: '200 × 90 cm', productSlug: 'walnut-sideboard', photo: photo(), written_at: new Date(Date.now() - 86_400_000).toISOString() }), 201)
+  assert.equal(await send({ ...order, name: "O'Neil ሀበሻ", size: '200 × 90 cm', productSlug: 'black-tv-unit', photo: photo(), written_at: new Date(Date.now() - 86_400_000).toISOString() }), 201)
   const saved = rows()
   assert.equal(saved.length, before + 1)
   const last = saved.at(-1)
   assert.equal(last.name, "O'Neil ሀበሻ")
-  assert.equal(last.product, 'walnut-sideboard')
+  assert.equal(last.product, 'black-tv-unit')
   assert.equal(last.size, '200 × 90 cm')
   assert.equal(last.status, 'new')
   assert.equal(last.lang, 'am')

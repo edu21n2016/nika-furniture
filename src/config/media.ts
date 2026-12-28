@@ -2,16 +2,15 @@
 // Each name maps to the -sm / -lg WebP pair made by `npm run images`.
 import type { Photo } from '../data/types'
 
-const WIDE = ['oak-dining', 'live-edge-dining', 'wood-grain']
-
 export const brandPhoto = (name: string): Photo => ({
   src: `/media/${name}-lg.webp`,
   srcSm: `/media/${name}-sm.webp`,
-  ...(WIDE.includes(name) ? { width: 1376, height: 768 } : { width: 1200, height: 896 }),
+  width: 1200,
+  height: 896,
 })
 
 export const brandMedia = {
-  showroom: brandPhoto('walnut-sideboard'),
-  aboutTop: brandPhoto('walnut-sideboard'),
+  showroom: { ...brandPhoto('work/hero-kitchen'), width: 1080, height: 1920 },
+  aboutTop: { ...brandPhoto('work/hero-living'), width: 1080, height: 1920 },
   aboutMain: brandPhoto('dovetail-joinery'),
 }

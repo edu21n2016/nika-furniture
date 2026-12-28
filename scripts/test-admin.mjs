@@ -68,7 +68,7 @@ const call = async (method, path, body, { jwt = good, headers = {} } = {}) => {
   return { status: response.status, body: await response.json(), headers: response.headers }
 }
 const get = async (path) => (await fetch(`${base}/api${path}`)).json()
-const image = () => new Blob([readFileSync(join(root, 'public/media/walnut-bed-sm.webp'))])
+const image = () => new Blob([readFileSync(join(root, 'public/media/work/bed-side-sm.webp'))])
 const upload = async (large = image(), small = image(), width = 1200, height = 896) => {
   const form = new FormData()
   form.append('large', large)
@@ -79,7 +79,7 @@ const upload = async (large = image(), small = image(), width = 1200, height = 8
 }
 const both = (en, am = '') => ({ en, am })
 const piece = (more = {}) => ({
-  room: 'dining', name: both('Round Table', 'ክብ ጠረጴዛ'), summary: both(''), description: both(''), material: both(''), dimensions: both(''), finish: both(''),
+  room: 'kitchen', name: both('Round Table', 'ክብ ጠረጴዛ'), summary: both(''), description: both(''), material: both(''), dimensions: both(''), finish: both(''),
   otherNames: '', priceBirr: null, offerPercent: null, tag: null, featured: false, madeToOrder: false, photoIds: [], filmId: null, status: 'draft', ...more,
 })
 
@@ -196,7 +196,7 @@ test('wrong pieces are refused with the reason, and nothing changes', async () =
   const before = await count()
   const [{ body: photo }, { body: film }] = [await upload(), await call('POST', '/films?width=540&height=960', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))]
   const wrong = [
-    ['name', { name: both(' ') }], ['name', { name: undefined }], ['room', { room: 'kitchen' }], ['room', { room: { x: 1 } }], ['text', { name: both('a'.repeat(121)) }], ['text', { name: both(5) }],
+    ['name', { name: both(' ') }], ['name', { name: undefined }], ['room', { room: 'no-such-room' }], ['room', { room: { x: 1 } }], ['text', { name: both('a'.repeat(121)) }], ['text', { name: both(5) }],
     ['text', { status: 'online' }], ['text', { tag: 'sale' }], ['price', { priceBirr: -5 }], ['price', { priceBirr: 10.5 }], ['price', { priceBirr: '100' }], ['offer', { offerPercent: 100 }],
     ['photos', { status: 'published' }], ['missing', { photoIds: [999999] }], ['photos', { photoIds: [photo.id, photo.id] }], ['missing', { photoIds: [film.id] }], ['many', { photoIds: Array.from({ length: 25 }, (_, index) => index + 1) }], ['photos', { photoIds: ['1; DROP TABLE products'] }],
     ['missing', { filmId: photo.id }], ['missing', { filmId: 999999 }],
@@ -318,14 +318,14 @@ test('an order from the website is read, marked and deleted', async () => {
     assert.equal((await fetch(`${base}/api/inquiries`, { method: 'POST', body: form, headers: { 'Sec-Fetch-Site': 'same-origin' } })).status, 201)
   }
   const [product] = await get('/products')
-  await send({ name: 'አበበ', phone: '0911 22 33 44', room: 'dining', productSlug: product.slug, size: '200 cm', message: '<b>Hello</b>\nTwo lines' }, image())
+  await send({ name: 'አበበ', phone: '0911 22 33 44', room: 'kitchen', productSlug: product.slug, size: '200 cm', message: '<b>Hello</b>\nTwo lines' }, image())
   await send({ name: 'Sara', phone: '+251 912 000 000', message: 'Only words' })
   const { body } = await call('GET', '/orders')
   assert.deepEqual(body.counts, { new: 2, contacted: 0, closed: 0 })
   const [second, first] = body.orders
   assert.deepEqual([second.name, second.room, second.piece, second.hasPhoto], ['Sara', null, null, false])
   assert.deepEqual([first.name, first.phone, first.size, first.message, first.lang, first.status], ['አበበ', '0911 22 33 44', '200 cm', '<b>Hello</b>\r\nTwo lines', 'am', 'new'])
-  assert.deepEqual([first.piece, first.room.en], [{ slug: product.slug, name: product.name }, 'Dining'])
+  assert.deepEqual([first.piece, first.room.en], [{ slug: product.slug, name: product.name }, 'Kitchens'])
   const photo = await fetch(`${base}/api/admin/orders/${first.id}/photo`, { headers: { 'Cf-Access-Jwt-Assertion': good } })
   assert.deepEqual([photo.status, photo.headers.get('content-type'), photo.headers.get('cache-control')], [200, 'image/webp', 'no-store'])
   assert.equal((await photo.arrayBuffer()).byteLength, (await image().arrayBuffer()).byteLength)
@@ -490,7 +490,7 @@ test('a full storage takes nothing more', async () => {
   assert.equal((await upload()).body.error, 'full')
   assert.equal((await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).status, 507)
   const { body } = await call('GET', '/overview')
-  assert.ok(body.storedBytes >= 9e9 && body.mostStored === 9e9 && body.published === 8)
+  assert.ok(body.storedBytes >= 9e9 && body.mostStored === 9e9 && body.published === 14)
   assert.ok(Array.isArray(body.latest) && body.halfPieces > 0 && body.halfVideos >= 0)
   sql("DELETE FROM files WHERE key = 'huge'")
 })

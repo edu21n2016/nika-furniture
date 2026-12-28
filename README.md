@@ -19,14 +19,14 @@ npm run wood           # rebuild the wood grain and wood logo
 | --- | --- |
 | Phone, Telegram, WhatsApp, email, address, hours, socials | the `settings` table; `src/config/site.ts` holds the first values (items marked TODO are placeholders) |
 | Interface text, English / Amharic | `src/i18n/en.ts`, `src/i18n/am.ts` |
-| Placeholder products, rooms, videos, home page slides | `src/data/mock.ts` |
+| First products, rooms, videos, home page slides | `src/data/mock.ts` |
 | Data shapes (the backend contract) | `src/data/types.ts` |
 | Data loading / backend endpoints | `src/data/api.ts` |
 | Design tokens (colours, fonts) | `tailwind.config.js`, `src/index.css` |
 
-## Placeholder media
+## Photos and films
 
-The photos in `public/media/` and the short clips in `public/media/video/` are placeholders made from the studio's sample images (the clips are slow pans over the photos). The admin replaces them with real photos and films.
+The shop's own photos are in `media-src/work/` (first pictures of the films in `media-src/work/posters/`); `npm run images` makes the small versions in `public/media/work/`. The films in `public/media/video/` are made small for phones: 720 px wide, H.264, about 1 Mbit/s. New photos and films are added in the admin.
 
 ## Database and API
 

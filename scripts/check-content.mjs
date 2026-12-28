@@ -41,7 +41,9 @@ check('Amharic dictionary matches English', () => walk(en, am))
 // 2. Every bilingual field in the data has both languages.
 const localized = (value, path) => {
   if (value && typeof value === 'object' && 'en' in value && 'am' in value) {
-    assert.ok(value.en.trim() && value.am.trim(), `${path} is missing a language`)
+    // Facts of a piece may be unknown, then in both languages.
+    const unknown = /\.(material|dimensions|finish)$/.test(path) && !value.en && !value.am
+    assert.ok(unknown || (value.en.trim() && value.am.trim()), `${path} is missing a language`)
   } else if (value && typeof value === 'object') {
     for (const [key, child] of Object.entries(value)) localized(child, `${path}.${key}`)
   }

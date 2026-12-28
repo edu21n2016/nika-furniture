@@ -77,7 +77,7 @@ export const en = {
     slideshow: 'Photo slideshow',
     roomsTitle: 'Find the piece for your room',
     signatureTitle: 'Pieces we are proud of',
-    signatureLead: 'A selection of our finest work, designed with care and made from solid wood.',
+    signatureLead: 'A selection of our finest work, designed with care and made in our workshop.',
     viewAll: 'View all pieces',
     customTitle: 'Made to your size',
     customLead: 'Need something that is not in the showroom? We design and build it with you.',
@@ -150,12 +150,12 @@ export const en = {
   },
   about: {
     title: 'Furniture with a long life.',
-    lead: 'ANIKA is a furniture and wood work studio in Addis Ababa. We design, build and deliver modern solid-wood furniture for homes, offices and hotels.',
+    lead: 'ANIKA is a furniture and wood work studio in Addis Ababa. We design, build and deliver modern furniture for homes, offices and hotels.',
     storyTitle: 'Started at one workbench',
     story: [
       { title: '2014', text: 'ANIKA began with one workbench and one idea: furniture should be made properly, from real wood.' },
       { title: 'Hands and machines', text: 'We choose every board by hand, cut it on modern machines, then join and finish the piece by hand.' },
-      { title: 'Today', text: 'We make beds, dining tables, cabinets and made-to-measure pieces for families across Addis Ababa.' },
+      { title: 'Today', text: 'We make kitchens, wardrobes, beds, TV units and doors, all to measure, for families across Addis Ababa.' },
     ],
     valuesTitle: 'What we work for',
     values: [

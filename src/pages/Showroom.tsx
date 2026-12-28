@@ -142,7 +142,7 @@ export function Showroom() {
         title={activeRoom ? pick(activeRoom.tagline) : t.showroom.title}
         lead={activeRoom ? undefined : t.showroom.pageLead}
         photo={activeRoom?.top?.photo ?? activeRoom?.cover ?? brandMedia.showroom}
-        focus={activeRoom ? activeRoom.top?.focus : '50% 22%'}
+        focus={activeRoom ? activeRoom.top?.focus : '50% 48%'}
         resultsRef={resultsRef}
       />
 
