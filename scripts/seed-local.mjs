@@ -42,7 +42,7 @@ const film = (src, width, height) => {
 // Films first: only the videos know the size of a film, and a file is written once.
 mock.videos.forEach((item) => film(item.src, item.width, item.height))
 mock.rooms.forEach((room, sort) =>
-  insert('rooms', { slug: room.slug, ...both('name', room.name), ...both('tagline', room.tagline), cover_id: photo(room.cover), top_id: photo(room.top?.photo), top_focus: room.top?.focus, sort }),
+  insert('rooms', { slug: room.slug, ...both('name', room.name), ...both('tagline', room.tagline), cover_id: photo(room.cover), top_id: photo(room.top?.photo), top_focus: room.top?.focus, tv_id: photo(room.tv), sort }),
 )
 mock.products.forEach((item, sort) => {
   insert('products', {

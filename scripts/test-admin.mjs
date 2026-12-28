@@ -454,14 +454,14 @@ test('photo and words of a category', async () => {
   const [line] = (await call('GET', '/rooms')).body
   const old = (await call('GET', `/rooms/${line.id}`)).body
   await get('/rooms')
-  const room = { name: both('Dining rooms', 'ምግብ ቤት'), tagline: both('Sit down'), coverId: photo.id, topId: old.top?.id ?? null, seen: JSON.stringify(old) }
+  const room = { name: both('Dining rooms', 'ምግብ ቤት'), tagline: both('Sit down'), coverId: photo.id, topId: old.top?.id ?? null, tvId: photo.id, seen: JSON.stringify(old) }
   assert.equal((await call('PUT', `/rooms/${line.id}`, room)).status, 200)
   assert.equal((await call('PUT', `/rooms/${line.id}`, room)).body.error, 'changed') // from the old page
   const [shown] = await get('/rooms')
   assert.deepEqual([shown.slug, shown.name.en, shown.cover.src], [line.slug, 'Dining rooms', photo.src])
   const now = JSON.stringify((await call('GET', `/rooms/${line.id}`)).body)
   const [, second] = (await call('GET', '/rooms')).body
-  for (const [reason, change] of [['name', { name: both('') }], ['missing', { coverId: film.id }], ['missing', { topId: 999999 }], ['cover', { coverId: null }], ['same', { name: both(second.name.en.toUpperCase()) }]]) {
+  for (const [reason, change] of [['name', { name: both('') }], ['missing', { coverId: film.id }], ['missing', { topId: 999999 }], ['missing', { tvId: film.id }], ['cover', { coverId: null }], ['same', { name: both(second.name.en.toUpperCase()) }]]) {
     assert.equal((await call('PUT', `/rooms/${line.id}`, { ...room, ...change, seen: now })).body.error, reason, reason)
   }
   assert.equal((await call('PUT', '/rooms/999999', room)).status, 404)

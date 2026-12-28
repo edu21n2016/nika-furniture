@@ -51,16 +51,18 @@ site.get('/hero', (c) =>
 site.get('/rooms', (c) =>
   kept(c, 'rooms', async () => {
     const { results } = await c.env.DB.prepare(
-      `SELECT r.*, ${file('cover')}, ${file('top')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id WHERE ${HAS_PIECES} ORDER BY r.sort, r.id`,
+      `SELECT r.*, ${file('cover')}, ${file('top')}, ${file('tv')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id LEFT JOIN files tv ON tv.id = r.tv_id WHERE ${HAS_PIECES} ORDER BY r.sort, r.id`,
     ).all<Row>()
     return results.map((row): Room => {
       const top = photoOf(c.env, row, 'top')
+      const tv = photoOf(c.env, row, 'tv')
       return {
         slug: row.slug,
         name: textOf(row, 'name'),
         tagline: textOf(row, 'tagline'),
         cover: photoOf(c.env, row, 'cover')!,
         ...(top && { top: { photo: top, ...(row.top_focus && { focus: row.top_focus }) } }),
+        ...(tv && { tv }),
       }
     })
   }),

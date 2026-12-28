@@ -159,19 +159,24 @@ function VisitSection({ title, lead }: { title: string; lead: string }) {
         <div>
           <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{title}</h2>
           <p className="lead mt-4 max-w-xl">{lead}</p>
-          <ul className="mt-8 space-y-4">
-            <li className="flex gap-3">
-              <MapPin size={20} className="mt-0.5 shrink-0 text-accent" />
-              <a href={mapLink(site)} target="_blank" rel="noreferrer" className="-my-2.5 py-2.5 font-medium underline-offset-4 hover:underline">
+          {/* Address and hours on one wooden board, like the sign at the shop door. */}
+          <ul className="door-sign mt-8 max-w-xl divide-y divide-white/15 px-5 text-white sm:px-6">
+            <li className="flex items-center gap-4 py-4">
+              <span className="brass-plate !h-11 !w-11">
+                <MapPin size={20} />
+              </span>
+              <a href={mapLink(site)} target="_blank" rel="noreferrer" className="py-2.5 font-bold leading-snug underline-offset-4 sm:text-lg hover:underline">
                 {pick(site.address)}
               </a>
             </li>
-            <li className="flex gap-3">
-              <Clock size={20} className="mt-0.5 shrink-0 text-accent" />
+            <li className="flex items-center gap-4 py-4">
+              <span className="brass-plate !h-11 !w-11">
+                <Clock size={20} />
+              </span>
               <div>
-                {pick(site.hours)}
-                <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-ink-soft">
-                  <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${open ? 'bg-[#2f9e4f]' : 'bg-[#d9665c]'}`} />
+                <p className="font-bold leading-snug [text-wrap:balance] sm:text-lg">{pick(site.hours)}</p>
+                <p className="mt-1 flex items-center gap-2 text-[15px] text-white/90">
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${open ? 'bg-[#7ddc8e]' : 'bg-[#ef8a80]'}`} />
                   {open ? t.contactPage.openNow : t.contactPage.closedNow}
                 </p>
               </div>

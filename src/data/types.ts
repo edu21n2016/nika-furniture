@@ -25,6 +25,8 @@ export type Room = {
   cover: Photo
   /** Wide photo for the top of the room's showroom page, so the cover is not shown twice. `focus` is the part to keep in view. */
   top?: { photo: Photo; focus?: string }
+  /** Wide photo for the television of the home page, with the whole furniture on it. */
+  tv?: Photo
 }
 
 export type ProductTag = 'new' | 'limited'

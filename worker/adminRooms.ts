@@ -12,8 +12,8 @@ export const rooms = new Hono<Setup>()
 /** More would make the menu and the Showroom hard to read. */
 const MOST_ROOMS = 12
 
-const ROOMS = `SELECT r.*, ${file('cover')}, ${file('top')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id`
-const roomOf = (env: Env, row: Row): HomeRoom => ({ id: row.id, name: textOf(row, 'name'), tagline: textOf(row, 'tagline'), cover: storedPhoto(env, row, 'cover')!, top: storedPhoto(env, row, 'top') })
+const ROOMS = `SELECT r.*, ${file('cover')}, ${file('top')}, ${file('tv')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id LEFT JOIN files tv ON tv.id = r.tv_id`
+const roomOf = (env: Env, row: Row): HomeRoom => ({ id: row.id, name: textOf(row, 'name'), tagline: textOf(row, 'tagline'), cover: storedPhoto(env, row, 'cover')!, top: storedPhoto(env, row, 'top'), tv: storedPhoto(env, row, 'tv') })
 const readRoom = (env: Env, id: number) => env.DB.prepare(`${ROOMS} WHERE r.id = ?`).bind(id).first<Row>()
 
 rooms.get('/', async (c) => {
@@ -46,10 +46,10 @@ async function checkRoom(env: Env, input: Record<string, unknown>) {
   const texts = textColumns(input, { name: 60, tagline: 160 })
   if (!texts) return 'text'
   if (!texts.name_en && !texts.name_am) return 'name'
-  const { coverId = null, topId = null } = input
+  const { coverId = null, topId = null, tvId = null } = input
   if (coverId === null) return 'cover'
-  if (!(await arePhotos(env, topId === null ? [coverId] : [coverId, topId]))) return 'missing'
-  return { ...texts, cover_id: coverId as number, top_id: topId as number | null }
+  if (!(await arePhotos(env, [coverId, topId, tvId].filter((photo) => photo !== null)))) return 'missing'
+  return { ...texts, cover_id: coverId as number, top_id: topId as number | null, tv_id: tvId as number | null }
 }
 
 /** Another category with this name, in either language. Also stops a second one when the phone sends the same again. */
@@ -59,14 +59,14 @@ rooms.post('/', async (c) => {
   const checked = await checkRoom(c.env, await sent(c))
   if (typeof checked === 'string') return no(c, checked)
   const { DB } = c.env
-  const { name_en, name_am, tagline_en, tagline_am, cover_id, top_id } = checked as typeof checked & Record<string, string>
+  const { name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id } = checked as typeof checked & Record<string, string>
   const slug = await newSlug(c.env, 'rooms', name_en)
   // One statement looks and writes, so two phones at the same moment cannot make it twice. A new category comes last.
   const { meta } = await DB.prepare(
-    `INSERT INTO rooms (slug, name_en, name_am, tagline_en, tagline_am, cover_id, top_id, sort)
-     SELECT ?4, ?2, ?3, ?5, ?6, ?7, ?8, (SELECT coalesce(max(sort), 0) + 1 FROM rooms) WHERE NOT ${SAME} AND (SELECT count(*) FROM rooms) < ${MOST_ROOMS}`,
+    `INSERT INTO rooms (slug, name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id, sort)
+     SELECT ?4, ?2, ?3, ?5, ?6, ?7, ?8, ?9, (SELECT coalesce(max(sort), 0) + 1 FROM rooms) WHERE NOT ${SAME} AND (SELECT count(*) FROM rooms) < ${MOST_ROOMS}`,
   )
-    .bind(0, name_en, name_am, slug, tagline_en, tagline_am, cover_id, top_id)
+    .bind(0, name_en, name_am, slug, tagline_en, tagline_am, cover_id, top_id, tv_id)
     .run()
   if (!meta.changes) return no(c, (await DB.prepare(`SELECT ${SAME} AS same`).bind(0, name_en, name_am).first('same')) ? 'same' : 'rooms', 409)
   await forget(c)
@@ -91,12 +91,12 @@ rooms.put('/:id{[0-9]+}', async (c) => {
   const old = await readRoom(c.env, id)
   if (!old) return no(c, 'gone', 404)
   if (input.seen !== JSON.stringify(roomOf(c.env, old))) return no(c, 'changed', 409)
-  const { name_en, name_am, tagline_en, tagline_am, cover_id, top_id } = checked as typeof checked & Record<string, string>
+  const { name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id } = checked as typeof checked & Record<string, string>
   // The part to keep in view belongs to the old photo.
   const { meta } = await c.env.DB.prepare(
-    `UPDATE rooms SET name_en = ?2, name_am = ?3, tagline_en = ?4, tagline_am = ?5, cover_id = ?6, top_focus = CASE WHEN top_id IS ?7 THEN top_focus END, top_id = ?7 WHERE id = ?1 AND NOT ${SAME}`,
+    `UPDATE rooms SET name_en = ?2, name_am = ?3, tagline_en = ?4, tagline_am = ?5, cover_id = ?6, top_focus = CASE WHEN top_id IS ?7 THEN top_focus END, top_id = ?7, tv_id = ?8 WHERE id = ?1 AND NOT ${SAME}`,
   )
-    .bind(id, name_en, name_am, tagline_en, tagline_am, cover_id, top_id)
+    .bind(id, name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id)
     .run()
   if (!meta.changes) return no(c, 'same', 409)
   await forget(c)

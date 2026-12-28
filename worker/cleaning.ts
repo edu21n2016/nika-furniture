@@ -4,7 +4,7 @@ import type { Env } from './index'
 const USED = [
   'SELECT 1 FROM product_photos WHERE file_id = files.id',
   'SELECT 1 FROM products WHERE film_id = files.id',
-  'SELECT 1 FROM rooms WHERE cover_id = files.id OR top_id = files.id',
+  'SELECT 1 FROM rooms WHERE cover_id = files.id OR top_id = files.id OR tv_id = files.id',
   'SELECT 1 FROM videos WHERE film_id = files.id OR poster_id = files.id',
   'SELECT 1 FROM hero_slides WHERE photo_id = files.id',
 ]

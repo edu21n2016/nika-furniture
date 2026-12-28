@@ -32,13 +32,13 @@ export function RoomForm() {
   return room === undefined ? <Loading /> : <Fields room={room ?? undefined} />
 }
 
-type Form = { title: Localized; line: Localized; photo: StoredPhoto | null; top: StoredPhoto | null }
-const EMPTY: Form = { title: { en: '', am: '' }, line: { en: '', am: '' }, photo: null, top: null }
+type Form = { title: Localized; line: Localized; photo: StoredPhoto | null; top: StoredPhoto | null; tv: StoredPhoto | null }
+const EMPTY: Form = { title: { en: '', am: '' }, line: { en: '', am: '' }, photo: null, top: null, tv: null }
 type Stored = Form & { updatedAt: string }
 const toForm = ({ updatedAt: _, ...form }: Stored): Form => form
 
-const roomForm = (room: HomeRoom): Stored => ({ title: room.name, line: room.tagline, photo: room.cover, top: room.top, updatedAt: JSON.stringify(room) })
-const slideForm = (slide: HomeSlide): Stored => ({ title: slide.title, line: slide.lead, photo: slide.photo, top: null, updatedAt: JSON.stringify(slide) })
+const roomForm = (room: HomeRoom): Stored => ({ title: room.name, line: room.tagline, photo: room.cover, top: room.top, tv: room.tv, updatedAt: JSON.stringify(room) })
+const slideForm = (slide: HomeSlide): Stored => ({ title: slide.title, line: slide.lead, photo: slide.photo, top: null, tv: null, updatedAt: JSON.stringify(slide) })
 
 function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
   const a = useAdminText()
@@ -47,7 +47,7 @@ function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
   const start = room ? roomForm(room) : slide ? slideForm(slide) : null
   const list = slide ? '/admin/home' : '/admin/furniture/categories'
   const { form, setForm, note, updatedAt, startOver, done, meet } = useDraft<Stored, Form>(slide ? `slide-${slide.id}` : `room-${room?.id ?? 'new'}`, start, toForm, EMPTY)
-  const { title, line, photo, top } = form
+  const { title, line, photo, top, tv } = form
   const set = (change: Partial<Form>) => {
     setForm((now) => ({ ...now, ...change }))
     setTrouble(null)
@@ -68,7 +68,7 @@ function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
     setSaving(true)
     setTrouble(null)
     try {
-      const input = { name: title, tagline: line, coverId: photo.id, topId: top?.id ?? null }
+      const input = { name: title, tagline: line, coverId: photo.id, topId: top?.id ?? null, tvId: tv?.id ?? null }
       if (room) await saveRoom(room.id, { ...input, seen: updatedAt })
       else if (!slide) await addRoom(input)
       if (slide) await saveHomeSlide(slide.id, { title, lead: line, photoId: photo.id, seen: updatedAt })
@@ -106,6 +106,7 @@ function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
           <div className="grid gap-8">
             <SinglePhoto id="home-photo" label={slide ? a.photo : a.roomPhoto} hint={slide ? a.widePhoto : a.tallPhoto} tall={!slide} wrong={trouble === 'cover' ? a.trouble.cover : undefined} photo={photo} onChange={(next) => set({ photo: next })} onBusy={onBusy} />
             {!slide && <SinglePhoto id="home-top" label={a.roomTop} hint={a.roomTopHint} photo={top} onRemove={() => set({ top: null })} onChange={(next) => set({ top: next })} onBusy={onBusy} />}
+            {!slide && <SinglePhoto id="home-tv" label={a.roomTv} hint={a.roomTvHint} photo={tv} onRemove={() => set({ tv: null })} onChange={(next) => set({ tv: next })} onBusy={onBusy} />}
           </div>
         </Panel>
         <Panel>

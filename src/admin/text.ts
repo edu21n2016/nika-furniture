@@ -172,7 +172,9 @@ const en = {
   widePhoto: 'A wide photo fits best. The old photo is replaced.',
   roomPhoto: 'Photo of the category',
   roomTop: 'Wide photo above it in the Showroom',
-  roomTopHint: 'A wide photo of the furniture, close up. It is also used on the TV of the home page. Without one, the photo of the category is used.',
+  roomTopHint: 'Without one, the photo of the category is used.',
+  roomTv: 'Wide photo on the home page TV',
+  roomTvHint: 'Take it from farther away, with the phone sideways, so the whole furniture is in the middle. Without one, the photo above is used.',
   slideTitle: 'Title',
 
   shopLead: 'These are shown on every page. A change here changes the whole site.',
@@ -397,7 +399,9 @@ const am: typeof en = {
   widePhoto: 'ወደ ጎን ሰፊ የሆነ ፎቶ ይመረጣል። የቀድሞው ፎቶ ይተካል።',
   roomPhoto: 'የምድቡ ፎቶ',
   roomTop: 'በማሳያ ክፍሉ ከላይ የሚታይ ሰፊ ፎቶ',
-  roomTopHint: 'ዕቃውን በቅርበት የሚያሳይ ወርድ ያለው ፎቶ። በመነሻ ገጹ ቲቪ ላይም ይታያል። ከሌለ የምድቡ ፎቶ ይታያል።',
+  roomTopHint: 'ከሌለ የምድቡ ፎቶ ይታያል።',
+  roomTv: 'በመነሻ ገጹ ቲቪ ላይ የሚታይ ሰፊ ፎቶ',
+  roomTvHint: 'ሙሉ ዕቃው መሃል ላይ እንዲታይ ስልኩን አግድም ይዘው ትንሽ ራቅ ብለው ያንሱ። ከሌለ ከላይ ያለው ፎቶ ይታያል።',
   slideTitle: 'ርዕስ',
 
   shopLead: 'እነዚህ በሁሉም ገጾች ላይ ይታያሉ። እዚህ ሲቀይሩ መላው ድረ ገጽ ይቀየራል።',

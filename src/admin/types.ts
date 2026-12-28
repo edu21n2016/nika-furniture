@@ -88,7 +88,7 @@ export type OrderPage = { orders: Order[]; more: boolean; counts: Record<OrderSt
 /** A category in the list. `pieces` counts hidden ones too. `shown`: visitors see it. `onHome`: it stands on the TV of the home page. */
 export type RoomLine = { id: number; slug: string; name: Localized; tagline: Localized; cover: Photo; pieces: number; shown: boolean; onHome: boolean }
 
-export type HomeRoom = { id: number; name: Localized; tagline: Localized; cover: StoredPhoto; /** Wide, above the room in the Showroom. */ top: StoredPhoto | null }
+export type HomeRoom = { id: number; name: Localized; tagline: Localized; cover: StoredPhoto; /** Wide, above the room in the Showroom. */ top: StoredPhoto | null; /** Wide, on the television of the home page. */ tv: StoredPhoto | null }
 export type HomeSlide = { id: string; title: Localized; lead: Localized; photo: StoredPhoto }
 /** What stands on the home page. The number of places never changes. */
 export type HomePage = { pieces: { id: number; name: Localized; cover: Photo }[]; /** The rooms on the TV. */ rooms: { id: number; name: Localized; cover: Photo }[]; slides: HomeSlide[] }

@@ -64,7 +64,7 @@ export const getHome = () => call<HomePage>('GET', '/home')
 export const saveHomePieces = (ids: number[], seen: number[]) => call('PUT', '/home/pieces', { ids, seen })
 export const getRoomLines = () => call<RoomLine[]>('GET', '/rooms')
 export const getRoom = (id: number) => call<HomeRoom>('GET', `/rooms/${id}`)
-type RoomInput = { name: Localized; tagline: Localized; coverId: number; topId: number | null }
+type RoomInput = { name: Localized; tagline: Localized; coverId: number; topId: number | null; tvId: number | null }
 export const addRoom = (room: RoomInput) => call('POST', '/rooms', room)
 /** `seen`: how it was when it was opened, so the work of somebody else is not wiped. */
 export const saveRoom = (id: number, room: RoomInput & { seen: string }) => call('PUT', `/rooms/${id}`, room)

@@ -33,7 +33,8 @@ export const rooms: Room[] = [
     name: { en: 'Living room', am: 'ሳሎን' },
     tagline: { en: 'TV units and walls that finish the room.', am: 'ሳሎንዎን የሚያሟሉ የቲቪ ማስቀመጫዎችና ግድግዳዎች።' },
     cover: still('room-tv-unit-black'),
-    top: { photo: still('top-living', 600), focus: '50% 100%' },
+    top: { photo: still('top-living', 600), focus: '50% 55%' },
+    tv: photo('tv-living', 1600, 471),
   },
   {
     slug: 'bedroom',
@@ -41,13 +42,15 @@ export const rooms: Room[] = [
     tagline: { en: 'Beds and wardrobes with room for everything.', am: 'ለሁሉም ነገር ቦታ ያላቸው አልጋዎችና ቁም ሳጥኖች።' },
     cover: still('room-bed'),
     top: { photo: still('top-bedroom', 600), focus: '50% 50%' },
+    tv: photo('tv-bedroom', 1600, 840),
   },
   {
     slug: 'custom',
     name: { en: 'Doors & custom work', am: 'በሮችና ልዩ ትዕዛዝ' },
     tagline: { en: 'Doors, and anything made to your size.', am: 'በሮችና በእርስዎ ልኬት የሚሠራ ማንኛውም ዕቃ።' },
     cover: still('room-door-wood', 1750),
-    top: { photo: still('top-doors', 600), focus: '100% 60%' },
+    top: { photo: photo('top-doors', 1600, 622), focus: '50% 35%' },
+    tv: photo('tv-doors', 1600, 667),
   },
   {
     slug: 'office',
