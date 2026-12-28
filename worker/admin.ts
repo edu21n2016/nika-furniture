@@ -6,11 +6,12 @@ import { clientIdOf, isId, isStatus, no, NOW, sent, textColumns, wholeIn, type S
 import { home } from './adminHome'
 import { adminOrders } from './adminOrders'
 import { settings } from './adminSettings'
+import { rooms } from './adminRooms'
 import { videos } from './adminVideos'
 import { onlyAdmin } from './auth'
 import { ON_HOME, settling } from './homePlaces'
 import type { Env } from './index'
-import { filmOf, photoOf, textOf, type Row } from './shapes'
+import { filmOf, photoOf, textOf, type Row, newSlug } from './shapes'
 import { file, forget } from './site'
 import { hasRoom, isMp4, keepFilm, keepPhoto, MOST_STORED, photoType, storedBytes } from './storage'
 
@@ -23,6 +24,7 @@ admin.use(onlyAdmin)
 admin.route('/videos', videos)
 admin.route('/orders', adminOrders)
 admin.route('/home', home)
+admin.route('/rooms', rooms)
 admin.route('/settings', settings)
 
 admin.get('/me', (c) => c.json(c.get('me')))
@@ -153,19 +155,6 @@ async function checkPiece(env: Env, input: Record<string, unknown>): Promise<{ c
   return { columns, photoIds: photoIds as number[] }
 }
 
-/** The address of a new piece: its English name, or a short code when there is only an Amharic one. It never changes, so shared links keep working. */
-// The database compares patterns of at most 50 bytes, so the name is cut well before that.
-async function newSlug(env: Env, name: string) {
-  const plain = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 45).replace(/-+$/, '')
-  if (!plain) return `piece-${crypto.randomUUID().slice(0, 8)}`
-  const { results } = await env.DB.prepare('SELECT slug FROM products WHERE slug = ? OR slug LIKE ?').bind(plain, `${plain}-%`).all<{ slug: string }>()
-  const taken = new Set(results.map(({ slug }) => slug))
-  if (!taken.has(plain)) return plain
-  let number = 2
-  while (taken.has(`${plain}-${number}`)) number += 1
-  return `${plain}-${number}`
-}
-
 type Checked = Exclude<Awaited<ReturnType<typeof checkPiece>>, string>
 
 /** Writes a changed piece. With `seen`, only when nobody changed it since then; the answer tells whether it was written. */
@@ -185,7 +174,7 @@ async function updatePiece(env: Env, id: number, { columns, photoIds }: Checked,
 
 async function addPiece(env: Env, { columns, photoIds }: Checked, clientId: string | null) {
   const { DB } = env
-  const slug = await newSlug(env, String(columns.name_en))
+  const slug = await newSlug(env, 'products', String(columns.name_en))
   const names = Object.keys(columns)
   // A new piece comes first in the list.
   await DB.batch([

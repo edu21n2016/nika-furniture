@@ -16,6 +16,7 @@ const LAYOUTS: Record<number, string[]> = {
 
 /**
  * A television on its walnut stand; the screen shows the rooms. Holds up to four rooms.
+ * The first place is tall and shows the room's cover; the others are wide and show its wide photo.
  * Its width follows the height of the window (see .tv), so the screen and the stand are seen together.
  */
 export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[] }) {
@@ -55,7 +56,7 @@ export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[]
             {rooms.map((room, index) => (
               <Link key={room.slug} to={`/showroom?room=${room.slug}`} className={`group relative block min-w-0 rounded-[10px] hover:z-10 focus-visible:z-10 ${layout[index]}`}>
                 <div className="media-frame pop-out h-36 rounded-[10px] sm:h-full">
-                  <Img photo={room.cover} alt="" sizes={layout[index].includes('sm:col-span-2') ? '(min-width: 640px) 60vw, 50vw' : '(min-width: 640px) 34vw, 100vw'} className="absolute inset-0" />
+                  <Img photo={(index ? room.top?.photo : undefined) ?? room.cover} focus={index ? room.top?.focus : undefined} alt="" sizes={layout[index].includes('sm:col-span-2') ? '(min-width: 640px) 60vw, 50vw' : '(min-width: 640px) 34vw, 100vw'} className="absolute inset-0" />
                   <span aria-hidden="true" className="tv-off" />
                   <HoverDetails action={t.footer.explore} className="pb-[4.5rem]">
                     <p className="max-w-sm font-semibold leading-snug lg:text-lg">{pick(room.tagline)}</p>

@@ -36,6 +36,9 @@ export async function forget(c: Context<{ Bindings: Env; Variables: { me: Me } }
 /** The columns of a linked file, each starting with `as`. */
 export const file = (as: string) => ['key', 'key_sm', 'width', 'height'].map((column) => `${as}.${column} AS ${as}_${column}`).join(', ')
 
+/** True for a room `r` with furniture that visitors can see. Without any, the room is not on the site, so nobody opens an empty page. */
+export const HAS_PIECES = "EXISTS (SELECT 1 FROM products p JOIN product_photos pp ON pp.product_id = p.id WHERE p.room_id = r.id AND p.status = 'published')"
+
 const isSlug = (text: string) => /^[a-z0-9-]{1,80}$/.test(text)
 
 site.get('/hero', (c) =>
@@ -48,7 +51,7 @@ site.get('/hero', (c) =>
 site.get('/rooms', (c) =>
   kept(c, 'rooms', async () => {
     const { results } = await c.env.DB.prepare(
-      `SELECT r.*, ${file('cover')}, ${file('top')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id ORDER BY r.sort`,
+      `SELECT r.*, ${file('cover')}, ${file('top')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id WHERE ${HAS_PIECES} ORDER BY r.sort, r.id`,
     ).all<Row>()
     return results.map((row): Room => {
       const top = photoOf(c.env, row, 'top')

@@ -11,23 +11,24 @@ import { ProductDetails, ProductDetailsLine } from '../components/ProductDetails
 import { RoomTv } from '../components/RoomTv'
 import { ShopMap } from '../components/ShopMap'
 import { CardSkeletons, ErrorState } from '../components/States'
+import { WoodFrame } from '../components/wood/WoodFrame'
 import { WoodSign } from '../components/wood/WoodSign'
 import { getHeroSlides, getProducts, getRooms } from '../data/api'
 import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { useChatAside } from '../hooks/useChatAside'
+import { useOpenNow } from '../hooks/useOpenNow'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSite } from '../hooks/useSite'
 import { mapLink } from '../lib/contact'
-import { homePieces } from '../lib/homePlaces'
+import { HOME_ROOMS, homePieces } from '../lib/homePlaces'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
-/** The rooms, at most four to a screen and shared evenly: five rooms are three and two. */
+/** The first rooms on one television, always the same number. The others are in the Showroom. */
 function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
   const { t } = useLanguage()
-  const count = Math.ceil(rooms.length / 4)
-  const screens = Array.from({ length: count }, (_, i) => rooms.slice(Math.ceil((i * rooms.length) / count), Math.ceil(((i + 1) * rooms.length) / count)))
+  if (!rooms.length) return null
   return (
     <section className="section overflow-x-clip">
       <div className="container-site">
@@ -35,11 +36,7 @@ function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
           <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.home.roomsTitle}</h2>
           <p className="lead mx-auto mt-4 max-w-2xl">{t.showroom.lead}</p>
         </div>
-        <div className="space-y-12">
-          {screens.map((group) => (
-            <RoomTv key={group[0].slug} rooms={group} products={products} />
-          ))}
-        </div>
+        <RoomTv rooms={rooms.slice(0, HOME_ROOMS)} products={products} />
       </div>
     </section>
   )
@@ -150,15 +147,16 @@ function CustomOrder() {
   )
 }
 
-/** Address, hours, contact buttons and map. */
+/** Address, hours (and if the shop is open now), contact buttons, and the map in a thin wooden frame. */
 function VisitSection({ title, lead }: { title: string; lead: string }) {
   const { t, pick } = useLanguage()
   const site = useSite()
+  const { open } = useOpenNow()
   const partRef = useChatAside<HTMLElement>()
   return (
     <section ref={partRef} className="section">
-      <div className="container-site grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="lg:py-6">
+      <div className="container-site grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
           <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{title}</h2>
           <p className="lead mt-4 max-w-xl">{lead}</p>
           <ul className="mt-8 space-y-4">
@@ -169,14 +167,23 @@ function VisitSection({ title, lead }: { title: string; lead: string }) {
               </a>
             </li>
             <li className="flex gap-3">
-              <Clock size={20} className="mt-0.5 shrink-0 text-accent" /> {pick(site.hours)}
+              <Clock size={20} className="mt-0.5 shrink-0 text-accent" />
+              <div>
+                {pick(site.hours)}
+                <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-ink-soft">
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${open ? 'bg-[#2f9e4f]' : 'bg-[#d9665c]'}`} />
+                  {open ? t.contactPage.openNow : t.contactPage.closedNow}
+                </p>
+              </div>
             </li>
           </ul>
           <div className="mt-8">
             <ContactActions channels={['call', 'telegram', 'whatsapp']} />
           </div>
         </div>
-        <ShopMap className="h-80 lg:h-full lg:min-h-[440px]" />
+        <WoodFrame className="[--arch:var(--arch-sm)]">
+          <ShopMap className="h-80 lg:h-[440px]" />
+        </WoodFrame>
       </div>
     </section>
   )

@@ -6,6 +6,7 @@ import type { Lang } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { useTheme } from '../hooks/useTheme'
 import { useLanguage } from '../i18n'
+import { HOME_ROOMS } from '../lib/homePlaces'
 import { ContactActions } from './ContactActions'
 import { HeaderSearch } from './HeaderSearch'
 import { Img } from './Img'
@@ -193,7 +194,7 @@ export function Header() {
                 </Link>
               </div>
               <div className="grid grid-cols-4 gap-4">
-                {rooms.map((room) => (
+                {rooms.slice(0, HOME_ROOMS).map((room) => (
                   <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="room-tile group">
                     <Img photo={room.cover} alt="" sizes="22vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" />
                     <span className="relative flex w-full items-end justify-between gap-2 px-4 pb-4 pt-16">
@@ -204,6 +205,15 @@ export function Header() {
                     </span>
                   </Link>
                 ))}
+                {rooms.length > HOME_ROOMS && (
+                  <div className="col-span-full flex flex-wrap gap-2">
+                    {rooms.slice(HOME_ROOMS).map((room) => (
+                      <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="chip bg-card">
+                        {pick(room.name)}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

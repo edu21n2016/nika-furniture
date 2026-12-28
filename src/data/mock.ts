@@ -32,22 +32,29 @@ export const rooms: Room[] = [
     slug: 'living',
     name: { en: 'Living room', am: 'ሳሎን' },
     tagline: { en: 'TV units and walls that finish the room.', am: 'ሳሎንዎን የሚያሟሉ የቲቪ ማስቀመጫዎችና ግድግዳዎች።' },
-    cover: still('cover-living', 720),
-    top: { photo: photo('top-living', 1008, 800), focus: '50% 45%' },
+    cover: still('room-tv-unit-black'),
+    top: { photo: still('top-living', 600), focus: '50% 100%' },
   },
   {
     slug: 'bedroom',
     name: { en: 'Bedroom', am: 'መኝታ ክፍል' },
     tagline: { en: 'Beds and wardrobes with room for everything.', am: 'ለሁሉም ነገር ቦታ ያላቸው አልጋዎችና ቁም ሳጥኖች።' },
-    cover: still('cover-bedroom', 860),
-    top: { photo: still('top-bedroom', 900), focus: '50% 45%' },
+    cover: still('room-bed'),
+    top: { photo: still('top-bedroom', 600), focus: '50% 50%' },
   },
   {
     slug: 'custom',
     name: { en: 'Doors & custom work', am: 'በሮችና ልዩ ትዕዛዝ' },
     tagline: { en: 'Doors, and anything made to your size.', am: 'በሮችና በእርስዎ ልኬት የሚሠራ ማንኛውም ዕቃ።' },
-    cover: still('cover-doors', 900),
-    top: { photo: still('top-doors', 810), focus: '50% 55%' },
+    cover: still('room-door-wood', 1750),
+    top: { photo: still('top-doors', 600), focus: '100% 60%' },
+  },
+  {
+    slug: 'office',
+    name: { en: 'Office & study', am: 'ቢሮና ጥናት' },
+    tagline: { en: 'Desks and shelves for work and study.', am: 'ለሥራና ለጥናት የሚሆኑ ጠረጴዛዎችና መደርደሪያዎች።' },
+    cover: still('room-study-desk', 1575),
+    top: { photo: still('top-office', 600), focus: '50% 50%' },
   },
 ]
 
@@ -226,7 +233,7 @@ export const products: Product[] = [
     ...facts,
     slug: 'study-desk-with-shelves',
     name: { en: 'Study Desk with Shelves', am: 'የጥናት ጠረጴዛ ከመደርደሪያ ጋር' },
-    room: 'bedroom',
+    room: 'office',
     summary: { en: 'A desk, a drawer and shelves in one piece.', am: 'ጠረጴዛ፣ መሳቢያና መደርደሪያ በአንድ ላይ።' },
     description: {
       en: 'Shelves for books stand on the desk itself, so it needs little space. There is a drawer and a small cabinet beside your legs.',
@@ -269,13 +276,6 @@ export const products: Product[] = [
 ]
 
 export const videos: Video[] = [
-  {
-    id: 'apartment-tour',
-    title: { en: 'One home, all our work', am: 'አንድ ቤት፣ ሁሉም የእኛ ሥራ' },
-    caption: { en: 'The TV unit, kitchen, beds and wardrobe we made for one apartment.', am: 'ለአንድ አፓርታማ የሠራናቸው የቲቪ ማስቀመጫ፣ ኩሽና፣ አልጋዎችና ቁም ሳጥን።' },
-    kind: 'delivery',
-    ...film('apartment-tour', '0:52'),
-  },
   {
     id: 'kitchen-cream',
     title: { en: 'A cream kitchen, door by door', am: 'ክሬም ኩሽና፣ በር በበር' },
@@ -323,6 +323,13 @@ export const videos: Video[] = [
     kind: 'delivery',
     ...film('kitchen-white-wood', '1:18'),
     productSlug: 'white-and-wood-kitchen',
+  },
+  {
+    id: 'apartment-tour',
+    title: { en: 'One home, all our work', am: 'አንድ ቤት፣ ሁሉም የእኛ ሥራ' },
+    caption: { en: 'The TV unit, kitchen, beds and wardrobe we made for one apartment.', am: 'ለአንድ አፓርታማ የሠራናቸው የቲቪ ማስቀመጫ፣ ኩሽና፣ አልጋዎችና ቁም ሳጥን።' },
+    kind: 'delivery',
+    ...film('apartment-tour', '0:52'),
   },
   {
     id: 'wardrobe-sliding',

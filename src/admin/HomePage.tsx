@@ -189,9 +189,12 @@ export function HomePage() {
           <Panel title={a.homeRooms} lead={a.homeRoomsLead}>
             <ul className={`${grid} sm:!grid-cols-4`}>
               {home.rooms.map((room) => (
-                <PhotoPlace key={room.id} to={`/admin/home/rooms/${room.id}`} name={room.name} photo={room.cover} />
+                <PhotoPlace key={room.id} to={`/admin/furniture/categories/${room.id}`} name={room.name} photo={room.cover} />
               ))}
             </ul>
+            <Link to="/admin/furniture/categories" className="mt-4 inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">
+              {a.allCategories}
+            </Link>
           </Panel>
           <Panel title={a.homeSlides} lead={a.homeSlidesLead}>
             <ul className={grid}>

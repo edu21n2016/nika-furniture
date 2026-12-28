@@ -69,7 +69,7 @@ export function FilmPreview({ src }: { src: string }) {
       onPlaying={() => setSeen(true)}
       onTimeUpdate={({ currentTarget }) => currentTarget.currentTime > SECONDS && again(currentTarget)}
       onEnded={({ currentTarget }) => again(currentTarget)}
-      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${seen ? '' : 'opacity-0'}`}
+      className={`film-picture transition-opacity duration-500 ${seen ? '' : 'opacity-0'}`}
     />
   )
 }

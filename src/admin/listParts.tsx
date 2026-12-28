@@ -6,7 +6,7 @@ import { useAdminText } from './parts'
 import type { Status } from './types'
 
 /** What a form tells the list after saving. `to`: where visitors see it. */
-export type Saved = { note: 'savedPublished' | 'savedDraft' | 'deleted'; to?: string }
+export type Saved = { note: 'savedPublished' | 'savedDraft' | 'saved' | 'deleted'; to?: string }
 
 export function SavedNote() {
   const a = useAdminText()

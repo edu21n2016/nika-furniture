@@ -7,7 +7,7 @@ import { LanguageSwitch, ThemeSwitch } from '../components/Header'
 import { NotFound } from '../pages/NotFound'
 import { getMe, troubleOf, type Trouble } from './api'
 import { HomePage } from './HomePage'
-import { HomePhotoForm } from './HomePhotoForm'
+import { RoomForm, SlideForm } from './HomePhotoForm'
 import { LogInAgain } from './LogInAgain'
 import { NewsProvider, useNews } from './news'
 import { OrdersPage } from './OrdersPage'
@@ -16,6 +16,7 @@ import { useAdminText } from './parts'
 import { forgetDrafts } from './drafts'
 import { PieceForm } from './PieceForm'
 import { PieceList } from './PieceList'
+import { RoomList } from './RoomList'
 import { ShopForm } from './ShopForm'
 import type { Me } from './types'
 import { VideoForm } from './VideoForm'
@@ -163,13 +164,15 @@ export default function Admin() {
             <Route path="furniture" element={<PieceList />} />
             <Route path="furniture/new" element={<PieceForm key="new" />} />
             <Route path="furniture/:id" element={<PieceForm key={pathname} />} />
+            <Route path="furniture/categories" element={<RoomList />} />
+            <Route path="furniture/categories/new" element={<RoomForm key="new" />} />
+            <Route path="furniture/categories/:id" element={<RoomForm key={pathname} />} />
             <Route path="videos" element={<VideoList />} />
             <Route path="videos/new" element={<VideoForm key="new" />} />
             <Route path="videos/:id" element={<VideoForm key={pathname} />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="home" element={<HomePage />} />
-            <Route path="home/rooms/:id" element={<HomePhotoForm key={pathname} kind="room" />} />
-            <Route path="home/slides/:id" element={<HomePhotoForm key={pathname} kind="slide" />} />
+            <Route path="home/slides/:id" element={<SlideForm key={pathname} />} />
             <Route path="shop" element={<ShopForm />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

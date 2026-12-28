@@ -1,4 +1,5 @@
 // Turns database rows into the shapes the site uses.
+import type { StoredPhoto } from '../src/admin/types'
 import type { Localized, Photo } from '../src/data/types'
 import type { Env } from './index'
 
@@ -20,4 +21,19 @@ export function photoOf(env: Env, row: Row, name: string): Photo | undefined {
     ...(row[`${name}_key_sm`] && { srcSm: address(env, row[`${name}_key_sm`]) }),
     ...(row[`${name}_width`] && row[`${name}_height`] && { width: row[`${name}_width`], height: row[`${name}_height`] }),
   }
+}
+
+export const storedPhoto = (env: Env, row: Row, name: string): StoredPhoto | null => (row[`${name}_id`] ? { id: row[`${name}_id`], ...photoOf(env, row, name)! } : null)
+
+/** The address of a new piece or category: its English name, or a short code when there is only an Amharic one. It never changes, so shared links keep working. */
+// The database compares patterns of at most 50 bytes, so the name is cut well before that.
+export async function newSlug(env: Env, table: 'products' | 'rooms', name: string) {
+  const plain = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 45).replace(/-+$/, '')
+  if (!plain) return `${table === 'rooms' ? 'room' : 'piece'}-${crypto.randomUUID().slice(0, 8)}`
+  const { results } = await env.DB.prepare(`SELECT slug FROM ${table} WHERE slug = ? OR slug LIKE ?`).bind(plain, `${plain}-%`).all<{ slug: string }>()
+  const taken = new Set(results.map(({ slug }) => slug))
+  if (!taken.has(plain)) return plain
+  let number = 2
+  while (taken.has(`${plain}-${number}`)) number += 1
+  return `${plain}-${number}`
 }

@@ -85,10 +85,13 @@ export type Order = {
 export type OrderNews = { count: number; latest: number }
 export type OrderPage = { orders: Order[]; more: boolean; counts: Record<OrderStatus, number> }
 
+/** A category in the list. `pieces` counts hidden ones too. `shown`: visitors see it. `onHome`: it stands on the TV of the home page. */
+export type RoomLine = { id: number; slug: string; name: Localized; tagline: Localized; cover: Photo; pieces: number; shown: boolean; onHome: boolean }
+
 export type HomeRoom = { id: number; name: Localized; tagline: Localized; cover: StoredPhoto; /** Wide, above the room in the Showroom. */ top: StoredPhoto | null }
 export type HomeSlide = { id: string; title: Localized; lead: Localized; photo: StoredPhoto }
 /** What stands on the home page. The number of places never changes. */
-export type HomePage = { pieces: { id: number; name: Localized; cover: Photo }[]; rooms: HomeRoom[]; slides: HomeSlide[] }
+export type HomePage = { pieces: { id: number; name: Localized; cover: Photo }[]; /** The rooms on the TV. */ rooms: { id: number; name: Localized; cover: Photo }[]; slides: HomeSlide[] }
 
 /** The shop's details as the shop types them. The site gets the hours in words from these. */
 export type ShopInput = {
@@ -116,6 +119,7 @@ export type Overview = { newOrders: number; published: number; drafts: number; v
 /**
  * Why the server refused, so the page can say it in the visitor's language.
  * `many`: too many photos. `missing`: a photo or film is no longer stored. `changed`: somebody else saved it in between.
+ * `same`: a category with this name exists. `used`: a category with furniture in it. `rooms`: too many categories.
  * `link`: not a TikTok link. `source`: a video without film and without link.
  */
-export type Refusal = 'name' | 'room' | 'photos' | 'price' | 'offer' | 'text' | 'film' | 'file' | 'large' | 'full' | 'gone' | 'many' | 'missing' | 'changed' | 'link' | 'source' | 'phone' | 'whatsapp' | 'telegram' | 'email' | 'social' | 'address' | 'hours'
+export type Refusal = 'name' | 'room' | 'photos' | 'price' | 'offer' | 'text' | 'film' | 'file' | 'large' | 'full' | 'gone' | 'many' | 'missing' | 'changed' | 'link' | 'source' | 'phone' | 'whatsapp' | 'telegram' | 'email' | 'social' | 'address' | 'hours' | 'cover' | 'same' | 'used' | 'rooms'

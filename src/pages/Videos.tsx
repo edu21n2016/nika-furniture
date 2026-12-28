@@ -12,11 +12,15 @@ import { EmptyState, ErrorState } from '../components/States'
 import { getProducts, getVideos } from '../data/api'
 import type { Video, VideoKind } from '../data/types'
 import { useApi } from '../hooks/useApi'
-import { useMedia } from '../hooks/useMedia'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useShown } from '../hooks/useShown'
 import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
+
+/** So many films under the large one hang in wide frames, in a row of two and a row of three. The tall ones after them hang upright. */
+const WIDE_PLACES = 5
+/** The page keeps its look whatever shape the films have: a tall phone film fills a wide frame here, and the player shows all of it. */
+const inWideFrame = (film: Video): Video => (filmRatio(film) < 1.3 ? { ...film, width: 16, height: 9 } : film)
 
 const kinds: VideoKind[] = ['workshop', 'showroom', 'delivery']
 
@@ -32,17 +36,11 @@ export function Videos() {
 
   const all = videos.data ?? []
   const films = kind ? all.filter((video) => video.kind === kind) : all
-  // The first film hangs large on the wall. Upright phone films get their own wall as soon as there are enough of them.
-  // When that one is tall, the next tall ones hang beside it on wide screens; without any, the next wide one.
-  const wide = useMedia('(min-width: 1024px)')
-  const large = useMedia('(min-width: 1280px)')
-  const next = films.slice(1)
-  const nextTall = next.filter((film) => filmRatio(film) < 1).slice(0, large ? 3 : 2)
-  const beside = wide && films[0] && filmRatio(films[0]) < 1 ? (nextTall.length ? nextTall : next.slice(0, 1)) : []
-  const rest = next.filter((film) => !beside.includes(film))
-  const tall = rest.filter((film) => filmRatio(film) < 1)
+  const rest = films.slice(1)
+  const tall = rest.slice(WIDE_PLACES).filter((film) => filmRatio(film) < 1)
+  // A few tall ones would look lost on their own rail, so they join the wide ones.
   const upright = tall.length >= 4 ? tall : []
-  const mixed = upright.length ? rest.filter((film) => !tall.includes(film)) : rest
+  const mixed = rest.filter((film) => !upright.includes(film))
   const play = (film: Video) => setPlaying(films.indexOf(film))
   const { limit, showMore, more } = useShown(mixed.length)
   const failed = Boolean(videos.error || products.error)
@@ -58,7 +56,7 @@ export function Videos() {
 
   return (
     <>
-      <FilmWall film={ready ? films[0] : undefined} product={products.data?.find((product) => product.slug === films[0]?.productSlug)} onPlay={() => setPlaying(0)} beside={beside} products={products.data ?? []} onPlayBeside={play} quiet={playing !== null} below={ready ? rest.length : 0}>
+      <FilmWall film={ready && films[0] ? inWideFrame(films[0]) : undefined} product={products.data?.find((product) => product.slug === films[0]?.productSlug)} onPlay={() => setPlaying(0)} quiet={playing !== null} below={ready ? rest.length : 0}>
         <header className="mb-5 flex flex-col gap-x-10 gap-y-4 lg:mb-8 min-[1400px]:flex-row min-[1400px]:items-center min-[1400px]:justify-between">
           <h1 className="h-display wood-text text-3xl flat:!text-2xl sm:text-5xl">{t.videos.title}</h1>
           {/* One line that slides sideways on phones, so the film starts high on the screen. */}
@@ -91,7 +89,7 @@ export function Videos() {
             ) : (
               <>
                 {mixed.length > 0 && <h2 className="sr-only">{t.videos.more}</h2>}
-                <FilmRails films={mixed} products={products.data ?? []} limit={limit} quiet={playing !== null} onPlay={(index) => play(mixed[index])} />
+                <FilmRails films={mixed.map(inWideFrame)} products={products.data ?? []} limit={limit} quiet={playing !== null} onPlay={(index) => play(mixed[index])} />
                 {more && (
                   <p className="mt-12 text-center">
                     <button type="button" onClick={showMore} className="btn btn-outline">

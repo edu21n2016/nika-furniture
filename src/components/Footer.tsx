@@ -72,7 +72,8 @@ export function Footer() {
           <div>
             <h2 className={heading}>{t.footer.rooms}</h2>
             <ul className="mt-2">
-              {rooms?.map((room) => (
+              {/* As many as the list beside it; the rest are in the Showroom. */}
+              {rooms?.slice(0, 5).map((room) => (
                 <li key={room.slug}>
                   <Link to={`/showroom?room=${room.slug}`} className={link}>
                     {pick(room.name)}

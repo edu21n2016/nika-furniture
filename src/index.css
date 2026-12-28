@@ -315,13 +315,9 @@
   }
   /* The film leaves room below the wall on purpose, so the next films are seen without scrolling. */
   .wall-film { width: min(100%, calc((100vh - 120px) * 1.78)); }
-  .wall-film-upright { width: 52%; max-width: 300px; }
   @media (min-width: 1024px) {
-    /* --wall-most keeps several films on one rail from growing wider than the wall. */
-    .film-wall { --wall-height: min(clamp(20rem, 100vh - 368px, 38rem), var(--wall-most, 100rem)); }
+    .film-wall { --wall-height: clamp(20rem, 100vh - 368px, 38rem); }
     .wall-film { width: min(60%, calc(var(--wall-height) * 1.78)); }
-    .wall-film-upright { width: calc(var(--wall-height) * .5625); max-width: none; }
-    .wall-film-beside { height: var(--wall-height); }
   }
   /* The button on the lower edge of the wall. */
   .wall-down {
@@ -410,7 +406,7 @@
   /* Groups: one line that slides sideways when it does not fit. */
   .film-tags { @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-4 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:shrink-0 lg:overflow-visible lg:px-0 lg:pb-1 min-[1400px]:gap-3; scrollbar-width: none; }
   .film-tags::-webkit-scrollbar { display: none; }
-  @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) { .wall-film { width: 54%; } .wall-film-upright { width: 24%; } }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) { .wall-film { width: 54%; } }
   .film-row { @apply relative pt-11 sm:pt-12; }
   .film-rail {
     @apply absolute inset-x-0 top-0 h-3.5 rounded-[3px];
@@ -429,6 +425,8 @@
   .film-hang { @apply relative block text-left; transform-origin: 50% -40px; }
   /* A very narrow film has no room for its time beside the play button. */
   @container (max-width: 135px) { .film-time { display: none; } }
+  /* A tall film in a wide frame shows the part a little under its middle: there stands the furniture, above it is mostly ceiling. */
+  .film-picture { @apply absolute inset-0 h-full w-full object-cover; object-position: 50% 58%; }
   .film-face { @apply absolute inset-0 overflow-hidden bg-mist-deep; container-type: inline-size; box-shadow: 0 20px 26px -16px rgba(28, 12, 4, .7), 0 3px 8px rgba(28, 12, 4, .25); }
   .film-panel { @apply absolute inset-0 grid place-items-center p-5 pb-16 text-center; background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .55)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 900px auto; }
   /* A loop goes from the peg on the rail over the upper edge of the film. */

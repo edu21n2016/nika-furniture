@@ -95,7 +95,7 @@ test('only a true and fresh login gets in', async () => {
   }
   const unsigned = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${good.split('.')[1]}.`
   for (const [what, jwt] of [...Object.entries(wrong), ['not signed', unsigned]]) {
-    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['GET', '/orders/1'], ['GET', '/orders/news'], ['GET', '/orders?q=a'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/nothing']]) {
+    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['GET', '/orders/1'], ['GET', '/orders/news'], ['GET', '/orders?q=a'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/rooms'], ['POST', '/rooms'], ['PUT', '/rooms/1'], ['PUT', '/rooms/order'], ['DELETE', '/rooms/1'], ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/nothing']]) {
       assert.equal((await call(method, path, method === 'POST' ? {} : undefined, { jwt })).status, 401, `${what}: ${method} ${path}`)
     }
   }
@@ -438,24 +438,78 @@ test('a piece shown for the first time comes first; hiding and showing it later 
   for (const { id } of [old, newer]) await call('DELETE', `/products/${id}`)
 })
 
-test('photos and words of the rooms and the slideshow', async () => {
-  const { rooms, slides } = (await call('GET', '/home')).body
+test('photos and words of the slideshow', async () => {
+  const { slides } = (await call('GET', '/home')).body
   const photo = (await upload()).body
-  const film = (await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
-  await get('/rooms')
   await get('/hero')
-  const room = { name: both('Dining rooms', 'ምግብ ቤት'), tagline: both('Sit down'), coverId: photo.id, topId: rooms[0].top?.id ?? null, seen: JSON.stringify(rooms[0]) }
-  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, room)).status, 200)
-  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, room)).body.error, 'changed') // from the old page
-  const [shown] = await get('/rooms')
-  assert.deepEqual([shown.name.en, shown.cover.src], ['Dining rooms', photo.src])
-  assert.equal((await get('/rooms')).length, rooms.length)
   assert.equal((await call('PUT', `/home/slides/${slides[0].id}`, { title: both('New title'), lead: both(''), photoId: photo.id, seen: JSON.stringify(slides[0]) })).status, 200)
   assert.equal((await call('PUT', `/home/slides/${slides[0].id}`, { title: both('Late'), lead: both(''), photoId: photo.id, seen: JSON.stringify(slides[0]) })).body.error, 'changed')
   assert.deepEqual([(await get('/hero'))[0].title.en, (await get('/hero'))[0].photo.src], ['New title', photo.src])
-  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, { ...room, name: both('') })).body.error, 'name')
-  assert.equal((await call('PUT', `/home/rooms/${rooms[0].id}`, { ...room, coverId: film.id })).body.error, 'missing')
   assert.equal((await call('PUT', '/home/slides/none', { title: both('x'), lead: both(''), photoId: photo.id })).status, 404)
+})
+
+test('photo and words of a category', async () => {
+  const photo = (await upload()).body
+  const film = (await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
+  const [line] = (await call('GET', '/rooms')).body
+  const old = (await call('GET', `/rooms/${line.id}`)).body
+  await get('/rooms')
+  const room = { name: both('Dining rooms', 'ምግብ ቤት'), tagline: both('Sit down'), coverId: photo.id, topId: old.top?.id ?? null, seen: JSON.stringify(old) }
+  assert.equal((await call('PUT', `/rooms/${line.id}`, room)).status, 200)
+  assert.equal((await call('PUT', `/rooms/${line.id}`, room)).body.error, 'changed') // from the old page
+  const [shown] = await get('/rooms')
+  assert.deepEqual([shown.slug, shown.name.en, shown.cover.src], [line.slug, 'Dining rooms', photo.src])
+  const now = JSON.stringify((await call('GET', `/rooms/${line.id}`)).body)
+  const [, second] = (await call('GET', '/rooms')).body
+  for (const [reason, change] of [['name', { name: both('') }], ['missing', { coverId: film.id }], ['missing', { topId: 999999 }], ['cover', { coverId: null }], ['same', { name: both(second.name.en.toUpperCase()) }]]) {
+    assert.equal((await call('PUT', `/rooms/${line.id}`, { ...room, ...change, seen: now })).body.error, reason, reason)
+  }
+  assert.equal((await call('PUT', '/rooms/999999', room)).status, 404)
+})
+
+test('a new category: hidden until it has furniture, in the order of the shop, and deleted only when empty', async () => {
+  const photo = (await upload()).body
+  const lines = async () => (await call('GET', '/rooms')).body
+  const slugs = async () => (await get('/rooms')).map(({ slug }) => slug)
+  const before = await lines()
+  const shownBefore = await slugs()
+  const input = { name: both('Shop shelves', 'የሱቅ መደርደሪያ'), tagline: both(''), coverId: photo.id, topId: null }
+  assert.equal((await call('POST', '/rooms', { ...input, coverId: null })).body.error, 'cover')
+  const made = await call('POST', '/rooms', input)
+  assert.deepEqual([made.status, made.body.slug], [201, 'shop-shelves'])
+  assert.equal((await call('POST', '/rooms', input)).body.error, 'same')
+  assert.equal((await call('POST', '/rooms', { ...input, name: both('', 'የሱቅ መደርደሪያ') })).body.error, 'same')
+  assert.deepEqual((await lines()).at(-1), { ...(await lines()).at(-1), slug: 'shop-shelves', pieces: 0, shown: false, onHome: false })
+  assert.deepEqual(await slugs(), shownBefore)
+
+  const { id } = (await call('POST', '/products', piece({ room: 'shop-shelves', photoIds: [photo.id], status: 'published' }))).body
+  assert.deepEqual(await slugs(), [...shownBefore, 'shop-shelves'])
+  // First in the order: it takes the first place on the TV, and the fourth one leaves it.
+  await call('PUT', '/rooms/order', { ids: [made.body.id, ...before.map((room) => room.id)] })
+  const home = (await call('GET', '/home')).body.rooms
+  assert.deepEqual([home.length, home[0].id, (await slugs())[0]], [4, made.body.id, 'shop-shelves'])
+  assert.deepEqual((await lines()).filter(({ onHome }) => onHome).map((room) => room.id), home.map((room) => room.id))
+
+  assert.equal((await call('DELETE', `/rooms/${made.body.id}`)).body.error, 'used')
+  await call('PUT', `/products/${id}/status`, { status: 'draft' })
+  assert.deepEqual(await slugs(), shownBefore)
+  assert.equal((await call('DELETE', `/rooms/${made.body.id}`)).body.error, 'used') // a hidden piece counts too
+  await call('DELETE', `/products/${id}`)
+  assert.equal((await call('DELETE', `/rooms/${made.body.id}`)).status, 200)
+  assert.equal((await call('DELETE', `/rooms/${made.body.id}`)).status, 404)
+  assert.deepEqual((await lines()).map((room) => room.id), before.map((room) => room.id))
+})
+
+test('twelve categories at most', async () => {
+  const photo = (await upload()).body
+  const made = []
+  for (let count = (await call('GET', '/rooms')).body.length; count < 12; count += 1) {
+    const { status, body } = await call('POST', '/rooms', { name: both(`Extra ${count}`), tagline: both(''), coverId: photo.id, topId: null })
+    assert.equal(status, 201)
+    made.push(body.id)
+  }
+  assert.equal((await call('POST', '/rooms', { name: both('One too many'), tagline: both(''), coverId: photo.id, topId: null })).body.error, 'rooms')
+  for (const id of made) assert.equal((await call('DELETE', `/rooms/${id}`)).status, 200)
 })
 
 test('the shop details', async () => {

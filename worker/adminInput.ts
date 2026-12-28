@@ -34,3 +34,7 @@ export function textColumns(input: Record<string, unknown>, most: Record<string,
 }
 
 export const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
+
+/** Whether all of them are stored photos. */
+export const arePhotos = async (env: Env, ids: unknown[]) =>
+  ids.every(isId) && (await env.DB.prepare("SELECT count(*) AS count FROM files WHERE type = 'photo' AND id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).first<number>('count')) === new Set(ids).size

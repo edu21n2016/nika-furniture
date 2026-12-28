@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { getRooms } from '../data/api'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { ProductTag } from '../data/types'
-import { Copy, Eye } from 'lucide-react'
-import { useApi } from '../hooks/useApi'
+import { Copy, Eye, Plus } from 'lucide-react'
 import { useLanguage } from '../i18n'
-import { addPiece, changePiece, deletePiece, getPiece, troubleOf, type Trouble } from './api'
+import { addPiece, changePiece, deletePiece, getPiece, getRoomLines, troubleOf, type Trouble } from './api'
 import { useDraft } from './drafts'
 import { FilmPicker } from './FilmPicker'
 import { DeleteButton, FormTop, SaveBar, showField, type Saving } from './formParts'
@@ -45,7 +43,7 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
   const { pick } = useLanguage()
   const navigate = useNavigate()
   const state = useLocation().state as PageState
-  const { data: rooms } = useApi(getRooms)
+  const { data: rooms } = useLoad(getRoomLines)
   const { stored: piece, form, setForm, note, updatedAt, clientId, startOver, done, meet } = useDraft(`piece-${id}`, opened, toForm, empty)
   const [uploading, setUploading] = useState<Uploading>(null)
   const [filmBusy, setFilmBusy] = useState(false)
@@ -159,6 +157,10 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
                   ))}
                 </select>
                 <Wrong>{trouble === 'room' && a.trouble.room}</Wrong>
+                {/* What was typed here waits on this phone meanwhile. */}
+                <Link to="/admin/furniture/categories/new" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
+                  <Plus size={17} aria-hidden="true" /> {a.addCategory}
+                </Link>
               </div>
               <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3">
                 <div>

@@ -1,21 +1,17 @@
 // The photos of the home page. Their number is fixed: the shop changes what is in a place, never how many places there are.
 import { Hono } from 'hono'
-import type { HomePage, HomeRoom, HomeSlide, StoredPhoto } from '../src/admin/types'
-import { HOME_PLACES } from '../src/lib/homePlaces'
-import { isId, no, NOW, sent, textColumns, type Setup } from './adminInput'
+import type { HomePage, HomeSlide } from '../src/admin/types'
+import { HOME_PLACES, HOME_ROOMS } from '../src/lib/homePlaces'
+import { arePhotos, isId, no, NOW, sent, textColumns, type Setup } from './adminInput'
 import { ON_HOME } from './homePlaces'
 import type { Env } from './index'
-import { photoOf, textOf, type Row } from './shapes'
-import { file, forget } from './site'
+import { photoOf, storedPhoto, textOf, type Row } from './shapes'
+import { file, forget, HAS_PIECES } from './site'
 
 export const home = new Hono<Setup>()
 
-const ROOMS = `SELECT r.*, ${file('cover')}, ${file('top')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id`
 const SLIDES = `SELECT s.*, ${file('photo')} FROM hero_slides s JOIN files photo ON photo.id = s.photo_id`
-const stored = (env: Env, row: Row, name: string): StoredPhoto | null => (row[`${name}_id`] ? { id: row[`${name}_id`], ...photoOf(env, row, name)! } : null)
-
-const roomOf = (env: Env, row: Row): HomeRoom => ({ id: row.id, name: textOf(row, 'name'), tagline: textOf(row, 'tagline'), cover: stored(env, row, 'cover')!, top: stored(env, row, 'top') })
-const slideOf = (env: Env, row: Row): HomeSlide => ({ id: row.id, title: textOf(row, 'title'), lead: textOf(row, 'lead'), photo: stored(env, row, 'photo')! })
+const slideOf = (env: Env, row: Row): HomeSlide => ({ id: row.id, title: textOf(row, 'title'), lead: textOf(row, 'lead'), photo: storedPhoto(env, row, 'photo')! })
 
 home.get('/', async (c) => {
   const [pieces, rooms, slides] = (
@@ -24,13 +20,13 @@ home.get('/', async (c) => {
         `SELECT p.id, p.name_en, p.name_am, ${file('cover')} FROM products p JOIN files cover ON cover.id = (SELECT file_id FROM product_photos WHERE product_id = p.id ORDER BY sort LIMIT 1)
          WHERE p.id IN (${ON_HOME}) ORDER BY p.featured DESC, p.home_place, p.sort, p.id DESC`,
       ),
-      c.env.DB.prepare(`${ROOMS} ORDER BY r.sort`),
+      c.env.DB.prepare(`SELECT r.*, ${file('cover')} FROM rooms r JOIN files cover ON cover.id = r.cover_id WHERE ${HAS_PIECES} ORDER BY r.sort, r.id LIMIT ${HOME_ROOMS}`),
       c.env.DB.prepare(`${SLIDES} ORDER BY s.sort`),
     ])
   ).map(({ results }) => results)
   return c.json({
     pieces: pieces.map((row) => ({ id: row.id, name: textOf(row, 'name'), cover: photoOf(c.env, row, 'cover')! })),
-    rooms: rooms.map((row) => roomOf(c.env, row)),
+    rooms: rooms.map((row) => ({ id: row.id, name: textOf(row, 'name'), cover: photoOf(c.env, row, 'cover')! })),
     slides: slides.map((row) => slideOf(c.env, row)),
   } satisfies HomePage)
 })
@@ -56,31 +52,7 @@ home.put('/pieces', async (c) => {
   return c.json({ ok: true })
 })
 
-const arePhotos = async (env: Env, ids: unknown[]) =>
-  ids.every(isId) && (await env.DB.prepare("SELECT count(*) AS count FROM files WHERE type = 'photo' AND id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).first<number>('count')) === new Set(ids).size
-
-/** `seen`: the room or slide as it was opened, in JSON. When it is different by now, somebody else changed it. */
-home.put('/rooms/:id{[0-9]+}', async (c) => {
-  const input = await sent(c)
-  const texts = textColumns(input, { name: 60, tagline: 160 })
-  if (!texts) return no(c, 'text')
-  if (!texts.name_en && !texts.name_am) return no(c, 'name')
-  const { coverId, topId = null } = input
-  if (!(await arePhotos(c.env, topId === null ? [coverId] : [coverId, topId]))) return no(c, 'missing')
-  const old = await c.env.DB.prepare(`${ROOMS} WHERE r.id = ?`).bind(Number(c.req.param('id'))).first<Row>()
-  if (!old) return no(c, 'gone', 404)
-  if (input.seen !== JSON.stringify(roomOf(c.env, old))) return no(c, 'changed', 409)
-  // The part to keep in view belongs to the old photo.
-  const { meta } = await c.env.DB.prepare(
-    'UPDATE rooms SET name_en = ?1, name_am = ?2, tagline_en = ?3, tagline_am = ?4, cover_id = ?5, top_focus = CASE WHEN top_id IS ?6 THEN top_focus END, top_id = ?6 WHERE id = ?7',
-  )
-    .bind(texts.name_en, texts.name_am, texts.tagline_en, texts.tagline_am, coverId, topId, Number(c.req.param('id')))
-    .run()
-  if (!meta.changes) return no(c, 'gone', 404)
-  await forget(c)
-  return c.json({ ok: true })
-})
-
+/** `seen`: the slide as it was opened, in JSON. When it is different by now, somebody else changed it. */
 home.put('/slides/:id', async (c) => {
   const input = await sent(c)
   const texts = textColumns(input, { title: 80, lead: 160 })

@@ -16,7 +16,7 @@ function Cover({ video, product, sizes, eager }: { video: Video; product?: Produ
   const { pick } = useLanguage()
   const [failed, setFailed] = useState(0)
   const photo = [video.poster, product?.photos[0]].filter((entry) => entry?.src)[failed]
-  if (photo) return <Img key={photo.src} photo={photo} alt="" sizes={sizes} eager={eager} onError={() => setFailed((value) => value + 1)} className="absolute inset-0 h-full w-full object-cover" />
+  if (photo) return <Img key={photo.src} photo={photo} alt="" sizes={sizes} eager={eager} onError={() => setFailed((value) => value + 1)} className="film-picture" />
   return (
     <span className="film-panel">
       <span className="carved line-clamp-4 text-lg font-extrabold leading-snug sm:text-2xl">{pick(video.title)}</span>

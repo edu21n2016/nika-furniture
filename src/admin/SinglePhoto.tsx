@@ -5,7 +5,7 @@ import { useAdminText, Wrong } from './parts'
 import type { StoredPhoto } from './types'
 
 /** A place for one photo: a new photo takes the place of the old one. */
-export function SinglePhoto({ id, label, hint, photo, onChange, onRemove, onBusy }: { id: string; label: string; hint?: string; photo: StoredPhoto | null; onChange: (photo: StoredPhoto) => void; /** For a place that may stay empty. */ onRemove?: () => void; onBusy: (busy: boolean) => void }) {
+export function SinglePhoto({ id, label, hint, photo, onChange, onRemove, onBusy, tall = false, wrong }: { id: string; label: string; hint?: string; photo: StoredPhoto | null; onChange: (photo: StoredPhoto) => void; /** For a place that may stay empty. */ onRemove?: () => void; onBusy: (busy: boolean) => void; /** Shown upright, as visitors see it. */ tall?: boolean; wrong?: string }) {
   const a = useAdminText()
   const [busy, setBusy] = useState(false)
   const [trouble, setTrouble] = useState<Trouble | null>(null)
@@ -26,7 +26,7 @@ export function SinglePhoto({ id, label, hint, photo, onChange, onRemove, onBusy
     <div>
       <p className="mb-2 font-semibold">{label}</p>
       {photo && (
-        <span className="media-frame mb-3 block aspect-[4/3] w-full max-w-md">
+        <span className={`media-frame mb-3 block w-full ${tall ? 'aspect-[4/5] max-w-60' : 'aspect-[4/3] max-w-md'}`}>
           <img src={photo.srcSm ?? photo.src} alt="" />
         </span>
       )}
@@ -51,7 +51,7 @@ export function SinglePhoto({ id, label, hint, photo, onChange, onRemove, onBusy
         </button>
       )}
       {hint && <p className="mt-2 text-sm leading-relaxed text-ink-muted">{hint}</p>}
-      <Wrong>{trouble && a.trouble[trouble]}</Wrong>
+      <Wrong>{trouble ? a.trouble[trouble] : wrong}</Wrong>
     </div>
   )
 }

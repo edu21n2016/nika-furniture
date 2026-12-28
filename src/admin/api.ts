@@ -1,6 +1,6 @@
 import type { Localized } from '../data/types'
 import { shrinkPhoto } from '../lib/shrinkPhoto'
-import type { HomePage, Me, Order, OrderNews, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
+import type { HomePage, HomeRoom, Me, Order, OrderNews, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, RoomLine, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
 
 /** `out`: not logged in any more. `offline`: no answer. `server`: a fault on our side. The rest are the server's own reasons. */
 export type Trouble = Refusal | 'out' | 'offline' | 'server'
@@ -12,7 +12,7 @@ export class AdminError extends Error {
 }
 export const troubleOf = (error: unknown): Trouble => (error instanceof AdminError ? error.trouble : 'server')
 
-const REASONS: Refusal[] = ['name', 'room', 'photos', 'price', 'offer', 'text', 'film', 'file', 'large', 'full', 'gone', 'many', 'missing', 'changed', 'link', 'source', 'phone', 'whatsapp', 'telegram', 'email', 'social', 'address', 'hours']
+const REASONS: Refusal[] = ['name', 'room', 'photos', 'price', 'offer', 'text', 'film', 'file', 'large', 'full', 'gone', 'many', 'missing', 'changed', 'link', 'source', 'phone', 'whatsapp', 'telegram', 'email', 'social', 'address', 'hours', 'cover', 'same', 'used', 'rooms']
 const reason = (status: number, error?: string): Trouble => (status === 401 || status === 403 ? 'out' : (REASONS.find((entry) => entry === error) ?? (status === 413 ? 'large' : 'server')))
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -62,8 +62,14 @@ export const orderPhoto = (id: number) => `/api/admin/orders/${id}/photo`
 
 export const getHome = () => call<HomePage>('GET', '/home')
 export const saveHomePieces = (ids: number[], seen: number[]) => call('PUT', '/home/pieces', { ids, seen })
+export const getRoomLines = () => call<RoomLine[]>('GET', '/rooms')
+export const getRoom = (id: number) => call<HomeRoom>('GET', `/rooms/${id}`)
+type RoomInput = { name: Localized; tagline: Localized; coverId: number; topId: number | null }
+export const addRoom = (room: RoomInput) => call('POST', '/rooms', room)
 /** `seen`: how it was when it was opened, so the work of somebody else is not wiped. */
-export const saveHomeRoom = (id: number, room: { name: Localized; tagline: Localized; coverId: number; topId: number | null; seen: string }) => call('PUT', `/home/rooms/${id}`, room)
+export const saveRoom = (id: number, room: RoomInput & { seen: string }) => call('PUT', `/rooms/${id}`, room)
+export const saveRoomOrder = (ids: number[]) => call('PUT', '/rooms/order', { ids })
+export const deleteRoom = (id: number) => call('DELETE', `/rooms/${id}`)
 export const saveHomeSlide = (id: string, slide: { title: Localized; lead: Localized; photoId: number; seen: string }) => call('PUT', `/home/slides/${encodeURIComponent(id)}`, slide)
 
 export const getShop = () => call<ShopInput>('GET', '/settings')

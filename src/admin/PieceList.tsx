@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ImageOff, Plus, Search, Star } from 'lucide-react'
+import { ImageOff, Plus, Search, Shapes, Star } from 'lucide-react'
 import { Price } from '../components/Price'
-import { getRooms } from '../data/api'
 import type { Product } from '../data/types'
-import { useApi } from '../hooks/useApi'
 import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { matchesQuery } from '../lib/search'
-import { getPieces, saveOrder, setStatus, troubleOf, type Trouble } from './api'
+import { getPieces, getRoomLines, saveOrder, setStatus, troubleOf, type Trouble } from './api'
 import { HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
 import { useAdminText, Wrong } from './parts'
@@ -20,7 +18,7 @@ const SHOWS = ['published', 'draft'] as const
 export function PieceList() {
   const a = useAdminText()
   const { pick } = useLanguage()
-  const { data: rooms } = useApi(getRooms)
+  const { data: rooms } = useLoad(getRoomLines)
   const { data: pieces, setData: setPieces, problem } = useLoad(getPieces)
   const [params, setParams] = useSearchParams()
   /** The note about the last saving is old news after the next change. */
@@ -85,9 +83,14 @@ export function PieceList() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="h-display text-2xl sm:text-4xl">{a.nav.furniture}</h1>
-        <Link to="/admin/furniture/new" className="btn btn-primary max-sm:w-full">
-          <Plus size={20} /> {a.add}
-        </Link>
+        <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:flex-col-reverse">
+          <Link to="/admin/furniture/categories" className="btn btn-outline">
+            <Shapes size={19} /> {a.categories}
+          </Link>
+          <Link to="/admin/furniture/new" className="btn btn-primary">
+            <Plus size={20} /> {a.add}
+          </Link>
+        </div>
       </div>
       {!noted && <SavedNote />}
 
