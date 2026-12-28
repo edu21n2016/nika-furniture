@@ -1,5 +1,6 @@
 // What every visitor may read: published things only, in the shapes of src/data/types.ts.
 import { Hono, type Context } from 'hono'
+import type { Me } from '../src/admin/types'
 import type { HeroSlide, Product, Room, SiteSettings, Video } from '../src/data/types'
 import type { Env } from './index'
 import { filmOf, photoOf, textOf, type Row } from './shapes'
@@ -11,9 +12,11 @@ export const site = new Hono<{ Bindings: Env }>()
 /** Our server keeps an answer for a minute, so many visitors cost few database reads. The browser keeps it only a moment, so a change shows after about a minute. */
 const KEEP = 'public, max-age=5, s-maxage=60'
 
+const keptAs = (url: string, name: string) => new Request(new URL(`/api/${name}`, url))
+
 /** `name` must hold only checked values: it decides which visitors get the same answer. */
 async function kept(c: Ctx, name: string, load: () => Promise<unknown>) {
-  const key = new Request(new URL(`/api/${name}`, c.req.url))
+  const key = keptAs(c.req.url, name)
   const saved = await caches.default.match(key)
   if (saved) return saved
   const data = await load()
@@ -23,8 +26,15 @@ async function kept(c: Ctx, name: string, load: () => Promise<unknown>) {
   return answer
 }
 
+/** After a change in the admin: the next visitor here gets a fresh answer. Other places in the world follow within a minute. */
+export async function forget(c: Context<{ Bindings: Env; Variables: { me: Me } }>, slug?: string) {
+  const { results } = await c.env.DB.prepare('SELECT slug FROM rooms').all<{ slug: string }>()
+  const names = ['products', 'videos', ...results.map((room) => `products?room=${room.slug}`), ...(slug ? [`products/${slug}`] : [])]
+  await Promise.all(names.map((name) => caches.default.delete(keptAs(c.req.url, name))))
+}
+
 /** The columns of a linked file, each starting with `as`. */
-const file = (as: string) => ['key', 'key_sm', 'width', 'height'].map((column) => `${as}.${column} AS ${as}_${column}`).join(', ')
+export const file = (as: string) => ['key', 'key_sm', 'width', 'height'].map((column) => `${as}.${column} AS ${as}_${column}`).join(', ')
 
 const isSlug = (text: string) => /^[a-z0-9-]{1,80}$/.test(text)
 

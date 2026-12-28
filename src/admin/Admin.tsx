@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { ExternalLink, LogOut } from 'lucide-react'
+import { CrashGuard } from '../components/CrashGuard'
+import { LanguageSwitch, ThemeSwitch } from '../components/Header'
+import { NotFound } from '../pages/NotFound'
+import { getMe, troubleOf, type Trouble } from './api'
+import { LogInAgain } from './LogInAgain'
+import { OverviewPage } from './OverviewPage'
+import { useAdminText } from './parts'
+import { forgetDrafts } from './drafts'
+import { PieceForm } from './PieceForm'
+import { PieceList } from './PieceList'
+import type { Me } from './types'
+
+function Shell({ me, children }: { me: Me; children: ReactNode }) {
+  const a = useAdminText()
+  const small = 'inline-flex h-11 items-center gap-2 rounded-ui px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-mist hover:text-accent'
+  return (
+    <div className="flex min-h-svh flex-col bg-mist">
+      <header className="border-b border-ink/10 bg-card">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 px-4 sm:px-6">
+          <Link to="/admin" className="flex items-center py-2.5" aria-label={a.title}>
+            <img src="/media/logo-mark.webp" alt="" width={56} height={48} className="logo-mark h-10 w-auto" />
+          </Link>
+          <nav aria-label={a.title} className="order-last -mx-4 flex w-screen gap-1 overflow-x-auto border-t border-ink/10 px-3 sm:order-none sm:mx-0 sm:w-auto sm:border-0 sm:px-0">
+            {[
+              { to: '/admin', label: a.nav.overview, end: true },
+              { to: '/admin/furniture', label: a.nav.furniture, end: false },
+            ].map(({ to, label, end }) => (
+              <NavLink key={to} to={to} end={end} className={({ isActive }) => `whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[15px] font-semibold transition-colors sm:py-5 ${isActive ? 'border-brand text-ink' : 'border-transparent text-ink-muted hover:text-accent'}`}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <a href="/" target="_blank" rel="noreferrer" className={small} title={a.viewSite} aria-label={a.viewSite}>
+              <ExternalLink size={18} /> <span className="max-lg:hidden">{a.viewSite}</span>
+            </a>
+            <ThemeSwitch />
+            <LanguageSwitch />
+            {!me.local && (
+              <a href="/cdn-cgi/access/logout" onClick={forgetDrafts} className={small} title={a.logOut} aria-label={a.logOut}>
+                <LogOut size={18} />
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-6 sm:px-6 sm:pt-9">
+        {children}
+      </main>
+      <p className="px-4 py-4 text-center text-sm text-ink-muted">{me.local ? a.test : me.email}</p>
+    </div>
+  )
+}
+
+/** Everything the shop does itself. Loaded only when somebody opens /admin. */
+export default function Admin() {
+  const a = useAdminText()
+  const { pathname } = useLocation()
+  const [me, setMe] = useState<Me | null>(null)
+  const [trouble, setTrouble] = useState<Trouble | null>(null)
+  const ask = useCallback(() => {
+    setTrouble(null)
+    getMe().then(setMe, (error) => setTrouble(troubleOf(error)))
+  }, [])
+  useEffect(ask, [ask])
+  useEffect(() => {
+    document.title = a.title
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [a.title, pathname])
+
+  if (!me) {
+    return (
+      <div className="grid min-h-svh place-items-center bg-mist p-4">
+        {trouble === 'out' ? (
+          <LogInAgain />
+        ) : trouble ? (
+          <div className="text-center">
+            <p className="lead">{a.trouble[trouble]}</p>
+            <button type="button" onClick={ask} className="btn btn-primary mt-5">
+              OK
+            </button>
+          </div>
+        ) : (
+          <span className="skeleton h-1.5 w-40 rounded-full" />
+        )}
+      </div>
+    )
+  }
+  return (
+    <Shell me={me}>
+      <CrashGuard key={pathname}>
+        <Routes>
+          <Route index element={<OverviewPage />} />
+          <Route path="furniture" element={<PieceList />} />
+          <Route path="furniture/new" element={<PieceForm key="new" />} />
+          <Route path="furniture/:id" element={<PieceForm key={pathname} />} />
+          <Route path="orders" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </CrashGuard>
+    </Shell>
+  )
+}

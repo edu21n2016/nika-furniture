@@ -78,7 +78,8 @@ function PhotoField({ photo, onChange }: { photo?: Blob; onChange: (photo?: Blob
     if (!file) return
     setState('working')
     try {
-      onChange((await shrinkPhoto(file, 1600)).blob)
+      const [small] = await shrinkPhoto(file, [1600])
+      onChange(small.blob)
       setState('ready')
     } catch {
       setState('failed')

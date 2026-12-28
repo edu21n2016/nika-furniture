@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars. It is only for this computer and never goes into git.
+# Opens the admin at http://localhost:5174/admin without a login.
+LOCAL_ADMIN=test@localhost
+# Optional: real Telegram messages for new orders.
+# TELEGRAM_BOT_TOKEN=
+# TELEGRAM_CHAT_ID=

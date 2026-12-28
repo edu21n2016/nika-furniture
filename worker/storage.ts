@@ -19,6 +19,28 @@ export const storedBytes = async (env: Env) =>
 
 export const hasRoom = async (env: Env, bytes: number) => (await storedBytes(env)) + bytes <= MOST_STORED
 
+/** Files never change after they are stored, so browsers may keep them for a year. */
+const FOR_EVER = 'public, max-age=31536000, immutable'
+
+export async function keepPhoto(env: Env, bytes: Uint8Array, { type, ending }: { type: string; ending: string }) {
+  const key = `photos/${crypto.randomUUID()}.${ending}`
+  await env.FILES.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: FOR_EVER } })
+  return key
+}
+
+export async function keepFilm(env: Env, film: ReadableStream) {
+  const key = `films/${crypto.randomUUID()}.mp4`
+  await env.FILES.put(key, film, { httpMetadata: { contentType: 'video/mp4', cacheControl: FOR_EVER } })
+  return key
+}
+
+/** Looks at the first bytes of a stored film. "qt" is a film of an iPhone that most other phones cannot play. */
+export async function isMp4(env: Env, key: string) {
+  const start = await env.FILES.get(key, { range: { offset: 0, length: 12 } })
+  const text = start ? new TextDecoder('latin1').decode(await start.arrayBuffer()) : ''
+  return text.slice(4, 8) === 'ftyp' && !text.startsWith('qt', 8)
+}
+
 /** Keeps the photo of an order in the private storage. No address leads to it; only the admin can open it. */
 export async function keepOrderPhoto(env: Env, bytes: Uint8Array, { type, ending }: { type: string; ending: string }) {
   const key = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ending}`

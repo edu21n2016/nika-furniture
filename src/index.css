@@ -659,6 +659,11 @@
     box-shadow: 0 1px 1px rgba(33, 15, 6, .4), 3px 4px 0 -1px #f3ead8, 4px 5px 1px -1px rgba(33, 15, 6, .4), 0 12px 16px -8px rgba(33, 15, 6, .55);
   }
   .order-paper .field { @apply border-ink/20; border-bottom: 2px solid rgb(var(--ink) / .55); }
+  /* The admin: its two buttons always stay in reach of the thumb. */
+  .save-bar { @apply fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-3 border-t border-ink/10 bg-card px-4 py-3; }
+  .save-bar > p { @apply m-0 w-full justify-center; }
+  .save-bar > .btn { @apply max-sm:min-w-0 max-sm:flex-1 max-sm:px-3 sm:min-w-48; }
+  .btn:disabled { @apply pointer-events-none opacity-50; }
   .photo-slot { @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-ui border border-dashed border-ink/35 px-4 font-semibold text-ink transition-colors hover:border-accent hover:text-accent; }
   .peer:focus-visible ~ .photo-slot { box-shadow: 0 0 0 3px #4a2912; }
   .order-paper .field:focus { border-color: #6b3c1c; box-shadow: 0 0 0 4px rgba(214, 164, 94, .38); }

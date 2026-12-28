@@ -16,7 +16,7 @@ const LANGUAGES: { code: Lang; short: string; name: string }[] = [
 ]
 
 /** Both languages side by side, the current one filled. */
-function LanguageSwitch() {
+export function LanguageSwitch() {
   const { t, lang, setLang } = useLanguage()
   return (
     <div role="group" aria-label={t.nav.language} className="flex h-11 items-center rounded-ui border border-ink/15 p-[3px]">
@@ -39,7 +39,7 @@ function LanguageSwitch() {
 }
 
 /** Shows the theme it switches to: a moon in light mode, a sun in dark mode. */
-function ThemeSwitch({ className = '' }: { className?: string }) {
+export function ThemeSwitch({ className = '' }: { className?: string }) {
   const { t } = useLanguage()
   const { theme, toggle } = useTheme()
   const label = theme === 'dark' ? t.nav.lightMode : t.nav.darkMode

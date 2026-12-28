@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -48,7 +48,9 @@ before(async () => {
     INSERT INTO inquiries (name, phone, lang, told_at) VALUES ('Private Person', '0911000000', 'en', 'before');`)
   await new Promise((done) => telegramServer.listen(8798, '127.0.0.1', done))
   const secrets = ['TELEGRAM_BOT_TOKEN:test-token', 'TELEGRAM_CHAT_ID:42', 'TELEGRAM_API:http://127.0.0.1:8798'].flatMap((item) => ['--var', item])
-  server = spawn(wrangler, ['dev', '--port', String(PORT), '--persist-to', place, '--test-scheduled', ...secrets], { cwd: root, env, stdio: 'pipe', detached: true })
+  // The empty file keeps your own .dev.vars out of the tests.
+  writeFileSync(join(place, 'empty.vars'), '')
+  server = spawn(wrangler, ['dev', '--port', String(PORT), '--persist-to', place, '--test-scheduled', '--env-file', join(place, 'empty.vars'), ...secrets], { cwd: root, env, stdio: 'pipe', detached: true })
   let log = ''
   server.stdout.on('data', (part) => (log += part))
   server.stderr.on('data', (part) => (log += part))
@@ -92,7 +94,7 @@ test('drafts are never given out', async () => {
 test('orders cannot be read', async () => {
   for (const path of ['/inquiries', '/inquiries/1', '/admin/inquiries']) {
     const answer = await get(path)
-    assert.equal(answer.status, 404, path)
+    assert.equal(answer.status, path.startsWith('/admin') ? 401 : 404, path)
     assert.doesNotMatch(JSON.stringify(answer.body), /Private/)
   }
 })

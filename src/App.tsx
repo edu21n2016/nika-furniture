@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, type MouseEvent } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CrashGuard } from './components/CrashGuard'
 import { FloatingContact } from './components/FloatingContact'
@@ -14,6 +14,9 @@ import { NotFound } from './pages/NotFound'
 import { Product } from './pages/Product'
 import { Showroom } from './pages/Showroom'
 import { Videos } from './pages/Videos'
+
+/** Visitors never download the admin. */
+const Admin = lazy(() => import('./admin/Admin'))
 
 function Layout() {
   const { pathname, hash, key } = useLocation()
@@ -86,6 +89,14 @@ function Layout() {
 export function App() {
   return (
     <Routes>
+      <Route
+        path="admin/*"
+        element={
+          <Suspense>
+            <Admin />
+          </Suspense>
+        }
+      />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="showroom" element={<Showroom />} />

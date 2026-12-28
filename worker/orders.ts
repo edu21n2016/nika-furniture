@@ -4,6 +4,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { isPhone } from '../src/lib/phone'
 import type { Env } from './index'
 import { tellFull, tellShop } from './notify'
+import { fromOurSite } from './origin'
 import { dropOrderPhoto, hasRoom, keepOrderPhoto, photoType } from './storage'
 import { scramble, visitorOf } from './visitor'
 
@@ -17,14 +18,6 @@ const DAYS_30 = 30 * 24 * 60 * 60 * 1000
 
 export const orders = new Hono<{ Bindings: Env }>()
 
-/** False when another website sends the form. Browsers add these headers themselves. */
-function fromOurSite(headers: Headers) {
-  const site = headers.get('Sec-Fetch-Site')
-  if (site) return site === 'same-origin'
-  const origin = headers.get('Origin')
-  return !origin || (URL.canParse(origin) && new URL(origin).host === headers.get('Host'))
-}
-
 /** When the customer wrote the order, if their phone gives a believable time. */
 function writtenAt(text: string) {
   const time = Date.parse(text)
@@ -34,7 +27,7 @@ function writtenAt(text: string) {
 orders.post(
   '/inquiries',
   async (c, next) => {
-    if (!fromOurSite(c.req.raw.headers)) return c.json({ error: 'not allowed' }, 403)
+    if (fromOurSite(c.req.raw.headers) === false) return c.json({ error: 'not allowed' }, 403)
     const { success } = await c.env.ORDER_LIMIT.limit({ key: visitorOf(c.req.header('CF-Connecting-IP')) })
     if (!success) return c.json({ error: 'too many' }, 429)
     return next()
