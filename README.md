@@ -28,9 +28,18 @@ npm run wood           # rebuild the wood grain and wood logo
 
 The photos in `public/media/` and the short clips in `public/media/video/` are placeholders made from the studio's sample images (the clips are slow pans over the photos). The admin replaces them with real photos and films.
 
-## Connecting the Python backend
+## Database and API
 
-Set `VITE_API_URL` (see `.env.example`). The site will then load everything from the backend instead of `mock.ts`. The endpoints and JSON shapes are listed at the top of `src/data/api.ts` and in `src/data/types.ts`. Until then, the inquiry form hands the message to WhatsApp / Telegram / email.
+The backend is a Cloudflare Worker (`worker/`) with a D1 database (`migrations/`). It all runs on your computer; no Cloudflare account is needed.
+
+```bash
+npm run db:local   # once: make the local database and fill it with the sample furniture
+npm run dev:api    # terminal 1: the API, http://localhost:8787/api
+npm run dev:db     # terminal 2: the site using the database, http://localhost:5174
+npm run test:api   # API checks, with their own empty database
+```
+
+`npm run dev` still shows the sample data of `mock.ts` without a database. The JSON shapes are in `src/data/types.ts`.
 
 ## Hosting
 

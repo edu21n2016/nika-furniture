@@ -1,5 +1,5 @@
-// The data contract between this site and the (future) Python backend.
-// The backend should return JSON in exactly these shapes; see src/data/api.ts
+// The data contract between this site and the backend in worker/.
+// The backend returns JSON in exactly these shapes; see src/data/api.ts
 // for the endpoints. Every visitor-facing text field is bilingual.
 
 export type Lang = 'en' | 'am'
@@ -39,6 +39,8 @@ export type Product = {
   material: Localized
   dimensions: Localized
   finish: Localized
+  /** More words people may search for. Never shown. */
+  otherNames?: string
   /** First photo is the cover. */
   photos: Photo[]
   /** Optional video of this piece (uploaded MP4). */
@@ -63,6 +65,8 @@ export type Video = {
   kind: VideoKind
   /** Uploaded MP4. Empty while the admin has not uploaded the file yet. */
   src?: string
+  /** The film on TikTok, when it is not uploaded here. */
+  tiktokUrl?: string
   /** Without one, the photo of the piece or a wooden panel is shown. */
   poster?: Photo
   /** Size of the film in pixels, saved at upload. Phone films are tall; without a size it counts as a wide one. */
@@ -89,4 +93,17 @@ export type Inquiry = {
   productSlug?: string
   message: string
   lang: Lang
+}
+
+/** The shop's own details. The same fields as in src/config/site.ts, which holds the defaults. */
+export type SiteSettings = {
+  phone: { display: string; tel: string }
+  whatsapp: string
+  telegram: string
+  email: string
+  socials: { tiktok: string; instagram: string; facebook: string }
+  address: Localized
+  hours: Localized
+  openTimes: { days: number[]; from: number; to: number; fromLabel: Localized }
+  mapQuery: string
 }

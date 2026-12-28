@@ -6,3 +6,6 @@ dist/
 !.env.example
 .vscode/settings.json
 .DS_Store
+.wrangler/
+.dev.vars
+.dev.vars.*

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker serves the website (dist/) and the API (/api).
+  "name": "anika-showroom",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    // The id is only a placeholder until the real database is created on Cloudflare.
+    { "binding": "DB", "database_name": "anika", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // Where the shop's photos and films are served from. Online: https://files.<domain>
+  "vars": { "FILES_URL": "/files" }
+}
