@@ -317,8 +317,11 @@
   .wall-film { width: min(100%, calc((100vh - 120px) * 1.78)); }
   .wall-film-upright { width: 52%; max-width: 300px; }
   @media (min-width: 1024px) {
-    .wall-film { width: min(60%, calc(clamp(20rem, 100vh - 368px, 38rem) * 1.78)); }
-    .wall-film-upright { width: calc(clamp(20rem, 100vh - 368px, 38rem) * .5625); max-width: none; }
+    /* --wall-most keeps several films on one rail from growing wider than the wall. */
+    .film-wall { --wall-height: min(clamp(20rem, 100vh - 368px, 38rem), var(--wall-most, 100rem)); }
+    .wall-film { width: min(60%, calc(var(--wall-height) * 1.78)); }
+    .wall-film-upright { width: calc(var(--wall-height) * .5625); max-width: none; }
+    .wall-film-beside { height: var(--wall-height); }
   }
   /* The button on the lower edge of the wall. */
   .wall-down {

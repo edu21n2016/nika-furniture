@@ -5,10 +5,11 @@ import { Price } from '../components/Price'
 import { getRooms } from '../data/api'
 import type { Product } from '../data/types'
 import { useApi } from '../hooks/useApi'
+import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { matchesQuery } from '../lib/search'
 import { getPieces, saveOrder, setStatus, troubleOf, type Trouble } from './api'
-import { OrderButton, SavedNote, ShowButton, Thumb, Waiting } from './listParts'
+import { MoreButton, OrderButton, SavedNote, ShowButton, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
 import { StatusMark, useAdminText, Wrong } from './parts'
 import type { PieceLine, Status } from './types'
@@ -29,7 +30,6 @@ export function PieceList() {
   const [busy, setBusy] = useState(0)
   const [ordering, setOrdering] = useState(false)
 
-  if (problem) return problem
   const show = SHOWS.find((entry) => entry === params.get('show'))
   const room = params.get('room') ?? ''
   const filter = (name: string, value: string) =>
@@ -40,6 +40,8 @@ export function PieceList() {
     }, { replace: true })
   const count = (status?: Status) => (pieces ?? []).filter((piece) => !status || piece.status === status).length
   const shown = pieces?.filter((piece) => (!show || piece.status === show) && (!room || piece.room === room) && (!query.trim() || matchesQuery([piece.name], query)))
+  const { limit, showMore, more } = useShown(shown?.length ?? 0, 20)
+  if (problem) return problem
 
   const toggle = async (piece: PieceLine) => {
     const status: Status = piece.status === 'published' ? 'draft' : 'published'
@@ -105,7 +107,7 @@ export function PieceList() {
         <Waiting />
       ) : shown.length ? (
         <ul className="mt-5 grid gap-2.5">
-          {shown.map((piece, index) => {
+          {shown.slice(0, limit).map((piece) => {
             const name = pick(piece.name)
             const words = (
               <span className="min-w-0 flex-1 py-1">
@@ -147,6 +149,7 @@ export function PieceList() {
         <p className="lead mt-5 rounded-[6px] border border-dashed border-ink/20 px-6 py-14 text-center">{pieces?.length ? a.nothing : a.empty}</p>
       )}
 
+      {more && <MoreButton onPress={showMore} />}
       {(pieces?.length ?? 0) > 1 && <OrderButton onPress={() => setOrdering(true)} />}
     </div>
   )

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Film, Plus } from 'lucide-react'
+import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { getAdminVideos, saveVideoOrder, setVideoStatus, troubleOf, type Trouble } from './api'
-import { OrderButton, SavedNote, ShowButton, Thumb, Waiting } from './listParts'
+import { MoreButton, OrderButton, SavedNote, ShowButton, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
 import { StatusMark, useAdminText, Wrong } from './parts'
 import type { Status, StoredVideo } from './types'
@@ -18,6 +19,7 @@ export function VideoList() {
   const [ordering, setOrdering] = useState(false)
   /** The note about the last saving is old news after the next change. */
   const [noted, setNoted] = useState(false)
+  const { limit, showMore, more } = useShown(videos?.length ?? 0, 20)
   if (problem) return problem
 
   const picture = ({ poster }: StoredVideo) => <Thumb>{poster ? <img src={poster.srcSm ?? poster.src} alt="" loading="lazy" /> : <Film size={22} />}</Thumb>
@@ -62,7 +64,7 @@ export function VideoList() {
         <Waiting />
       ) : videos.length ? (
         <ul className="mt-5 grid gap-2.5">
-          {videos.map((video) => {
+          {videos.slice(0, limit).map((video) => {
             const name = pick(video.title)
             return (
               <li key={video.id} className="rounded-[6px] border border-ink/10 bg-card">
@@ -96,6 +98,7 @@ export function VideoList() {
       ) : (
         <p className="lead mt-5 rounded-[6px] border border-dashed border-ink/20 px-6 py-14 text-center">{a.noVideos}</p>
       )}
+      {more && <MoreButton onPress={showMore} />}
       {(videos?.length ?? 0) > 1 && <OrderButton onPress={() => setOrdering(true)} />}
     </div>
   )

@@ -15,13 +15,14 @@ function evenRows<T>(items: T[], most: number): T[][] {
 
 /**
  * Films made with a phone, held upright: they hang close together under the wide ones.
- * On phones they hang on one long rail that slides sideways; on larger screens four in a row, and more only when the visitor asks for them.
+ * On phones they hang on one long rail that slides sideways; on larger screens four in a row, Either way more come only when the visitor asks for them.
  */
 export function UprightFilms({ films, products, quiet, onPlay }: Props) {
   const { t, pick } = useLanguage()
   const tablet = useMedia('(min-width: 640px)')
-  const { limit, showMore, more } = useShown(films.length, 4, 'upright')
-  const rows = tablet ? evenRows(films.slice(0, limit), 4) : [films]
+  const { limit, showMore, more } = useShown(films.length, tablet ? 4 : 8, 'upright')
+  const shown = films.slice(0, limit)
+  const rows = tablet ? evenRows(shown, 4) : [shown]
   const most = Math.max(...rows.map((row) => row.length))
 
   return (
@@ -50,7 +51,7 @@ export function UprightFilms({ films, products, quiet, onPlay }: Props) {
           </div>
         ))}
       </div>
-      {tablet && more && (
+      {more && (
         <p className="mt-12 text-center">
           <button type="button" onClick={showMore} className="btn btn-outline">
             {t.videos.showMore}

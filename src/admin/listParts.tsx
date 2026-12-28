@@ -62,3 +62,15 @@ export const Waiting = () => (
 )
 
 export const Thumb = ({ children }: { children: ReactNode }) => <span className="media-frame grid h-16 w-20 shrink-0 place-items-center text-ink-muted sm:h-20 sm:w-28">{children}</span>
+
+/** Older ones stay in the list, a page at a time. */
+export function MoreButton({ onPress }: { onPress: () => void }) {
+  const a = useAdminText()
+  return (
+    <p className="mt-6 text-center">
+      <button type="button" onClick={onPress} className="btn btn-outline">
+        {a.showMore}
+      </button>
+    </p>
+  )
+}

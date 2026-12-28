@@ -1,18 +1,18 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ArrowDown } from 'lucide-react'
 import type { Product, Video } from '../data/types'
 import { useLanguage } from '../i18n'
 import { filmRatio, HangingFilm } from './FilmCard'
 
-type Props = { film?: Video; product?: Product; onPlay: () => void; quiet: boolean; /** How many films hang below the wall. */ below: number; children: ReactNode }
+type Props = { film?: Video; product?: Product; onPlay: () => void; /** The next films, hanging at the right when the first one is a tall phone film, so that side is not empty. */ beside: Video[]; products: Product[]; onPlayBeside: (film: Video) => void; quiet: boolean; /** How many films hang below the wall. */ below: number; children: ReactNode }
 
 /** The dark workshop wall at the top of Videos: the page title, and the newest film moving silently in warm light. */
-export function FilmWall({ film, product, onPlay, quiet, below, children }: Props) {
+export function FilmWall({ film, product, onPlay, beside, products, onPlayBeside, quiet, below, children }: Props) {
   const { t, pick } = useLanguage()
   const ratio = film ? filmRatio(film) : 1
   const upright = ratio < 1
   return (
-    <section className="film-wall dark">
+    <section className="film-wall dark" style={beside.length ? ({ '--wall-most': filmRatio(beside[0]) < 1 ? '25vw' : '22vw' } as CSSProperties) : undefined}>
       <div className="container-site pb-16 pt-[92px] lg:pt-[112px]">
         {children}
         {film && (
@@ -25,6 +25,21 @@ export function FilmWall({ film, product, onPlay, quiet, below, children }: Prop
                 <h2 className={`h-display text-balance text-white flat:!text-2xl sm:text-4xl lg:text-5xl min-[1700px]:text-6xl ${upright ? 'text-2xl' : 'text-3xl'}`}>{pick(film.title)}</h2>
                 <p className="mt-3 max-w-md leading-relaxed text-white/80 flat:!text-base sm:text-lg lg:mt-5 lg:text-xl">{pick(film.caption)}</p>
               </div>
+              {beside.length > 0 && (
+                <div className="flex shrink-0 gap-6 self-start xl:gap-9">
+                  {beside.map((next) => (
+                    <HangingFilm
+                      key={next.id}
+                      video={next}
+                      product={products.find((entry) => entry.slug === next.productSlug)}
+                      onPlay={() => onPlayBeside(next)}
+                      quiet={quiet}
+                      sizes={filmRatio(next) < 1 ? '20vw' : '45vw'}
+                      className="wall-film-beside shrink-0"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

@@ -12,6 +12,7 @@ import { EmptyState, ErrorState } from '../components/States'
 import { getProducts, getVideos } from '../data/api'
 import type { Video, VideoKind } from '../data/types'
 import { useApi } from '../hooks/useApi'
+import { useMedia } from '../hooks/useMedia'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useShown } from '../hooks/useShown'
 import { useSite } from '../hooks/useSite'
@@ -32,7 +33,13 @@ export function Videos() {
   const all = videos.data ?? []
   const films = kind ? all.filter((video) => video.kind === kind) : all
   // The first film hangs large on the wall. Upright phone films get their own wall as soon as there are enough of them.
-  const rest = films.slice(1)
+  // When that one is tall, the next tall ones hang beside it on wide screens; without any, the next wide one.
+  const wide = useMedia('(min-width: 1024px)')
+  const large = useMedia('(min-width: 1280px)')
+  const next = films.slice(1)
+  const nextTall = next.filter((film) => filmRatio(film) < 1).slice(0, large ? 3 : 2)
+  const beside = wide && films[0] && filmRatio(films[0]) < 1 ? (nextTall.length ? nextTall : next.slice(0, 1)) : []
+  const rest = next.filter((film) => !beside.includes(film))
   const tall = rest.filter((film) => filmRatio(film) < 1)
   const upright = tall.length >= 4 ? tall : []
   const mixed = upright.length ? rest.filter((film) => !tall.includes(film)) : rest
@@ -51,7 +58,7 @@ export function Videos() {
 
   return (
     <>
-      <FilmWall film={ready ? films[0] : undefined} product={products.data?.find((product) => product.slug === films[0]?.productSlug)} onPlay={() => setPlaying(0)} quiet={playing !== null} below={ready ? films.length - 1 : 0}>
+      <FilmWall film={ready ? films[0] : undefined} product={products.data?.find((product) => product.slug === films[0]?.productSlug)} onPlay={() => setPlaying(0)} beside={beside} products={products.data ?? []} onPlayBeside={play} quiet={playing !== null} below={ready ? rest.length : 0}>
         <header className="mb-5 flex flex-col gap-x-10 gap-y-4 lg:mb-8 min-[1400px]:flex-row min-[1400px]:items-center min-[1400px]:justify-between">
           <h1 className="h-display wood-text text-3xl flat:!text-2xl sm:text-5xl">{t.videos.title}</h1>
           {/* One line that slides sideways on phones, so the film starts high on the screen. */}
