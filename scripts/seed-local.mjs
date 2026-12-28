@@ -24,7 +24,7 @@ const value = (item) => {
   return `'${item.replaceAll("'", "''")}'`
 }
 const lines = []
-const insert = (table, row) => lines.push(`INSERT OR IGNORE INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.values(row).map(value).join(', ')});`)
+const insert = (table, row) => lines.push(`INSERT INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.values(row).map(value).join(', ')}) ON CONFLICT DO NOTHING;`)
 const both = (name, text) => ({ [`${name}_en`]: text.en, [`${name}_am`]: text.am })
 const idOf = (table, column, text) => (text ? new Sql(`(SELECT id FROM ${table} WHERE ${column} = ${value(text)})`) : null)
 
@@ -52,6 +52,7 @@ mock.products.forEach((item, sort) => {
     ...both('material', item.material),
     ...both('dimensions', item.dimensions),
     ...both('finish', item.finish),
+    other_names: item.otherNames ?? '',
     price_birr: item.priceBirr,
     offer_percent: item.offer?.percent,
     tag: item.tag,

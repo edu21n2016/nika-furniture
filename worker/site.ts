@@ -8,8 +8,8 @@ type Ctx = Context<{ Bindings: Env }>
 
 export const site = new Hono<{ Bindings: Env }>()
 
-/** Answers are kept for a short time, so many visitors cost few database reads. A change shows within a minute. */
-const KEEP = 'public, max-age=30, s-maxage=30'
+/** Our server keeps an answer for a minute, so many visitors cost few database reads. The browser keeps it only a moment, so a change shows after about a minute. */
+const KEEP = 'public, max-age=5, s-maxage=60'
 
 /** `name` must hold only checked values: it decides which visitors get the same answer. */
 async function kept(c: Ctx, name: string, load: () => Promise<unknown>) {
@@ -55,14 +55,18 @@ site.get('/rooms', (c) =>
 
 /** Published pieces with their photos; `where` narrows the list. */
 async function pieces(env: Env, where = '', ...values: string[]): Promise<Product[]> {
-  const from = `FROM products p JOIN rooms r ON r.id = p.room_id`
   const only = `WHERE p.status = 'published' ${where}`
   const [products, photos] = await env.DB.batch<Row>([
-    env.DB.prepare(`SELECT p.*, r.slug AS room, ${file('film')} ${from} LEFT JOIN files film ON film.id = p.film_id ${only} ORDER BY p.sort, p.id DESC`).bind(...values),
-    env.DB.prepare(`SELECT pp.product_id, ${file('photo')} ${from} JOIN product_photos pp ON pp.product_id = p.id JOIN files photo ON photo.id = pp.file_id ${only} ORDER BY pp.sort`).bind(...values),
+    env.DB.prepare(`SELECT p.*, r.slug AS room, ${file('film')} FROM products p JOIN rooms r ON r.id = p.room_id LEFT JOIN files film ON film.id = p.film_id ${only} ORDER BY p.sort, p.id DESC`).bind(...values),
+    // The rooms are read only when they decide which pieces are wanted: every row read counts for the free limit.
+    env.DB.prepare(
+      `SELECT pp.product_id, ${file('photo')} FROM products p ${where.includes('r.') ? 'JOIN rooms r ON r.id = p.room_id' : ''}
+       JOIN product_photos pp ON pp.product_id = p.id JOIN files photo ON photo.id = pp.file_id ${only} ORDER BY pp.sort`,
+    ).bind(...values),
   ])
   const byProduct = Map.groupBy(photos.results, (row) => row.product_id)
-  return products.results.map((row) => {
+  // A piece without a photo would leave an empty frame on every page.
+  return products.results.filter((row) => byProduct.has(row.id)).map((row) => {
     const film = filmOf(env, row, 'film')
     return {
       slug: row.slug,
@@ -73,7 +77,7 @@ async function pieces(env: Env, where = '', ...values: string[]): Promise<Produc
       material: textOf(row, 'material'),
       dimensions: textOf(row, 'dimensions'),
       finish: textOf(row, 'finish'),
-      photos: (byProduct.get(row.id) ?? []).map((photo) => photoOf(env, photo, 'photo')!),
+      photos: byProduct.get(row.id)!.map((photo) => photoOf(env, photo, 'photo')!),
       ...(row.other_names && { otherNames: row.other_names }),
       ...(film && { video: { src: film } }),
       ...(row.tag && { tag: row.tag }),

@@ -91,8 +91,14 @@ export type Inquiry = {
   phone: string
   room?: string
   productSlug?: string
+  /** As the visitor sees it, with the unit. */
+  size?: string
   message: string
+  /** Already made small by the browser. */
+  photo?: Blob
   lang: Lang
+  /** A trap: people never see this field, robots fill it in. */
+  leave_empty?: string
 }
 
 /** The shop's own details. The same fields as in src/config/site.ts, which holds the defaults. */

@@ -17,7 +17,7 @@ npm run wood           # rebuild the wood grain and wood logo
 
 | What | File |
 | --- | --- |
-| Phone, Telegram, WhatsApp, email, address, hours, socials | `src/config/site.ts` (items marked TODO are placeholders) |
+| Phone, Telegram, WhatsApp, email, address, hours, socials | the `settings` table; `src/config/site.ts` holds the first values (items marked TODO are placeholders) |
 | Interface text, English / Amharic | `src/i18n/en.ts`, `src/i18n/am.ts` |
 | Placeholder products, rooms, videos, home page slides | `src/data/mock.ts` |
 | Data shapes (the backend contract) | `src/data/types.ts` |
@@ -36,11 +36,13 @@ The backend is a Cloudflare Worker (`worker/`) with a D1 database (`migrations/`
 npm run db:local   # once: make the local database and fill it with the sample furniture
 npm run dev:api    # terminal 1: the API, http://localhost:8787/api
 npm run dev:db     # terminal 2: the site using the database, http://localhost:5174
-npm run test:api   # API checks, with their own empty database
+npm test           # checks of the API and of orders that wait, with their own empty database
 ```
 
-`npm run dev` still shows the sample data of `mock.ts` without a database. The JSON shapes are in `src/data/types.ts`.
+`npm run dev` still shows the sample data of `mock.ts` without a database. A built site (`npm run build`) always uses the API, so sample furniture never goes online. The JSON shapes are in `src/data/types.ts`.
+
+Orders from the Contact page are saved in the `inquiries` table, and their photos in a private storage. To get a Telegram message for each order, put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.dev.vars` (never in git).
 
 ## Hosting
 
-It is a single-page app: every path must serve `index.html`. `public/_redirects` (Netlify) and `vercel.json` (Vercel) already do this.
+One Cloudflare Worker serves the built site and the API (`wrangler.jsonc`). Before the first deploy: create the database and storage, put in the real database id, domain, `SITE_URL` and `FILES_URL`, and set the secrets with `wrangler secret put`. Safety headers for the pages are in `public/_headers`.

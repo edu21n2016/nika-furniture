@@ -5,15 +5,24 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
+  // Only our own domain may open the site. A second address would go around the admin login.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/files/*"]
   },
   "d1_databases": [
     // The id is only a placeholder until the real database is created on Cloudflare.
     { "binding": "DB", "database_name": "anika", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
-  // Where the shop's photos and films are served from. Online: https://files.<domain>
-  "vars": { "FILES_URL": "/files" }
+  // Photos that customers send with an order. This storage is never public.
+  "r2_buckets": [{ "binding": "ORDER_PHOTOS", "bucket_name": "anika-orders" }],
+  // One visitor can send 5 orders a minute.
+  "ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  // Every 15 minutes: tell the shop about orders that Telegram missed.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // SITE_URL is the address of the website, for links in messages. FILES_URL is where photos and films are: https://files.<domain> online.
+  "vars": { "SITE_URL": "http://localhost:8787", "FILES_URL": "/files" }
 }

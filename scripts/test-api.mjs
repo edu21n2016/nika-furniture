@@ -2,7 +2,8 @@
 // Starts the Worker on its own port with its own empty database, so your local data is not touched.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -15,7 +16,17 @@ const PORT = 8799
 const api = `http://127.0.0.1:${PORT}/api`
 const place = mkdtempSync(join(tmpdir(), 'anika-api-'))
 const env = { ...process.env, CI: '1' }
-const sql = (command) => execFileSync(wrangler, ['d1', 'execute', 'anika', '--local', '--persist-to', place, '--command', command], { cwd: root, env, stdio: 'pipe' })
+const sql = (command) => JSON.parse(execFileSync(wrangler, ['d1', 'execute', 'anika', '--local', '--json', '--persist-to', place, '--command', command], { cwd: root, env, stdio: 'pipe' }))
+// Stands in for Telegram, so no real message is sent.
+const telegram = { got: [], answer: 200 }
+const telegramServer = createServer((request, response) => {
+  let body = ''
+  request.on('data', (part) => (body += part))
+  request.on('end', () => {
+    telegram.got.push({ path: request.url, body: JSON.parse(body) })
+    response.writeHead(telegram.answer).end('{}')
+  })
+})
 const get = async (path) => {
   const response = await fetch(api + path)
   return { status: response.status, body: await response.json(), headers: response.headers }
@@ -31,10 +42,13 @@ before(async () => {
   execFileSync('node', [join(root, 'scripts/seed-local.mjs'), place], { cwd: root, env, stdio: 'pipe' })
   sql(`INSERT INTO products (slug, room_id, name_en, status) VALUES ('secret-draft', 1, 'Secret', 'draft');
     INSERT INTO product_photos (product_id, file_id) SELECT id, 1 FROM products WHERE slug = 'secret-draft';
+    INSERT INTO products (slug, room_id, name_en, status) VALUES ('no-photo', 1, 'No photo', 'published');
     INSERT INTO videos (id, title_en, kind, status) VALUES ('secret-film', 'Secret', 'workshop', 'draft');
     INSERT INTO videos (id, title_en, kind, status, product_id, tiktok_url, sort) SELECT 'film-of-draft', 'Film', 'workshop', 'published', id, 'https://www.tiktok.com/@x/video/1', 99 FROM products WHERE slug = 'secret-draft';
-    INSERT INTO inquiries (name, phone, lang) VALUES ('Private Person', '0911000000', 'en');`)
-  server = spawn(wrangler, ['dev', '--port', String(PORT), '--persist-to', place], { cwd: root, env, stdio: 'pipe', detached: true })
+    INSERT INTO inquiries (name, phone, lang, told_at) VALUES ('Private Person', '0911000000', 'en', 'before');`)
+  await new Promise((done) => telegramServer.listen(8798, '127.0.0.1', done))
+  const secrets = ['TELEGRAM_BOT_TOKEN:test-token', 'TELEGRAM_CHAT_ID:42', 'TELEGRAM_API:http://127.0.0.1:8798'].flatMap((item) => ['--var', item])
+  server = spawn(wrangler, ['dev', '--port', String(PORT), '--persist-to', place, '--test-scheduled', ...secrets], { cwd: root, env, stdio: 'pipe', detached: true })
   let log = ''
   server.stdout.on('data', (part) => (log += part))
   server.stderr.on('data', (part) => (log += part))
@@ -48,6 +62,7 @@ before(async () => {
 after(() => {
   // The Worker runs in a child of wrangler, so the whole group is stopped.
   if (server) process.kill(-server.pid)
+  telegramServer.close()
   rmSync(place, { recursive: true, force: true })
 })
 
@@ -90,6 +105,146 @@ test('strange addresses are safe', async () => {
   assert.equal((await fetch(`${api}/products`, { method: 'POST', body: '{}' })).status, 404)
 })
 
-test('answers are kept for a short time only', async () => {
-  assert.match((await get('/rooms')).headers.get('cache-control'), /max-age=30/)
+test('answers are kept for a short time, and carry safety headers', async () => {
+  const { headers, body } = await get('/settings')
+  assert.match(headers.get('cache-control'), /s-maxage=60/)
+  assert.equal(headers.get('x-content-type-options'), 'nosniff')
+  sql("UPDATE settings SET email = 'changed@example.com'")
+  assert.equal((await get('/settings')).body.email, body.email)
+  assert.match((await fetch(`http://127.0.0.1:${PORT}/contact`)).headers.get('content-security-policy'), /frame-ancestors 'none'/)
+  assert.equal((await fetch(`http://127.0.0.1:${PORT}/files/gone.webp`)).status, 404)
+})
+
+test('a piece without a photo is not shown', async () => {
+  assert.equal((await get('/products/no-photo')).status, 404)
+})
+
+// Orders. Every test sends as another visitor, because one visitor may send only 5 a minute.
+let visitor = 0
+const send = async (fields, { headers = {}, from = `10.0.0.${(visitor += 1)}` } = {}) => {
+  const form = new FormData()
+  for (const [field, value] of Object.entries(fields)) form.append(field, value)
+  return (await fetch(`${api}/inquiries`, { method: 'POST', body: form, headers: { 'CF-Connecting-IP': from, ...headers } })).status
+}
+const order = { name: 'Abebe', phone: '0911 22 33 44', message: 'A table', lang: 'am' }
+const wait = (time) => new Promise((done) => setTimeout(done, time))
+/** Telegram is told in the background, after the answer. */
+const told = async (count) => {
+  for (let i = 0; i < 30 && telegram.got.length < count; i += 1) await wait(100)
+  await wait(300)
+  assert.equal(telegram.got.length, count)
+}
+const rows = () => sql('SELECT * FROM inquiries ORDER BY id')[0].results
+const photo = () => new Blob([readFileSync(join(root, 'public/media/mini-sofa.webp'))], { type: 'image/webp' })
+
+test('an order is saved with its photo, and the shop is told without the customer details', async () => {
+  const before = rows().length
+  telegram.got.length = 0
+  assert.equal(await send({ ...order, name: "O'Neil ሀበሻ", size: '200 × 90 cm', productSlug: 'walnut-sideboard', photo: photo(), written_at: new Date(Date.now() - 86_400_000).toISOString() }), 201)
+  const saved = rows()
+  assert.equal(saved.length, before + 1)
+  const last = saved.at(-1)
+  assert.equal(last.name, "O'Neil ሀበሻ")
+  assert.equal(last.product, 'walnut-sideboard')
+  assert.equal(last.size, '200 × 90 cm')
+  assert.equal(last.status, 'new')
+  assert.equal(last.lang, 'am')
+  assert.ok(last.written_at < last.created_at)
+  assert.match(last.photo_key, /^\d{4}-\d\d\/[0-9a-f-]{36}\.webp$/)
+  await told(1)
+  assert.equal(last.photo_bytes, photo().size)
+  assert.doesNotMatch(JSON.stringify(telegram.got[0].body), /Neil|0911|table/)
+  // No address of the site gives the photo out.
+  for (const path of [`/api/files/${last.photo_key}`, `/files/${last.photo_key}`, `/api/inquiries/${last.photo_key}`]) {
+    const type = (await fetch(`http://127.0.0.1:${PORT}${path}`)).headers.get('content-type')
+    assert.doesNotMatch(type ?? '', /image/, path)
+  }
+})
+
+test('an order is saved even when Telegram fails, and the shop is told later', async () => {
+  const before = rows().length
+  telegram.got.length = 0
+  telegram.answer = 500
+  assert.equal(await send(order), 201)
+  await told(1)
+  assert.equal(rows().length, before + 1)
+  assert.equal(rows().at(-1).told_at, null)
+  telegram.answer = 200
+  const timer = () => fetch(`http://127.0.0.1:${PORT}/cdn-cgi/handler/scheduled`)
+  await timer()
+  await told(2)
+  assert.notEqual(rows().at(-1).told_at, null)
+  await timer()
+  await told(2)
+})
+
+test('when the storage is full, the order is saved without its photo and with a note', async () => {
+  sql("INSERT INTO files (key, type, bytes) VALUES ('huge', 'film', 9000000000)")
+  assert.equal(await send({ ...order, message: '', photo: photo() }), 201)
+  sql("DELETE FROM files WHERE key = 'huge'")
+  assert.equal(rows().at(-1).photo_key, null)
+  assert.match(rows().at(-1).note, /could not be saved/)
+})
+
+test('wrong orders are refused and not saved', async () => {
+  const before = rows().length
+  const wrong = {
+    'no name': { ...order, name: ' ' },
+    'long name': { ...order, name: 'a'.repeat(81) },
+    'bad phone': { ...order, phone: 'call me' },
+    'nothing asked': { ...order, message: '' },
+    'long message': { ...order, message: 'a'.repeat(2001) },
+    'page as photo': { ...order, photo: new Blob(['<script>alert(1)</script>'], { type: 'image/webp' }) },
+    'drawing with code': { ...order, photo: new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }) },
+  }
+  for (const [what, fields] of Object.entries(wrong)) assert.equal(await send(fields), 400, what)
+  assert.equal(await send({ ...order, photo: new Blob([new Uint8Array(5 * 1024 * 1024)]) }), 413)
+  assert.equal(await send(order, { headers: { 'Sec-Fetch-Site': 'cross-site' } }), 403)
+  assert.equal(await send(order, { headers: { Origin: 'https://other.example' } }), 403)
+  // The robot is told that all went well, but nothing is kept.
+  assert.equal(await send({ ...order, leave_empty: 'https://spam.example' }), 201)
+  assert.equal(rows().length, before)
+})
+
+test('an order that is sent again is kept once, and the shop is told once', async () => {
+  const before = rows().length
+  telegram.got.length = 0
+  const again = { ...order, client_id: 'ab'.repeat(16), photo: photo() }
+  assert.deepEqual(await Promise.all([send(again), send(again)]), [201, 201])
+  assert.equal(await send(again), 201)
+  assert.equal(rows().length, before + 1)
+  await told(1)
+})
+
+test('unknown or hidden pieces are not written into an order', async () => {
+  assert.equal(await send({ ...order, productSlug: 'secret-draft', room: 'nowhere' }), 201)
+  assert.equal(rows().at(-1).product, null)
+  assert.equal(rows().at(-1).room, null)
+})
+
+test('one visitor cannot send many orders in a row', async () => {
+  const answers = []
+  for (let i = 0; i < 8; i += 1) answers.push(await send(order, { from: '10.9.9.9' }))
+  assert.ok(answers.includes(429), answers.join())
+  assert.equal(await send(order), 201)
+})
+
+test('one home cannot get around the limit with many addresses', async () => {
+  const answers = []
+  for (let i = 1; i <= 8; i += 1) answers.push(await send(order, { from: `2001:db8:1:2:${i}::${i}` }))
+  assert.ok(answers.includes(429), answers.join())
+  assert.equal(await send(order, { from: '2001:db8:1:3::1' }), 201)
+})
+
+test('one visitor is stopped after 20 orders in a day, others are not', async () => {
+  assert.equal(await send(order, { from: '10.7.7.7' }), 201)
+  sql('UPDATE order_counts SET count = 20 WHERE rowid = (SELECT max(rowid) FROM order_counts)')
+  assert.equal(await send(order, { from: '10.7.7.7' }), 429)
+  assert.equal(await send(order), 201)
+  assert.doesNotMatch(JSON.stringify(sql('SELECT * FROM order_counts')), /10\.7\.7\.7/)
+})
+
+test('a flood of orders in one day stops at the limit', async () => {
+  sql(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) INSERT INTO inquiries (name, phone, lang) SELECT 'x', '0911000000', 'en' FROM n`)
+  assert.equal(await send(order), 429)
 })
