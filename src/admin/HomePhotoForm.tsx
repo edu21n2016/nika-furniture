@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import type { Localized } from '../data/types'
 import { useLanguage } from '../i18n'
 import { getHome, saveHomeRoom, saveHomeSlide, troubleOf, type Trouble } from './api'
+import { useDraft } from './drafts'
 import { FormTop, OneSaveBar, showField } from './formParts'
 import type { Saved } from './listParts'
 import { Panel, TwoLanguages, useAdminText } from './parts'
@@ -23,14 +24,21 @@ export function HomePhotoForm({ kind }: { kind: 'room' | 'slide' }) {
   return <Fields room={room} slide={slide} />
 }
 
+type Form = { title: Localized; line: Localized; photo: StoredPhoto; top: StoredPhoto | null }
+type Stored = Form & { updatedAt: string }
+const toForm = ({ updatedAt: _, ...form }: Stored): Form => form
+
 function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
   const a = useAdminText()
   const { pick } = useLanguage()
   const navigate = useNavigate()
-  const [title, setTitle] = useState<Localized>((room?.name ?? slide?.title)!)
-  const [line, setLine] = useState<Localized>((room?.tagline ?? slide?.lead)!)
-  const [photo, setPhoto] = useState<StoredPhoto>((room?.cover ?? slide?.photo)!)
-  const [top, setTop] = useState(room?.top ?? null)
+  const start = { title: (room?.name ?? slide?.title)!, line: (room?.tagline ?? slide?.lead)!, photo: (room?.cover ?? slide?.photo)!, top: room?.top ?? null }
+  const { form, setForm, note, startOver, done } = useDraft<Stored, Form>(room ? `room-${room.id}` : `slide-${slide!.id}`, { ...start, updatedAt: JSON.stringify(start) }, toForm, start)
+  const { title, line, photo, top } = form
+  const set = (change: Partial<Form>) => {
+    setForm((now) => ({ ...now, ...change }))
+    setTrouble(null)
+  }
   const [uploads, setUploads] = useState(0)
   const [saving, setSaving] = useState(false)
   const [trouble, setTrouble] = useState<Trouble | null>(null)
@@ -47,6 +55,7 @@ function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
     try {
       if (room) await saveHomeRoom(room.id, { name: title, tagline: line, coverId: photo.id, topId: top?.id ?? null })
       if (slide) await saveHomeSlide(slide.id, { title, lead: line, photoId: photo.id })
+      done()
       navigate('/admin/home', { state: { note: 'savedPublished', to: '/' } satisfies Saved })
     } catch (error) {
       fail(troubleOf(error))
@@ -57,18 +66,18 @@ function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
 
   return (
     <div>
-      <FormTop to="/admin/home" back={a.backHome} title={pick((room?.name ?? slide?.title)!)} note={null} onStartOver={() => undefined} />
+      <FormTop to="/admin/home" back={a.backHome} title={pick((room?.name ?? slide?.title)!)} note={note} onStartOver={startOver} />
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Panel>
           <div className="grid gap-8">
-            <SinglePhoto id="home-photo" label={room ? a.roomPhoto : a.photo} hint={a.widePhoto} photo={photo} onChange={setPhoto} onBusy={onBusy} />
-            {room && <SinglePhoto id="home-top" label={a.roomTop} hint={a.roomTopHint} photo={top} onChange={setTop} onBusy={onBusy} />}
+            <SinglePhoto id="home-photo" label={room ? a.roomPhoto : a.photo} hint={a.widePhoto} photo={photo} onChange={(next) => set({ photo: next })} onBusy={onBusy} />
+            {room && <SinglePhoto id="home-top" label={a.roomTop} hint={a.roomTopHint} photo={top} onRemove={() => set({ top: null })} onChange={(next) => set({ top: next })} onBusy={onBusy} />}
           </div>
         </Panel>
         <Panel>
           <div className="grid gap-6">
-            <TwoLanguages id="home-title" label={room ? a.name : a.slideTitle} max={room ? 60 : 80} value={title} onChange={setTitle} wrong={trouble === 'name' ? a.trouble.name : undefined} />
-            <TwoLanguages id="home-line" label={a.summary} max={160} value={line} onChange={setLine} />
+            <TwoLanguages id="home-title" label={room ? a.name : a.slideTitle} max={room ? 60 : 80} value={title} onChange={(next) => set({ title: next })} wrong={trouble === 'name' ? a.trouble.name : undefined} />
+            <TwoLanguages id="home-line" label={a.summary} max={160} value={line} onChange={(next) => set({ line: next })} />
           </div>
         </Panel>
       </div>

@@ -68,9 +68,15 @@ after(() => {
   rmSync(place, { recursive: true, force: true })
 })
 
+/** The database also numbers the places on the home page; the sample data goes by its order. */
+const plain = (item) => {
+  const { homePlace, ...rest } = item
+  return rest
+}
+
 test('answers are the same as the sample data', async () => {
   assert.deepEqual((await get('/rooms')).body, mock.rooms)
-  assert.deepEqual((await get('/products')).body, mock.products)
+  assert.deepEqual((await get('/products')).body.map(plain), mock.products)
   assert.deepEqual((await get('/hero')).body, mock.heroSlides)
   assert.deepEqual((await get('/videos')).body.filter((video) => video.id !== 'film-of-draft'), mock.videos)
   const { name, fullName, url, ...details } = site
@@ -78,8 +84,8 @@ test('answers are the same as the sample data', async () => {
 })
 
 test('one piece, one room, one kind of film', async () => {
-  assert.deepEqual((await get(`/products/${mock.products[0].slug}`)).body, mock.products[0])
-  assert.deepEqual((await get('/products?room=dining')).body, mock.products.filter((item) => item.room === 'dining'))
+  assert.deepEqual(plain((await get(`/products/${mock.products[0].slug}`)).body), mock.products[0])
+  assert.deepEqual((await get('/products?room=dining')).body.map(plain), mock.products.filter((item) => item.room === 'dining'))
   assert.deepEqual((await get('/videos?kind=delivery')).body, mock.videos.filter((item) => item.kind === 'delivery'))
 })
 

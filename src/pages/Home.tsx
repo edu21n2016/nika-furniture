@@ -62,7 +62,9 @@ const LEAD_PLACES: Record<number, string> = { 0: 'lg:col-span-3', 1: 'lg:col-spa
 function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
   const { t, pick } = useLanguage()
   const ref = useReveal<HTMLDivElement>()
-  const [lead, ...rest] = products.filter((product) => product.featured).sort((one, two) => (one.homePlace ?? 0) - (two.homePlace ?? 0)).slice(0, HOME_PLACES)
+  // The pieces the shop chose. When one of them is hidden, the newest other piece fills its place, so there are always as many.
+  const chosen = products.filter((product) => product.featured).sort((one, two) => (one.homePlace ?? 0) - (two.homePlace ?? 0))
+  const [lead, ...rest] = [...chosen, ...products.filter((product) => !product.featured)].slice(0, HOME_PLACES)
   if (!lead) return null
   const sideCount = rest.length <= 4 ? rest.length : rest.length === 5 ? 2 : 4
   const side = rest.slice(0, sideCount)

@@ -1,6 +1,6 @@
 import type { Localized } from '../data/types'
 import { shrinkPhoto } from '../lib/shrinkPhoto'
-import type { HomePage, Me, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
+import type { HomePage, Me, Order, OrderNews, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
 
 /** `out`: not logged in any more. `offline`: no answer. `server`: a fault on our side. The rest are the server's own reasons. */
 export type Trouble = Refusal | 'out' | 'offline' | 'server'
@@ -53,13 +53,15 @@ export const setVideoStatus = (id: string, status: Status) => call('PUT', `/vide
 export const deleteVideo = (id: string) => call('DELETE', `/videos/${encodeURIComponent(id)}`)
 export const saveVideoOrder = (ids: string[]) => call('PUT', '/videos/order', { ids })
 
-export const getOrders = (status: OrderStatus | undefined, before?: number) => call<OrderPage>('GET', `/orders?${new URLSearchParams({ ...(status && { status }), ...(before && { before: String(before) }) })}`)
-export const changeOrder = (id: number, change: { status?: OrderStatus; note?: string }) => call('PUT', `/orders/${id}`, change)
+export const getOrders = (status: OrderStatus | undefined, query: string, before?: number) => call<OrderPage>('GET', `/orders?${new URLSearchParams({ ...(status && { status }), ...(query && { q: query }), ...(before && { before: String(before) }) })}`)
+export const changeOrder = (id: number, change: { status?: OrderStatus; note?: string; seenNote?: string }) => call('PUT', `/orders/${id}`, change)
+export const getOrder = (id: number) => call<Order>('GET', `/orders/${id}`)
+export const getOrderNews = () => call<OrderNews>('GET', '/orders/news')
 export const deleteOrder = (id: number) => call('DELETE', `/orders/${id}`)
 export const orderPhoto = (id: number) => `/api/admin/orders/${id}/photo`
 
 export const getHome = () => call<HomePage>('GET', '/home')
-export const saveHomePieces = (ids: number[]) => call('PUT', '/home/pieces', { ids })
+export const saveHomePieces = (ids: number[], seen: number[]) => call('PUT', '/home/pieces', { ids, seen })
 export const saveHomeRoom = (id: number, room: { name: Localized; tagline: Localized; coverId: number; topId: number | null }) => call('PUT', `/home/rooms/${id}`, room)
 export const saveHomeSlide = (id: string, slide: { title: Localized; lead: Localized; photoId: number }) => call('PUT', `/home/slides/${encodeURIComponent(id)}`, slide)
 

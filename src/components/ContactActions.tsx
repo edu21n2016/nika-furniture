@@ -3,6 +3,7 @@ import { Mail, Phone } from 'lucide-react'
 import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
 import { copyText, emailLink, openChannels, telegramLink, telLink, whatsappLink, type Channel } from '../lib/contact'
+import { readableNumber } from '../lib/phone'
 import { TelegramIcon, WhatsAppIcon } from './Icons'
 
 type Props = {
@@ -47,7 +48,7 @@ export function ContactActions({ message, subject, variant = 'buttons', channels
       external: true,
       onClick: () => void copyText(text).then((ok) => ok && setCopied(true)),
     },
-    whatsapp: { href: whatsappLink(site, text), label: t.contact.whatsapp, detail: site.phone.display, external: true },
+    whatsapp: { href: whatsappLink(site, text), label: t.contact.whatsapp, detail: `+${site.whatsapp}` === site.phone.tel ? site.phone.display : readableNumber(`+${site.whatsapp}`), external: true },
     email: { href: emailLink(site, t.contact.emailSubject(subject), text), label: t.contact.email, detail: site.email, external: false },
   }
 

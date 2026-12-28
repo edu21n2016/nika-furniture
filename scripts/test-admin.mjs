@@ -92,7 +92,7 @@ test('only a true and fresh login gets in', async () => {
   }
   const unsigned = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${good.split('.')[1]}.`
   for (const [what, jwt] of [...Object.entries(wrong), ['not signed', unsigned]]) {
-    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/nothing']]) {
+    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['GET', '/orders/1'], ['GET', '/orders/news'], ['GET', '/orders?q=a'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/nothing']]) {
       assert.equal((await call(method, path, method === 'POST' ? {} : undefined, { jwt })).status, 401, `${what}: ${method} ${path}`)
     }
   }
@@ -318,8 +318,16 @@ test('an order from the website is read, marked and deleted', async () => {
   assert.equal((await call('GET', `/orders/${second.id}/photo`)).status, 404)
 
   assert.equal((await call('PUT', `/orders/${first.id}`, { status: 'contacted' })).status, 200)
-  assert.equal((await call('PUT', `/orders/${first.id}`, { note: ' Comes on Monday ' })).status, 200)
-  for (const wrong of [{ status: 'lost' }, { note: 5 }, { note: 'a'.repeat(1001) }]) assert.equal((await call('PUT', `/orders/${first.id}`, wrong)).status, 400)
+  assert.equal((await call('PUT', `/orders/${first.id}`, { note: ' Comes on Monday ', seenNote: '' })).status, 200)
+  // Somebody else wrote from the old, empty note: refused, and the first note stays.
+  assert.deepEqual([(await call('PUT', `/orders/${first.id}`, { note: 'Other', seenNote: '' })).body.error, (await call('GET', `/orders/${first.id}`)).body.note], ['changed', 'Comes on Monday'])
+  assert.equal((await call('GET', '/orders/news')).body.count, 1)
+  assert.equal((await call('GET', '/orders/news')).body.latest, second.id)
+  const found = async (q) => (await call('GET', `/orders?q=${encodeURIComponent(q)}`)).body.orders.map(({ name }) => name)
+  for (const q of ['0911223344', '+251 911 22', '911-22', 'አበ', 'two LINES']) assert.deepEqual(await found(q), ['አበበ'], q)
+  assert.deepEqual(await found('sara'), ['Sara'])
+  for (const q of ['%', '_', "' OR 1=1 --", 'nobody']) assert.deepEqual(await found(q), [], q)
+  for (const wrong of [{ status: 'lost' }, { note: 5, seenNote: '' }, { note: 'a'.repeat(1001), seenNote: '' }, { note: 'no seenNote' }]) assert.equal((await call('PUT', `/orders/${first.id}`, wrong)).status, 400)
   const contacted = (await call('GET', '/orders?status=contacted')).body
   assert.deepEqual([contacted.orders.length, contacted.orders[0].note, contacted.orders[0].status], [1, 'Comes on Monday', 'contacted'])
   assert.equal((await call('GET', `/orders?before=${second.id}`)).body.orders[0].id, first.id)
@@ -327,6 +335,11 @@ test('an order from the website is read, marked and deleted', async () => {
   for (const { id } of body.orders) assert.equal((await call('DELETE', `/orders/${id}`)).status, 200)
   assert.equal((await call('GET', `/orders/${first.id}/photo`)).status, 404)
   assert.equal((await call('PUT', `/orders/${first.id}`, { status: 'new' })).status, 404)
+  // The number of a deleted order is not used again.
+  await send({ name: 'Later', phone: '0911 00 00 00', message: 'x' })
+  const [later] = (await call('GET', '/orders')).body.orders
+  assert.ok(later.id > second.id)
+  await call('DELETE', `/orders/${later.id}`)
 })
 
 test('long order lists come a page at a time', async () => {
@@ -355,17 +368,37 @@ test('the home page always has five pieces: a new one comes first and the last o
   assert.equal((await seenByVisitors())[0], made.slug)
 
   const order = [before[1], before[4], made.id, before[0], before[2]]
-  assert.equal((await call('PUT', '/home/pieces', { ids: order })).status, 200)
+  assert.deepEqual([(await call('PUT', '/home/pieces', { ids: order, seen: before })).body.error, (await call('PUT', '/home/pieces', { ids: order })).body.error], ['changed', 'changed'])
+  assert.equal((await call('PUT', '/home/pieces', { ids: order, seen: await onHome() })).status, 200)
   assert.deepEqual(await onHome(), order)
   assert.deepEqual(await seenByVisitors(), await Promise.all(order.map(slugOf)))
   for (const ids of [[1, 1], ['x'], [1, 2, 3, 4, 5, 6], 'x']) assert.equal((await call('PUT', '/home/pieces', { ids })).status, 400)
-  assert.equal((await call('PUT', '/home/pieces', { ids: [999999] })).status, 404)
-  // Hidden: it leaves. Shown again: it comes back to the front.
+  assert.equal((await call('PUT', '/home/pieces', { ids: [999999], seen: order })).status, 404)
+  // A form of the piece that left was opened before. Saving it must not bring the piece back without asking.
+  const leaver = (await call('GET', `/products/${before[2]}`)).body
+  assert.equal(leaver.featured, true)
+  const swapped = [before[3], ...order.slice(0, 4)]
+  assert.equal((await call('PUT', '/home/pieces', { ids: swapped, seen: order })).status, 200)
+  assert.equal((await call('PUT', `/products/${leaver.id}`, { ...leaver, photoIds: leaver.photos.map(({ id }) => id), filmId: leaver.film?.id ?? null })).body.error, 'changed')
+  // Hidden: it leaves, and another piece fills the place. Shown again: it comes back to the front.
   await call('PUT', `/products/${made.id}/status`, { status: 'draft' })
-  assert.equal((await onHome()).length, 4)
+  assert.equal((await onHome()).length, 5)
+  assert.ok(!(await onHome()).includes(made.id))
   await call('PUT', `/products/${made.id}/status`, { status: 'published' })
   assert.equal((await onHome())[0], made.id)
   await call('DELETE', `/products/${made.id}`)
+})
+
+test('a piece shown for the first time comes first; hiding and showing it later does not move it', async () => {
+  const photo = (await upload()).body
+  const old = (await call('POST', '/products', piece({ name: both('Waited'), photoIds: [photo.id] }))).body
+  const newer = (await call('POST', '/products', piece({ name: both('Newer'), photoIds: [photo.id], status: 'published' }))).body
+  await call('PUT', `/products/${old.id}/status`, { status: 'published' })
+  assert.deepEqual((await get('/products')).slice(0, 2).map(({ slug }) => slug), [old.slug, newer.slug])
+  await call('PUT', `/products/${newer.id}/status`, { status: 'draft' })
+  await call('PUT', `/products/${newer.id}/status`, { status: 'published' })
+  assert.deepEqual((await get('/products')).slice(0, 2).map(({ slug }) => slug), [old.slug, newer.slug])
+  for (const { id } of [old, newer]) await call('DELETE', `/products/${id}`)
 })
 
 test('photos and words of the rooms and the slideshow', async () => {
@@ -404,6 +437,10 @@ test('the shop details', async () => {
   ]
   for (const [reason, change] of wrong) assert.equal((await call('PUT', '/settings', { ...next, ...change })).body.error, reason, JSON.stringify(change))
   assert.deepEqual(await get('/settings'), now)
+  for (const [phone, tel] of [['+251 0911 22 33 44', '+251911223344'], ['911223344', '+251911223344'], ['251911223344', '+251911223344'], ['+1 202 555 0100', '+12025550100']]) {
+    assert.equal((await call('PUT', '/settings', { ...next, phone })).status, 200, phone)
+    assert.equal((await get('/settings')).phone.tel, tel)
+  }
   await call('PUT', '/settings', old)
 })
 
@@ -413,6 +450,7 @@ test('a full storage takes nothing more', async () => {
   assert.equal((await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).status, 507)
   const { body } = await call('GET', '/overview')
   assert.ok(body.storedBytes >= 9e9 && body.mostStored === 9e9 && body.published === 8)
+  assert.ok(Array.isArray(body.latest) && body.halfPieces > 0 && body.halfVideos >= 0)
   sql("DELETE FROM files WHERE key = 'huge'")
 })
 

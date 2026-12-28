@@ -1,15 +1,24 @@
 import { Link } from 'react-router-dom'
-import { ImagePlus, Plus } from 'lucide-react'
+import { ChevronRight, ImagePlus, Plus } from 'lucide-react'
+import { useLanguage } from '../i18n'
 import { getOverview } from './api'
+import { whenWritten } from './OrdersPage'
 import { Panel, useAdminText } from './parts'
 import { useLoad } from './useLoad'
 
 const size = (bytes: number) => (bytes < 1e9 ? `${Math.ceil(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1).replace('.0', '')} GB`)
 
+const rowClass = 'flex min-h-14 items-center gap-3 rounded-ui px-2 py-2.5 transition-colors hover:bg-mist hover:text-accent'
+
 export function OverviewPage() {
   const a = useAdminText()
+  const { lang, pick } = useLanguage()
   const { data, problem } = useLoad(getOverview)
   if (problem) return problem
+  const missing = [
+    { to: '/admin/furniture?show=half', count: data?.halfPieces ?? 0, words: a.halfPieces },
+    { to: '/admin/videos?show=half', count: data?.halfVideos ?? 0, words: a.halfVideos },
+  ].filter(({ count }) => count)
   const part = data ? data.storedBytes / data.mostStored : 0
   return (
     <div className="grid gap-4 sm:gap-5">
@@ -40,6 +49,44 @@ export function OverviewPage() {
           </Link>
         ))}
       </div>
+      {Boolean(data?.latest.length || missing.length) && (
+        <div className={`grid items-start gap-4 sm:gap-5 ${data?.latest.length && missing.length ? 'lg:grid-cols-2' : ''}`}>
+          {Boolean(data?.latest.length) && (
+            <Panel title={a.waiting}>
+              <ul className="-mx-2 mt-2">
+                {data!.latest.map((order) => (
+                  <li key={order.id} className="border-t border-ink/10 first:border-0">
+                    <Link to={`/admin/orders?show=new#order-${order.id}`} className={rowClass}>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-1 break-all font-semibold">{order.name}</span>
+                        <span className="block text-[15px] text-ink-muted">
+                          {order.piece && `${pick(order.piece)} · `}
+                          {whenWritten(order.writtenAt, lang)}
+                        </span>
+                      </span>
+                      <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+          {missing.length > 0 && (
+            <Panel title={a.half}>
+              <ul className="-mx-2 mt-2">
+                {missing.map(({ to, count, words }) => (
+                  <li key={to} className="border-t border-ink/10 first:border-0">
+                    <Link to={to} className={rowClass}>
+                      <span className="min-w-0 flex-1 font-semibold">{words(count)}</span>
+                      <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+        </div>
+      )}
       <Panel>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-semibold">{a.storage}</h2>

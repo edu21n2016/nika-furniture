@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ExternalLink, LogOut } from 'lucide-react'
 import { CrashGuard } from '../components/CrashGuard'
@@ -8,6 +9,7 @@ import { getMe, troubleOf, type Trouble } from './api'
 import { HomePage } from './HomePage'
 import { HomePhotoForm } from './HomePhotoForm'
 import { LogInAgain } from './LogInAgain'
+import { NewsProvider, useNews } from './news'
 import { OrdersPage } from './OrdersPage'
 import { OverviewPage } from './OverviewPage'
 import { useAdminText } from './parts'
@@ -22,6 +24,7 @@ import { VideoList } from './VideoList'
 function Shell({ me, children }: { me: Me; children: ReactNode }) {
   const a = useAdminText()
   const { pathname } = useLocation()
+  const { news } = useNews()
   const tabsRef = useRef<HTMLElement>(null)
   // On phones the tabs slide sideways: the open one is always in view.
   useEffect(() => {
@@ -48,6 +51,12 @@ function Shell({ me, children }: { me: Me; children: ReactNode }) {
             ].map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => `whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[15px] font-semibold transition-colors lg:py-5 ${isActive ? 'border-brand text-ink' : 'border-transparent text-ink-muted hover:text-accent'}`}>
                 {label}
+                {to === '/admin/orders' && Boolean(news?.count) && (
+                  <span className="ml-2 inline-grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 align-middle text-xs font-bold tabular-nums text-white">
+                    {news!.count > 99 ? '99+' : news!.count}
+                    <span className="sr-only"> {a.newOrders}</span>
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -84,6 +93,18 @@ export default function Admin() {
     getMe().then(setMe, (error) => setTrouble(troubleOf(error)))
   }, [])
   useEffect(ask, [ask])
+  // The browser keeps left pages to show them again with Back. Orders of customers must not come back that way after logging out,
+  // so the page is emptied when it is left, and the login is asked again.
+  useEffect(() => {
+    const leave = () => flushSync(() => setMe(null))
+    const back = (event: PageTransitionEvent) => event.persisted && ask()
+    window.addEventListener('pagehide', leave)
+    window.addEventListener('pageshow', back)
+    return () => {
+      window.removeEventListener('pagehide', leave)
+      window.removeEventListener('pageshow', back)
+    }
+  }, [ask])
   useEffect(() => {
     document.title = a.title
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -108,24 +129,26 @@ export default function Admin() {
     )
   }
   return (
-    <Shell me={me}>
-      <CrashGuard key={pathname}>
-        <Routes>
-          <Route index element={<OverviewPage />} />
-          <Route path="furniture" element={<PieceList />} />
-          <Route path="furniture/new" element={<PieceForm key="new" />} />
-          <Route path="furniture/:id" element={<PieceForm key={pathname} />} />
-          <Route path="videos" element={<VideoList />} />
-          <Route path="videos/new" element={<VideoForm key="new" />} />
-          <Route path="videos/:id" element={<VideoForm key={pathname} />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path="home" element={<HomePage />} />
-          <Route path="home/rooms/:id" element={<HomePhotoForm key={pathname} kind="room" />} />
-          <Route path="home/slides/:id" element={<HomePhotoForm key={pathname} kind="slide" />} />
-          <Route path="shop" element={<ShopForm />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </CrashGuard>
-    </Shell>
+    <NewsProvider>
+      <Shell me={me}>
+        <CrashGuard key={pathname}>
+          <Routes>
+            <Route index element={<OverviewPage />} />
+            <Route path="furniture" element={<PieceList />} />
+            <Route path="furniture/new" element={<PieceForm key="new" />} />
+            <Route path="furniture/:id" element={<PieceForm key={pathname} />} />
+            <Route path="videos" element={<VideoList />} />
+            <Route path="videos/new" element={<VideoForm key="new" />} />
+            <Route path="videos/:id" element={<VideoForm key={pathname} />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="home" element={<HomePage />} />
+            <Route path="home/rooms/:id" element={<HomePhotoForm key={pathname} kind="room" />} />
+            <Route path="home/slides/:id" element={<HomePhotoForm key={pathname} kind="slide" />} />
+            <Route path="shop" element={<ShopForm />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </CrashGuard>
+      </Shell>
+    </NewsProvider>
   )
 }

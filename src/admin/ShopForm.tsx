@@ -2,25 +2,32 @@ import { useState } from 'react'
 import { useLanguage } from '../i18n'
 import { DAYS, hoursInWords, WEEK } from '../lib/openHours'
 import { getShop, saveShop, troubleOf, type Trouble } from './api'
-import { OneSaveBar, showField } from './formParts'
+import { useDraft } from './drafts'
+import { DraftNote, OneSaveBar, showField } from './formParts'
 import { Panel, TwoLanguages, useAdminText, Wrong } from './parts'
 import type { ShopInput } from './types'
 import { useLoad } from './useLoad'
 
 const TIMES = Array.from({ length: 48 }, (_, index) => index / 2)
+type Stored = ShopInput & { updatedAt: string }
+const loadShop = async (): Promise<Stored> => {
+  const shop = await getShop()
+  return { ...shop, updatedAt: JSON.stringify(shop) }
+}
+const toForm = ({ updatedAt: _, ...shop }: Stored): ShopInput => shop
 type TextField = 'phone' | 'whatsapp' | 'telegram' | 'email' | 'tiktok' | 'instagram' | 'facebook' | 'mapQuery'
 
 export function ShopForm() {
-  const { data, problem } = useLoad(getShop)
+  const { data, problem } = useLoad(loadShop)
   if (problem) return problem
   if (!data) return <div className="skeleton h-[60vh] rounded-[6px]" aria-hidden="true" />
   return <Fields start={data} />
 }
 
-function Fields({ start }: { start: ShopInput }) {
+function Fields({ start }: { start: Stored }) {
   const a = useAdminText()
   const { pick } = useLanguage()
-  const [form, setForm] = useState(start)
+  const { form, setForm, note, startOver, settle } = useDraft('shop', start, toForm, toForm(start))
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [trouble, setTrouble] = useState<Trouble | null>(null)
@@ -34,6 +41,8 @@ function Fields({ start }: { start: ShopInput }) {
     setTrouble(null)
     try {
       await saveShop(form)
+      // The server writes some things its own way, such as links.
+      settle(await loadShop().catch(() => ({ ...form, updatedAt: JSON.stringify(form) })))
       setSaved(true)
     } catch (error) {
       const what = troubleOf(error)
@@ -53,7 +62,7 @@ function Fields({ start }: { start: ShopInput }) {
           {hint}
         </p>
       )}
-      <Wrong>{trouble === wrong && name !== 'instagram' && name !== 'facebook' && a.trouble[wrong]}</Wrong>
+      <Wrong>{trouble === wrong && wrong !== 'social' && a.trouble[wrong]}</Wrong>
     </div>
   )
   const time = (name: 'from' | 'to', label: string) => (
@@ -74,8 +83,15 @@ function Fields({ start }: { start: ShopInput }) {
   return (
     <div>
       <h1 className="h-display text-2xl sm:text-4xl">{a.nav.shop}</h1>
-      <p className="lead mt-3 max-w-3xl">{a.shopLead}</p>
-      <div className="mt-5 grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
+      <p className="lead mb-5 mt-3 max-w-3xl">{a.shopLead}</p>
+      <DraftNote
+        note={note}
+        onStartOver={() => {
+          startOver()
+          setTrouble(null)
+        }}
+      />
+      <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
         <div className="grid min-w-0 gap-4 sm:gap-5">
           <Panel title={a.reach} lead={a.emptyHidden}>
             <div className="mt-4 grid gap-6">
@@ -86,6 +102,7 @@ function Fields({ start }: { start: ShopInput }) {
             </div>
           </Panel>
           <Panel title={a.networks} lead={a.networksLead}>
+            <Wrong>{trouble === 'social' && a.trouble.social}</Wrong>
             <div className="mt-4 grid gap-6">
               {field('tiktok', 'TikTok', 'url', 'https://www.tiktok.com/@…', undefined, 'social')}
               {field('instagram', 'Instagram', 'url', 'https://www.instagram.com/…', undefined, 'social')}

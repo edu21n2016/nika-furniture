@@ -16,8 +16,8 @@ type Chosen = HomeData['pieces'][number]
 
 /** A photo as it stands in its place, with its name and what can be done with it below. */
 const cardClass = 'overflow-hidden rounded-[4px] border border-ink/15 bg-card'
-const Picture = ({ photo }: { photo: Photo }) => (
-  <span className="media-frame block aspect-[4/3]">
+const Picture = ({ photo, shape = 'aspect-[4/3]' }: { photo: Photo; shape?: string }) => (
+  <span className={`media-frame block ${shape}`}>
     <img src={photo.srcSm ?? photo.src} alt="" loading="lazy" />
   </span>
 )
@@ -95,15 +95,19 @@ export function HomePage() {
   if (problem) return problem
 
   const save = async (pieces: Chosen[]) => {
+    if (!home) return
     const before = home
     setBusy(true)
     setTrouble(null)
     setHome((now) => now && { ...now, pieces })
     try {
-      await saveHomePieces(pieces.map(({ id }) => id))
+      await saveHomePieces(pieces.map(({ id }) => id), before.pieces.map(({ id }) => id))
     } catch (error) {
-      setHome(before)
-      setTrouble(troubleOf(error))
+      const what = troubleOf(error)
+      // Somebody else changed the pieces: show how it is now, so the choice is made again on the right list.
+      const now = what === 'changed' || what === 'gone' ? await getHome().catch(() => null) : null
+      setHome(now ?? before)
+      setTrouble(what)
     }
     setBusy(false)
   }
@@ -151,9 +155,9 @@ export function HomePage() {
                 }
                 const name = pick(piece.name)
                 return (
-                  <li key={piece.id} className={`${cardClass} flex flex-col`}>
+                  <li key={piece.id} className={`${cardClass} flex flex-col ${index ? '' : 'max-lg:col-span-2'}`}>
                     <span className="relative">
-                      <Picture photo={piece.cover} />
+                      <Picture photo={piece.cover} shape={index ? undefined : 'aspect-[16/9] sm:max-lg:aspect-[8/3] lg:aspect-[4/3]'} />
                       <span className="absolute left-2 top-2 rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white">{index ? index + 1 : a.mainPiece}</span>
                     </span>
                     <span className="line-clamp-2 min-h-[3.75rem] flex-1 p-3 pb-1 font-semibold leading-snug">{name}</span>

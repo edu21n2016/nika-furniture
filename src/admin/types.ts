@@ -36,7 +36,9 @@ export type Piece = Omit<PieceInput, 'photoIds' | 'filmId'> & {
 }
 
 /** One line in the furniture list. */
-export type PieceLine = Pick<Piece, 'id' | 'slug' | 'room' | 'name' | 'priceBirr' | 'offerPercent' | 'featured' | 'status'> & {
+export type PieceLine = Pick<Piece, 'id' | 'slug' | 'room' | 'name' | 'priceBirr' | 'offerPercent' | 'status'> & {
+  /** Stands on the home page now. */
+  onHome: boolean
   cover?: Photo
   /** Texts written in one language only. */
   halfTranslated: boolean
@@ -79,6 +81,8 @@ export type Order = {
   note: string
   writtenAt: string
 }
+/** Every new order gets a higher number, so `latest` tells whether something came in. */
+export type OrderNews = { count: number; latest: number }
 export type OrderPage = { orders: Order[]; more: boolean; counts: Record<OrderStatus, number> }
 
 export type HomeRoom = { id: number; name: Localized; tagline: Localized; cover: StoredPhoto; /** Wide, above the room in the Showroom. */ top: StoredPhoto | null }
@@ -107,7 +111,7 @@ export type ShopInput = {
 
 export type Me = { email: string; /** The test login of this computer. */ local: boolean }
 
-export type Overview = { newOrders: number; published: number; drafts: number; videos: number; storedBytes: number; mostStored: number }
+export type Overview = { newOrders: number; published: number; drafts: number; videos: number; /** Pieces and videos with a text in one language only. */ halfPieces: number; halfVideos: number; /** The newest new orders. */ latest: { id: number; name: string; writtenAt: string; piece: Localized | null }[]; storedBytes: number; mostStored: number }
 
 /**
  * Why the server refused, so the page can say it in the visitor's language.

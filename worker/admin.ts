@@ -8,7 +8,7 @@ import { adminOrders } from './adminOrders'
 import { settings } from './adminSettings'
 import { videos } from './adminVideos'
 import { onlyAdmin } from './auth'
-import { settleHome } from './homePlaces'
+import { ON_HOME, settle } from './homePlaces'
 import type { Env } from './index'
 import { filmOf, photoOf, textOf, type Row } from './shapes'
 import { file, forget } from './site'
@@ -28,13 +28,23 @@ admin.route('/settings', settings)
 admin.get('/me', (c) => c.json(c.get('me')))
 
 admin.get('/overview', async (c) => {
-  const counts = await c.env.DB.prepare(
-    `SELECT (SELECT count(*) FROM inquiries WHERE status = 'new') AS newOrders,
-            (SELECT count(*) FROM products WHERE status = 'published') AS published,
-            (SELECT count(*) FROM products WHERE status = 'draft') AS drafts,
-            (SELECT count(*) FROM videos WHERE status = 'published') AS videos`,
-  ).first<Pick<Overview, 'newOrders' | 'published' | 'drafts' | 'videos'>>()
-  return c.json({ ...counts!, storedBytes: await storedBytes(c.env), mostStored: MOST_STORED } satisfies Overview)
+  const half = (table: string, fields: readonly string[]) => `(SELECT count(*) FROM ${table} WHERE ${fields.map((field) => `(${field}_en = '') <> (${field}_am = '')`).join(' OR ')})`
+  const [counts, latest] = await c.env.DB.batch<Row>([
+    c.env.DB.prepare(
+      `SELECT (SELECT count(*) FROM inquiries WHERE status = 'new') AS newOrders,
+              (SELECT count(*) FROM products WHERE status = 'published') AS published,
+              (SELECT count(*) FROM products WHERE status = 'draft') AS drafts,
+              (SELECT count(*) FROM videos WHERE status = 'published') AS videos,
+              ${half('products', TEXTS)} AS halfPieces, ${half('videos', ['title', 'caption'])} AS halfVideos`,
+    ),
+    c.env.DB.prepare("SELECT i.id, i.name, coalesce(i.written_at, i.created_at) AS written, p.name_en, p.name_am FROM inquiries i LEFT JOIN products p ON p.slug = i.product WHERE i.status = 'new' ORDER BY i.id DESC LIMIT 3"),
+  ])
+  return c.json({
+    ...(counts.results[0] as Pick<Overview, 'newOrders' | 'published' | 'drafts' | 'videos' | 'halfPieces' | 'halfVideos'>),
+    latest: latest.results.map((row) => ({ id: row.id, name: row.name, writtenAt: row.written, piece: row.name_en === null ? null : textOf(row, 'name') })),
+    storedBytes: await storedBytes(c.env),
+    mostStored: MOST_STORED,
+  } satisfies Overview)
 })
 
 // ── Furniture ──
@@ -43,7 +53,7 @@ const TEXTS = ['name', 'summary', 'description', 'material', 'dimensions', 'fini
 
 admin.get('/products', async (c) => {
   const { results } = await c.env.DB.prepare(
-    `SELECT p.*, r.slug AS room, ${file('cover')} FROM products p JOIN rooms r ON r.id = p.room_id
+    `SELECT p.*, r.slug AS room, p.id IN (${ON_HOME}) AS on_home, ${file('cover')} FROM products p JOIN rooms r ON r.id = p.room_id
      LEFT JOIN files cover ON cover.id = (SELECT file_id FROM product_photos WHERE product_id = p.id ORDER BY sort LIMIT 1)
      ORDER BY p.sort, p.id DESC`,
   ).all<Row>()
@@ -55,7 +65,7 @@ admin.get('/products', async (c) => {
       name: textOf(row, 'name'),
       priceBirr: row.price_birr,
       offerPercent: row.offer_percent,
-      featured: Boolean(row.featured),
+      onHome: Boolean(row.on_home),
       status: row.status,
       cover: photoOf(c.env, row, 'cover'),
       halfTranslated: TEXTS.some((text) => Boolean(row[`${text}_en`]) !== Boolean(row[`${text}_am`])),
@@ -196,7 +206,7 @@ admin.post('/products', async (c) => {
   }
   // Fails when another piece takes the same address at the same moment. The second time it gets the next one.
   const id = await save().catch(save)
-  await settleHome(c.env)
+  await settle(c.env)
   const piece = await readPiece(c.env, id!)
   await forget(c, piece!.slug)
   return c.json(piece, 201)
@@ -211,7 +221,7 @@ admin.put('/products/:id{[0-9]+}', async (c) => {
   if (typeof checked === 'string') return no(c, checked)
   // Without this, the last of two people to save would wipe the work of the other.
   if (typeof input.updatedAt !== 'string' || !(await updatePiece(c.env, id, checked, input.updatedAt))) return no(c, 'changed', 409)
-  await settleHome(c.env)
+  await settle(c.env)
   await forget(c, slug)
   return c.json(await readPiece(c.env, id))
 })
@@ -224,7 +234,7 @@ admin.put('/products/:id{[0-9]+}/status', async (c) => {
   if (!piece) return no(c, 'gone', 404)
   if (status === 'published' && !piece.photos) return no(c, 'photos')
   await c.env.DB.prepare(`UPDATE products SET status = ?, updated_at = ${NOW} WHERE id = ?`).bind(status, id).run()
-  await settleHome(c.env)
+  await settle(c.env)
   await forget(c, piece.slug)
   return c.json({ ok: true })
 })

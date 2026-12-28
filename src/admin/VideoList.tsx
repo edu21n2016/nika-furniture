@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Film, Plus } from 'lucide-react'
 import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { getAdminVideos, saveVideoOrder, setVideoStatus, troubleOf, type Trouble } from './api'
-import { MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
+import { HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
 import { useAdminText, Wrong } from './parts'
 import type { Status, StoredVideo } from './types'
 import { useLoad } from './useLoad'
+
+const isHalf = (video: StoredVideo) => [video.title, video.caption].some(({ en, am }) => Boolean(en) !== Boolean(am))
 
 export function VideoList() {
   const a = useAdminText()
@@ -19,7 +21,9 @@ export function VideoList() {
   const [ordering, setOrdering] = useState(false)
   /** The note about the last saving is old news after the next change. */
   const [noted, setNoted] = useState(false)
-  const { limit, showMore, more } = useShown(videos?.length ?? 0, 20)
+  const half = useSearchParams()[0].get('show') === 'half'
+  const shown = videos?.filter((video) => !half || isHalf(video))
+  const { limit, showMore, more } = useShown(shown?.length ?? 0, 20)
   if (problem) return problem
 
   const picture = ({ poster }: StoredVideo) => <Thumb>{poster ? <img src={poster.srcSm ?? poster.src} alt="" loading="lazy" /> : <Film size={22} />}</Thumb>
@@ -37,6 +41,12 @@ export function VideoList() {
     setBusy('')
   }
 
+  /** With the newest list, or saving the order would undo what changed meanwhile. */
+  const startOrdering = async () => {
+    const now = await getAdminVideos().catch(() => null)
+    if (now) setVideos(now)
+    setOrdering(true)
+  }
   if (ordering && videos) {
     return (
       <OrderList
@@ -60,11 +70,12 @@ export function VideoList() {
       </div>
       <p className="lead mt-3 max-w-3xl">{a.videosLead}</p>
       {!noted && <SavedNote />}
-      {!videos ? (
+      <HalfFilter count={(videos ?? []).filter(isHalf).length} />
+      {!shown ? (
         <Waiting />
-      ) : videos.length ? (
+      ) : shown.length ? (
         <ul className="mt-5 grid gap-2.5">
-          {videos.slice(0, limit).map((video) => {
+          {shown.slice(0, limit).map((video) => {
             const name = pick(video.title)
             return (
               <li key={video.id} className="rounded-[6px] border border-ink/10 bg-card">
@@ -79,7 +90,7 @@ export function VideoList() {
                         {video.film && video.duration && ` · ${video.duration}`}
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        {[video.title, video.caption].some(({ en, am }) => Boolean(en) !== Boolean(am)) && <span className="text-sm font-medium text-accent">{a.half}</span>}
+                        {isHalf(video) && <span className="text-sm font-medium text-accent">{a.half}</span>}
                       </span>
                     </span>
                   </Link>
@@ -95,10 +106,10 @@ export function VideoList() {
           })}
         </ul>
       ) : (
-        <p className="lead mt-5 rounded-[6px] border border-dashed border-ink/20 px-6 py-14 text-center">{a.noVideos}</p>
+        <p className="lead mt-5 rounded-[6px] border border-dashed border-ink/20 px-6 py-14 text-center">{videos?.length ? a.nothing : a.noVideos}</p>
       )}
       {more && <MoreButton onPress={showMore} />}
-      {(videos?.length ?? 0) > 1 && <OrderButton onPress={() => setOrdering(true)} />}
+      {(videos?.length ?? 0) > 1 && <OrderButton onPress={() => void startOrdering()} />}
     </div>
   )
 }

@@ -26,10 +26,29 @@ function keepDraft<Form>(name: string, draft: Draft<Form> | null) {
   }
 }
 
+/** A note about a customer that is not saved yet, and the note that was there when the typing began. Kept only until this tab is closed. */
+export type TypedNote = { text: string; seen: string }
+export function readNote(order: number): TypedNote | null {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(`${KEY}note-${order}`) ?? 'null')
+  } catch {
+    return null
+  }
+}
+export function keepNote(order: number, note: TypedNote | null) {
+  try {
+    if (note) window.sessionStorage.setItem(`${KEY}note-${order}`, JSON.stringify(note))
+    else window.sessionStorage.removeItem(`${KEY}note-${order}`)
+  } catch {
+    // Storage can be blocked; saving still works.
+  }
+}
+
 /** After logging out, the next person on this phone finds nothing. */
 export function forgetDrafts() {
   try {
     for (const key of Object.keys(window.localStorage)) if (key.startsWith(KEY)) window.localStorage.removeItem(key)
+    for (const key of Object.keys(window.sessionStorage)) if (key.startsWith(KEY)) window.sessionStorage.removeItem(key)
   } catch {
     // Nothing was kept.
   }
@@ -42,7 +61,7 @@ export function useDraft<Stored extends { updatedAt: string }, Form>(name: strin
   const start = stored ? toForm(stored) : empty
   const updatedAt = stored?.updatedAt ?? ''
   const [kept] = useState(() => readDraft<Form>(name))
-  const [mark] = useState(() => ({ at: kept?.at ?? Date.now(), clientId: kept?.clientId ?? crypto.randomUUID() }))
+  const [mark, setMark] = useState(() => ({ at: kept?.at ?? Date.now(), clientId: kept?.clientId ?? crypto.randomUUID() }))
   const [form, setForm] = useState<Form>(() => kept?.form ?? start)
   const [note, setNote] = useState<'restored' | 'changed' | null>(kept && (kept.updatedAt === updatedAt ? 'restored' : 'changed'))
 
@@ -64,9 +83,21 @@ export function useDraft<Stored extends { updatedAt: string }, Form>(name: strin
       setForm(start)
       keepDraft(name, null)
       setNote(null)
+      // Something new from here on, also for the server.
+      setMark({ at: Date.now(), clientId: crypto.randomUUID() })
     },
     /** Saved or deleted: nothing to keep any more. */
     done: () => keepDraft(name, null),
+    /** Saved, and the page stays open. What was typed while it was being saved is kept. */
+    settle: (newer: Stored) => {
+      const next = toForm(newer)
+      first.current = next
+      setStored(newer)
+      setForm((now) => (now === form ? next : now))
+      setNote(null)
+      setMark({ at: Date.now(), clientId: crypto.randomUUID() })
+      keepDraft(name, null)
+    },
     /** Somebody else saved first. It is shown once; saving again is then a choice. */
     meet: (newer: Stored) => {
       setStored(newer)

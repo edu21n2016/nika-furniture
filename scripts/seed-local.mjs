@@ -57,9 +57,11 @@ mock.products.forEach((item, sort) => {
     offer_percent: item.offer?.percent,
     tag: item.tag,
     featured: Boolean(item.featured),
+    home_place: item.featured ? mock.products.filter((other) => other.featured).indexOf(item) : null,
     made_to_order: Boolean(item.madeToOrder),
     film_id: film(item.video?.src),
     status: 'published',
+    shown_at: '2026-01-01T00:00:00Z',
     sort,
   })
   item.photos.forEach((entry, place) => insert('product_photos', { product_id: idOf('products', 'slug', item.slug), file_id: photo(entry), sort: place }))
@@ -75,6 +77,7 @@ mock.videos.forEach((item, sort) =>
     duration: item.duration,
     product_id: idOf('products', 'slug', item.productSlug),
     status: 'published',
+    shown_at: '2026-01-01T00:00:00Z',
     sort,
   }),
 )

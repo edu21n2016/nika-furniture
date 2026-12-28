@@ -9,8 +9,21 @@ import type { Status } from './types'
 
 export type Saving = Status | 'delete' | null
 
-export function FormTop({ to, back, title, status, note, onStartOver }: { to: string; back: string; title: string; status?: Status; note: 'restored' | 'changed' | null; onStartOver: () => void }) {
+/** Tells that typed words came back, or that somebody else saved meanwhile. */
+export function DraftNote({ note, onStartOver }: { note: 'restored' | 'changed' | null; onStartOver: () => void }) {
   const a = useAdminText()
+  if (!note) return null
+  return (
+    <p role="status" className="mb-5 flex flex-wrap items-center gap-x-4 rounded-[6px] border-l-4 border-brand bg-card px-4 py-1.5 font-medium">
+      <span className="py-2">{note === 'changed' ? a.changedNote : a.restored}</span>
+      <button type="button" onClick={onStartOver} className="min-h-11 font-semibold text-accent underline underline-offset-4">
+        {note === 'changed' ? a.takeNew : a.startOver}
+      </button>
+    </p>
+  )
+}
+
+export function FormTop({ to, back, title, status, note, onStartOver }: { to: string; back: string; title: string; status?: Status; note: 'restored' | 'changed' | null; onStartOver: () => void }) {
   return (
     <>
       <Link to={to} className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-[15px] font-semibold text-ink-soft hover:text-accent">
@@ -20,14 +33,7 @@ export function FormTop({ to, back, title, status, note, onStartOver }: { to: st
         <h1 className="h-display text-2xl sm:text-4xl">{title}</h1>
         {status && <StatusMark status={status} />}
       </div>
-      {note && (
-        <p role="status" className="mb-5 flex flex-wrap items-center gap-x-4 rounded-[6px] border-l-4 border-brand bg-card px-4 py-1.5 font-medium">
-          <span className="py-2">{note === 'changed' ? a.changedNote : a.restored}</span>
-          <button type="button" onClick={onStartOver} className="min-h-11 font-semibold text-accent underline underline-offset-4">
-            {note === 'changed' ? a.takeNew : a.startOver}
-          </button>
-        </p>
-      )}
+      <DraftNote note={note} onStartOver={onStartOver} />
     </>
   )
 }

@@ -2,7 +2,8 @@
 import { Hono } from 'hono'
 import type { HomePage, HomeRoom, HomeSlide, StoredPhoto } from '../src/admin/types'
 import { HOME_PLACES } from '../src/lib/homePlaces'
-import { isId, no, sent, textColumns, type Setup } from './adminInput'
+import { isId, no, NOW, sent, textColumns, type Setup } from './adminInput'
+import { homeIds, ON_HOME } from './homePlaces'
 import type { Env } from './index'
 import { photoOf, textOf, type Row } from './shapes'
 import { file, forget } from './site'
@@ -16,7 +17,7 @@ home.get('/', async (c) => {
     await c.env.DB.batch<Row>([
       c.env.DB.prepare(
         `SELECT p.id, p.name_en, p.name_am, ${file('cover')} FROM products p JOIN files cover ON cover.id = (SELECT file_id FROM product_photos WHERE product_id = p.id ORDER BY sort LIMIT 1)
-         WHERE p.featured = 1 AND p.status = 'published' ORDER BY p.home_place, p.sort, p.id DESC LIMIT ${HOME_PLACES}`,
+         WHERE p.id IN (${ON_HOME}) ORDER BY p.featured DESC, p.home_place, p.sort, p.id DESC`,
       ),
       c.env.DB.prepare(`SELECT r.*, ${file('cover')}, ${file('top')} FROM rooms r JOIN files cover ON cover.id = r.cover_id LEFT JOIN files top ON top.id = r.top_id ORDER BY r.sort`),
       c.env.DB.prepare(`SELECT s.*, ${file('photo')} FROM hero_slides s JOIN files photo ON photo.id = s.photo_id ORDER BY s.sort`),
@@ -29,18 +30,19 @@ home.get('/', async (c) => {
   } satisfies HomePage)
 })
 
-/** The pieces on the home page, the main one first. The others stay in the Showroom. */
+/** The pieces on the home page, the main one first. The others stay in the Showroom. `seen` is the list that was on the screen before. */
 home.put('/pieces', async (c) => {
-  const { ids } = await sent(c)
+  const { ids, seen } = await sent(c)
   if (!Array.isArray(ids) || !ids.every(isId) || ids.length > HOME_PLACES || new Set(ids).size !== ids.length) return no(c, 'text')
+  if (JSON.stringify(seen) !== JSON.stringify(await homeIds(c.env))) return no(c, 'changed', 409)
   const { DB } = c.env
   const list = JSON.stringify(ids)
   const known = await DB.prepare("SELECT count(*) AS count FROM products WHERE status = 'published' AND id IN (SELECT value FROM json_each(?))").bind(list).first<number>('count')
   if (known !== ids.length) return no(c, 'gone', 404)
   await DB.batch([
     // Hidden pieces keep their wish to be on the home page.
-    DB.prepare("UPDATE products SET featured = 0, home_place = NULL WHERE featured = 1 AND status = 'published' AND id NOT IN (SELECT value FROM json_each(?))").bind(list),
-    DB.prepare('UPDATE products SET featured = 1, home_place = place.key FROM json_each(?) AS place WHERE products.id = place.value').bind(list),
+    DB.prepare(`UPDATE products SET featured = 0, home_place = NULL, updated_at = ${NOW} WHERE featured = 1 AND status = 'published' AND id NOT IN (SELECT value FROM json_each(?))`).bind(list),
+    DB.prepare(`UPDATE products SET updated_at = CASE WHEN featured = 0 THEN ${NOW} ELSE updated_at END, featured = 1, home_place = place.key FROM json_each(?) AS place WHERE products.id = place.value`).bind(list),
   ])
   await forget(c)
   return c.json({ ok: true })

@@ -1,6 +1,6 @@
 // The parts that the furniture list and the video list share.
 import type { ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, ListOrdered } from 'lucide-react'
 import { useAdminText } from './parts'
 import type { Status } from './types'
@@ -37,6 +37,23 @@ export function ShowSwitch({ status, name, busy, onPress }: { status: Status; na
         </span>
       </span>
       {a.status[status]}
+    </button>
+  )
+}
+
+/** Shows only what has a text in one language. Not there when nothing is missing. */
+export function HalfFilter({ count }: { count: number }) {
+  const a = useAdminText()
+  const [params, setParams] = useSearchParams()
+  const on = params.get('show') === 'half'
+  if (!count && !on) return null
+  return (
+    <button type="button" aria-pressed={on} onClick={() => setParams((now) => {
+      if (on) now.delete('show')
+      else now.set('show', 'half')
+      return now
+    }, { replace: true })} className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-ui border px-4 text-sm font-semibold transition-colors ${on ? 'border-ink bg-ink text-page' : 'border-ink/20 bg-card text-ink-soft hover:text-accent'}`}>
+      {a.half} <span className="tabular-nums opacity-70">{count}</span>
     </button>
   )
 }

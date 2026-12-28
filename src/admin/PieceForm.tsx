@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getRooms } from '../data/api'
 import type { ProductTag } from '../data/types'
+import { Copy, Eye } from 'lucide-react'
 import { useApi } from '../hooks/useApi'
 import { useLanguage } from '../i18n'
 import { addPiece, changePiece, deletePiece, getPiece, troubleOf, type Trouble } from './api'
@@ -11,6 +12,7 @@ import { DeleteButton, FormTop, SaveBar, showField, type Saving } from './formPa
 import type { Saved } from './listParts'
 import { Panel, Tick, TwoLanguages, useAdminText, Wrong } from './parts'
 import { PhotoPicker, type Uploading } from './PhotoPicker'
+import { PiecePreview } from './PiecePreview'
 import type { Piece, PieceInput, Status, StoredFilm, StoredPhoto } from './types'
 import { useLoad } from './useLoad'
 
@@ -26,20 +28,25 @@ const toForm = ({ priceBirr, offerPercent, room, name, summary, description, mat
 
 const digits = (text: string) => text.replace(/\D/g, '').replace(/^0+/, '')
 
+/** Kept with the page's address: the piece that is being copied, and whether the preview is open, so the phone's Back button closes it. */
+type PageState = { copy?: { id: number; form: Form }; preview?: boolean } | null
+
 export function PieceForm() {
+  const copy = (useLocation().state as PageState)?.copy
   const { id = 'new' } = useParams()
   const { data: piece, problem } = useLoad<Piece | null>(() => (id === 'new' ? Promise.resolve(null) : getPiece(Number(id) || 0)))
   if (problem) return problem
   if (piece === undefined) return <div className="skeleton h-[60vh] rounded-[6px]" aria-hidden="true" />
-  return <Fields id={id} opened={piece} />
+  return <Fields key={copy?.id} id={copy ? `copy-${copy.id}` : id} opened={piece} empty={copy?.form ?? EMPTY} />
 }
 
-function Fields({ id, opened }: { id: string; opened: Piece | null }) {
+function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty: Form }) {
   const a = useAdminText()
   const { pick } = useLanguage()
   const navigate = useNavigate()
+  const state = useLocation().state as PageState
   const { data: rooms } = useApi(getRooms)
-  const { stored: piece, form, setForm, note, updatedAt, clientId, startOver, done, meet } = useDraft(`piece-${id}`, opened, toForm, EMPTY)
+  const { stored: piece, form, setForm, note, updatedAt, clientId, startOver, done, meet } = useDraft(`piece-${id}`, opened, toForm, empty)
   const [uploading, setUploading] = useState<Uploading>(null)
   const [filmBusy, setFilmBusy] = useState(false)
   const [photoTrouble, setPhotoTrouble] = useState<Trouble | null>(null)
@@ -94,6 +101,7 @@ function Fields({ id, opened }: { id: string; opened: Piece | null }) {
   const price = Number(form.price)
   const offer = Number(form.offer)
   const visitorPrice = price && offer >= 1 && offer <= 90 ? Math.round(price * (1 - offer / 100)) : price
+  const canPreview = form.photos.length > 0 && Boolean(form.name.en.trim() || form.name.am.trim())
   const waiting = Boolean(uploading) || filmBusy
   const text = (field: 'name' | 'summary' | 'description' | 'material' | 'dimensions' | 'finish') => ({ id: `piece-${field}`, value: form[field], onChange: (value: Form[typeof field]) => set(field, value) })
 
@@ -124,6 +132,12 @@ function Fields({ id, opened }: { id: string; opened: Piece | null }) {
             trouble={photoTrouble ?? (trouble === 'photos' ? trouble : null)}
             setTrouble={setPhotoTrouble}
           />
+          <div>
+            <button type="button" disabled={!canPreview} onClick={() => navigate('.', { state: { ...state, preview: true } satisfies PageState })} className="btn btn-outline w-full">
+              <Eye size={18} /> {a.preview}
+            </button>
+            {!canPreview && <p className="mt-2 px-1 text-sm text-ink-muted">{a.previewHint}</p>}
+          </div>
         </div>
 
         <div className="grid min-w-0 gap-4 sm:gap-5">
@@ -224,9 +238,37 @@ function Fields({ id, opened }: { id: string; opened: Piece | null }) {
             </div>
           </Panel>
 
+          {piece && (
+            <p className="-mb-3 px-1">
+              <button
+                type="button"
+                onClick={() => {
+                  navigate('/admin/furniture/new', { state: { copy: { id: piece.id, form: { ...form, featured: false, photos: [], film: null } } } satisfies PageState })
+                }}
+                className="inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:text-accent hover:underline"
+              >
+                <Copy size={18} /> {a.copyPiece}
+              </button>
+              <span className="block text-sm text-ink-muted">{a.copyHint}</span>
+            </p>
+          )}
           {piece && <DeleteButton label={a.delete} question={a.deleteSure} busy={Boolean(saving)} onDelete={() => void remove()} />}
         </div>
       </div>
+      {state?.preview && canPreview && (
+        <PiecePreview
+          product={{
+            ...form,
+            slug: piece?.slug ?? 'preview',
+            tag: form.tag ?? undefined,
+            priceBirr: price || undefined,
+            offer: offer >= 1 && offer <= 90 ? { percent: offer } : undefined,
+            video: form.film ? { src: form.film.src } : undefined,
+          }}
+          room={rooms?.find((entry) => entry.slug === form.room)}
+          onClose={() => navigate(-1)}
+        />
+      )}
       <SaveBar status={status} saving={saving} waiting={waiting} trouble={trouble} shown={['name', 'room', 'photos', 'price', 'offer']} onSave={(next) => void save(next)} />
     </div>
   )

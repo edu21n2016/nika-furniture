@@ -22,13 +22,16 @@ const part = (time: number) => (time < 6 || time >= 24 ? 3 : time < 12 ? 0 : tim
 const FROM = ['ከጠዋቱ', 'ከቀኑ', 'ከምሽቱ', 'ከሌሊቱ']
 const TO = ['ጠዋት', 'ቀን', 'ምሽት', 'ሌሊት']
 
+/** A time of the day in both languages: 8:30 AM, ከጠዋቱ 2:30. */
+export const timeInWords = (time: number): Localized => ({ en: english(time), am: `${FROM[part(time)]} ${ethiopian(time)}` })
+
 export function hoursInWords({ days, from, to }: Pick<SiteSettings['openTimes'], 'days' | 'from' | 'to'>): { hours: Localized; fromLabel: Localized } {
   const places = WEEK.flatMap((day, place) => (days.includes(day) ? [place] : []))
   const names = places.map((place) => DAYS[WEEK[place]])
   const inOneRow = places.length > 2 && places.at(-1)! - places[0] === places.length - 1
   const say = (lang: 'en' | 'am', every: string, comma: string) =>
     names.length === 7 ? every : inOneRow ? `${names[0][lang]} – ${names.at(-1)![lang]}` : names.map((name) => name[lang]).join(comma)
-  const fromLabel = { en: english(from), am: `${FROM[part(from)]} ${ethiopian(from)}` }
+  const fromLabel = timeInWords(from)
   return {
     hours: { en: `${say('en', 'Every day', ', ')}, ${fromLabel.en} – ${english(to)}`, am: `${say('am', 'በየቀኑ', '፣ ')}፣ ${fromLabel.am} – ${TO[part(to)]} ${ethiopian(to)}` },
     fromLabel,

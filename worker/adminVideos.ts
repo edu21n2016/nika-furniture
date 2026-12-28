@@ -79,6 +79,9 @@ async function updateVideo({ DB }: Env, id: string, columns: Record<string, stri
   return meta.changes > 0
 }
 
+/** A video that visitors see for the first time comes first, so it hangs large at the top of the page. */
+const settle = ({ DB }: Env) => DB.prepare(`UPDATE videos SET sort = (SELECT min(sort) - 1 FROM videos), shown_at = ${NOW} WHERE status = 'published' AND shown_at IS NULL`).run()
+
 videos.post('/', async (c) => {
   const input = await sent(c)
   const columns = await checkVideo(c.env, input)
@@ -87,11 +90,12 @@ videos.post('/', async (c) => {
   const id = clientIdOf(input.clientId) ?? crypto.randomUUID()
   if (!(await updateVideo(c.env, id, columns))) {
     const names = Object.keys(columns)
-    // A new video comes first, so it hangs large at the top of the page.
+    // A new video comes first in the list.
     await c.env.DB.prepare(`INSERT INTO videos (id, ${names.join(', ')}, sort, updated_at) SELECT ?, ${names.map(() => '?').join(', ')}, coalesce(min(sort), 0) - 1, ${NOW} FROM videos`)
       .bind(id, ...Object.values(columns))
       .run()
   }
+  await settle(c.env)
   await forget(c)
   return c.json(await readVideo(c.env, id), 201)
 })
@@ -113,6 +117,7 @@ videos.put('/:id', async (c) => {
   if (typeof input.updatedAt !== 'string' || !(await updateVideo(c.env, id, columns, input.updatedAt))) {
     return (await readVideo(c.env, id)) ? no(c, 'changed', 409) : no(c, 'gone', 404)
   }
+  await settle(c.env)
   await forget(c)
   return c.json(await readVideo(c.env, id))
 })
@@ -125,6 +130,7 @@ videos.put('/:id/status', async (c) => {
   if (!video) return no(c, 'gone', 404)
   if (status === 'published' && !video.film && !video.tiktokUrl) return no(c, 'source')
   await updateVideo(c.env, id, { status })
+  await settle(c.env)
   await forget(c)
   return c.json({ ok: true })
 })

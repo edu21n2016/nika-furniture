@@ -9,7 +9,7 @@ import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { matchesQuery } from '../lib/search'
 import { getPieces, saveOrder, setStatus, troubleOf, type Trouble } from './api'
-import { MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
+import { HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
 import { useAdminText, Wrong } from './parts'
 import type { PieceLine, Status } from './types'
@@ -31,6 +31,7 @@ export function PieceList() {
   const [ordering, setOrdering] = useState(false)
 
   const show = SHOWS.find((entry) => entry === params.get('show'))
+  const half = params.get('show') === 'half'
   const room = params.get('room') ?? ''
   const filter = (name: string, value: string) =>
     setParams((now) => {
@@ -39,7 +40,7 @@ export function PieceList() {
       return now
     }, { replace: true })
   const count = (status?: Status) => (pieces ?? []).filter((piece) => !status || piece.status === status).length
-  const shown = pieces?.filter((piece) => (!show || piece.status === show) && (!room || piece.room === room) && (!query.trim() || matchesQuery([piece.name], query)))
+  const shown = pieces?.filter((piece) => (!show || piece.status === show) && (!half || piece.halfTranslated) && (!room || piece.room === room) && (!query.trim() || matchesQuery([piece.name], query)))
   const { limit, showMore, more } = useShown(shown?.length ?? 0, 20)
   if (problem) return problem
 
@@ -51,10 +52,19 @@ export function PieceList() {
     try {
       await setStatus(piece.id, status)
       setPieces((all) => all?.map((entry) => (entry.id === piece.id ? { ...entry, status } : entry)))
+      // Another piece may have come to the home page or left it. The lines stay where they are, so nothing jumps away under a finger.
+      const now = await getPieces().catch(() => [])
+      setPieces((all) => all?.map((entry) => now.find(({ id }) => id === entry.id) ?? entry))
     } catch (error) {
       setTrouble({ id: piece.id, what: troubleOf(error) })
     }
     setBusy(0)
+  }
+  /** With the newest list, or saving the order would undo what changed meanwhile. */
+  const startOrdering = async () => {
+    const now = await getPieces().catch(() => null)
+    if (now) setPieces(now)
+    setOrdering(true)
   }
   const picture = ({ cover }: PieceLine) => <Thumb>{cover ? <img src={cover.srcSm ?? cover.src} alt="" loading="lazy" /> : <ImageOff size={22} />}</Thumb>
   if (ordering && pieces) {
@@ -96,12 +106,13 @@ export function PieceList() {
           </select>
           <div role="group" aria-label={a.nav.furniture} className="grid grid-cols-3 rounded-ui border border-ink/20 bg-card p-1 lg:flex">
             {([undefined, ...SHOWS] as const).map((entry) => (
-              <button key={entry ?? 'all'} type="button" aria-pressed={show === entry} onClick={() => filter('show', entry ?? '')} className={`min-h-10 rounded-[1px] px-3 text-sm font-semibold leading-tight transition-colors ${show === entry ? 'bg-ink text-page' : 'text-ink-soft hover:text-accent'}`}>
+              <button key={entry ?? 'all'} type="button" aria-pressed={!half && show === entry} onClick={() => filter('show', entry ?? '')} className={`min-h-10 rounded-[1px] px-3 text-sm font-semibold leading-tight transition-colors ${!half && show === entry ? 'bg-ink text-page' : 'text-ink-soft hover:text-accent'}`}>
                 {entry ? a.status[entry] : a.all} <span className="tabular-nums opacity-70">{count(entry)}</span>
               </button>
             ))}
           </div>
         </div>
+      <HalfFilter count={(pieces ?? []).filter((piece) => piece.halfTranslated).length} />
 
       {!shown ? (
         <Waiting />
@@ -117,7 +128,7 @@ export function PieceList() {
                   <Price product={{ priceBirr: piece.priceBirr ?? undefined, offer: piece.offerPercent ? { percent: piece.offerPercent } : undefined } as Product} className="!font-medium" />
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-                  {piece.featured && piece.status === 'published' && (
+                  {piece.onHome && (
                     <span className="inline-flex items-center gap-1 text-sm text-ink-muted">
                       <Star size={14} aria-hidden="true" /> {a.featured}
                     </span>
@@ -149,7 +160,7 @@ export function PieceList() {
       )}
 
       {more && <MoreButton onPress={showMore} />}
-      {(pieces?.length ?? 0) > 1 && <OrderButton onPress={() => setOrdering(true)} />}
+      {(pieces?.length ?? 0) > 1 && <OrderButton onPress={() => void startOrdering()} />}
     </div>
   )
 }

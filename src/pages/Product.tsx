@@ -155,7 +155,7 @@ function Gallery({ product }: { product: ProductType }) {
   )
 }
 
-function Details({ product, room }: { product: ProductType; room?: Room }) {
+function Details({ product, room, preview }: { product: ProductType; room?: Room; preview: boolean }) {
   const { t, pick } = useLanguage()
   const site = useSite()
   const name = pick(product.name)
@@ -178,7 +178,7 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
             </>
           )}
         </nav>
-        <ShareButton name={name} url={url} />
+        {!preview && <ShareButton name={name} url={url} />}
       </div>
 
       <h1 className="h-display wood-text mt-5 text-3xl sm:text-5xl lg:mt-8">{name}</h1>
@@ -196,6 +196,26 @@ function Details({ product, room }: { product: ProductType; room?: Room }) {
         <ContactActions message={t.contact.productMessage(name, url)} subject={name} channels={['call', 'telegram', 'whatsapp']} />
       </div>
     </div>
+  )
+}
+
+/**
+ * Beside the photos only what a visitor decides with; the wood and the sizes have their own strip below.
+ * `preview`: the admin shows a piece that is not on the site yet.
+ */
+export function ProductArticle({ product, room, preview = false }: { product: ProductType; room?: Room; preview?: boolean }) {
+  return (
+    <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 gap-x-10 gap-y-8 pb-16 pt-[92px] sm:gap-y-10 lg:gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-20 lg:pt-[116px] xl:gap-x-20">
+      <div className="min-w-0">
+        <Gallery key={product.slug} product={product} />
+      </div>
+      <div className="min-w-0">
+        <Details product={product} room={room} preview={preview} />
+      </div>
+      <div className="flat:col-span-2 lg:col-span-2">
+        <WoodSample product={product} />
+      </div>
+    </article>
   )
 }
 
@@ -248,18 +268,7 @@ export function Product() {
   )
   return (
     <>
-      {/* Beside the photos only what a visitor decides with; the wood and the sizes have their own strip below. */}
-      <article className="container-site grid flat:!grid-cols-2 flat:gap-x-6 gap-x-10 gap-y-8 pb-16 pt-[92px] sm:gap-y-10 lg:gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:pb-20 lg:pt-[116px] xl:gap-x-20">
-        <div className="min-w-0">
-          <Gallery key={item.slug} product={item} />
-        </div>
-        <div className="min-w-0">
-          <Details product={item} room={room} />
-        </div>
-        <div className="flat:col-span-2 lg:col-span-2">
-          <WoodSample product={item} />
-        </div>
-      </article>
+      <ProductArticle product={item} room={room} />
 
       {related.length > 0 && room && (
         <section className="on-mist py-12 sm:py-16 lg:py-20">
