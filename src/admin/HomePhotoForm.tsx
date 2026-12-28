@@ -28,12 +28,15 @@ type Form = { title: Localized; line: Localized; photo: StoredPhoto; top: Stored
 type Stored = Form & { updatedAt: string }
 const toForm = ({ updatedAt: _, ...form }: Stored): Form => form
 
+const roomForm = (room: HomeRoom): Stored => ({ title: room.name, line: room.tagline, photo: room.cover, top: room.top, updatedAt: JSON.stringify(room) })
+const slideForm = (slide: HomeSlide): Stored => ({ title: slide.title, line: slide.lead, photo: slide.photo, top: null, updatedAt: JSON.stringify(slide) })
+
 function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
   const a = useAdminText()
   const { pick } = useLanguage()
   const navigate = useNavigate()
-  const start = { title: (room?.name ?? slide?.title)!, line: (room?.tagline ?? slide?.lead)!, photo: (room?.cover ?? slide?.photo)!, top: room?.top ?? null }
-  const { form, setForm, note, startOver, done } = useDraft<Stored, Form>(room ? `room-${room.id}` : `slide-${slide!.id}`, { ...start, updatedAt: JSON.stringify(start) }, toForm, start)
+  const start = room ? roomForm(room) : slideForm(slide!)
+  const { form, setForm, note, updatedAt, startOver, done, meet } = useDraft<Stored, Form>(room ? `room-${room.id}` : `slide-${slide!.id}`, start, toForm, toForm(start))
   const { title, line, photo, top } = form
   const set = (change: Partial<Form>) => {
     setForm((now) => ({ ...now, ...change }))
@@ -53,12 +56,18 @@ function Fields({ room, slide }: { room?: HomeRoom; slide?: HomeSlide }) {
     setSaving(true)
     setTrouble(null)
     try {
-      if (room) await saveHomeRoom(room.id, { name: title, tagline: line, coverId: photo.id, topId: top?.id ?? null })
-      if (slide) await saveHomeSlide(slide.id, { title, lead: line, photoId: photo.id })
+      if (room) await saveHomeRoom(room.id, { name: title, tagline: line, coverId: photo.id, topId: top?.id ?? null, seen: updatedAt })
+      if (slide) await saveHomeSlide(slide.id, { title, lead: line, photoId: photo.id, seen: updatedAt })
       done()
       navigate('/admin/home', { state: { note: 'savedPublished', to: '/' } satisfies Saved })
     } catch (error) {
-      fail(troubleOf(error))
+      const what = troubleOf(error)
+      const now = what === 'changed' ? await getHome().catch(() => null) : null
+      const newRoom = now?.rooms.find((entry) => entry.id === room?.id)
+      const newSlide = now?.slides.find((entry) => entry.id === slide?.id)
+      if (newRoom) meet(roomForm(newRoom))
+      if (newSlide) meet(slideForm(newSlide))
+      fail(what)
       setSaving(false)
     }
     return undefined

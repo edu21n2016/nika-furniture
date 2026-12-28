@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+if (!existsSync(join(root, 'dist'))) throw new Error('The website is not built yet. Run first: npm run build')
 const wrangler = join(root, 'node_modules/.bin/wrangler')
 const PORT = 8799
 const api = `http://127.0.0.1:${PORT}/api`
@@ -36,6 +37,8 @@ let mock
 let site
 
 before(async () => {
+  // A server left over from a stopped run would answer with old data.
+  if (await fetch(`http://127.0.0.1:${PORT}/`).then(() => true, () => false)) throw new Error(`Port ${PORT} is in use. Stop the program there first.`)
   const entry = `export * as mock from './data/mock'; export { site } from './config/site';`
   const { outputFiles } = await build({ stdin: { contents: entry, resolveDir: join(root, 'src'), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false })
   ;({ mock, site } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`))
@@ -132,6 +135,8 @@ let visitor = 0
 const send = async (fields, { headers = {}, from = `10.0.0.${(visitor += 1)}` } = {}) => {
   const form = new FormData()
   for (const [field, value] of Object.entries(fields)) form.append(field, value)
+  // Reading the database stops this program for a moment. It first has to notice that the server closed the old line meanwhile.
+  await new Promise((done) => setTimeout(done, 20))
   return (await fetch(`${api}/inquiries`, { method: 'POST', body: form, headers: { 'CF-Connecting-IP': from, ...headers } })).status
 }
 const order = { name: 'Abebe', phone: '0911 22 33 44', message: 'A table', lang: 'am' }
@@ -190,6 +195,14 @@ test('when the storage is full, the order is saved without its photo and with a 
   sql("INSERT INTO files (key, type, bytes) VALUES ('huge', 'film', 9000000000)")
   assert.equal(await send({ ...order, message: '', photo: photo() }), 201)
   sql("DELETE FROM files WHERE key = 'huge'")
+  assert.equal(rows().at(-1).photo_key, null)
+  assert.match(rows().at(-1).note, /could not be saved/)
+})
+
+test('photos of orders have their own limit, far below the storage of the shop', async () => {
+  sql("INSERT INTO inquiries (name, phone, lang, photo_bytes, told_at) VALUES ('many photos', '0911000000', 'en', 1000000000, 'before')")
+  assert.equal(await send({ ...order, photo: photo() }), 201)
+  sql("DELETE FROM inquiries WHERE name = 'many photos'")
   assert.equal(rows().at(-1).photo_key, null)
   assert.match(rows().at(-1).note, /could not be saved/)
 })

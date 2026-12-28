@@ -5,7 +5,7 @@ import { isPhone } from '../src/lib/phone'
 import type { Env } from './index'
 import { tellFull, tellShop } from './notify'
 import { fromOurSite } from './origin'
-import { dropOrderPhoto, hasRoom, keepOrderPhoto, photoType } from './storage'
+import { dropOrderPhoto, hasRoomForOrder, keepOrderPhoto, photoType } from './storage'
 import { scramble, visitorOf } from './visitor'
 
 /** The browser makes photos smaller before sending; this is only the outer limit. */
@@ -83,7 +83,7 @@ orders.post(
     let note = ''
     if (photo && kind) {
       try {
-        if (await hasRoom(c.env, photo.length)) photoKey = await keepOrderPhoto(c.env, photo, kind)
+        if (await hasRoomForOrder(c.env, photo.length)) photoKey = await keepOrderPhoto(c.env, photo, kind)
       } catch (error) {
         console.error('order photo was not stored', error)
       }

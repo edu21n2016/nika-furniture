@@ -10,6 +10,7 @@ import { keepNote, readNote, type TypedNote } from './drafts'
 import { DeleteButton } from './formParts'
 import { MoreButton, Waiting } from './listParts'
 import { LogInAgain } from './LogInAgain'
+import { withNew } from './newOrders'
 import { useNews } from './news'
 import { useAdminText, Wrong } from './parts'
 import type { Lang } from '../data/types'
@@ -155,7 +156,7 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (cha
             {a.note}
           </label>
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-            <textarea id={`note-${order.id}`} rows={note.length > 60 || note.includes('\n') ? 3 : 1} maxLength={1000} value={note} onChange={(event) => type({ text: event.target.value, seen: typed?.seen ?? order.note })} placeholder={a.noteHint} className="field min-h-12 flex-1 resize-y" />
+            <textarea id={`note-${order.id}`} rows={note.length > 60 || note.includes('\n') ? 3 : 1} maxLength={1000} value={note} readOnly={busy} onChange={(event) => type({ text: event.target.value, seen: typed?.seen ?? order.note })} placeholder={a.noteHint} className="field min-h-12 flex-1 resize-y" />
             {note.trim() !== order.note && (
               <button type="button" disabled={busy} onClick={() => void saveNote(note.trim())} className="btn btn-primary btn-sm min-h-12">
                 {a.save}
@@ -188,6 +189,9 @@ export function OrdersPage() {
   const [arrived, setArrived] = useState(false)
   /** Counts the questions to the server: only the answer to the last one is shown. */
   const turn = useRef(0)
+  const list = useRef(0)
+  const open = useRef(data)
+  open.current = data
 
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(typed.trim()), 400)
@@ -199,7 +203,10 @@ export function OrdersPage() {
       const mine = ++turn.current
       setTrouble(null)
       setBusy(before ? 'more' : 'first')
-      if (!before) setArrived(false)
+      if (!before) {
+        list.current += 1
+        setArrived(false)
+      }
       try {
         const page = await getOrders(show, query, before)
         if (mine !== turn.current) return
@@ -218,28 +225,38 @@ export function OrdersPage() {
     void load()
     return () => {
       turn.current += 1
+      list.current += 1
     }
   }, [load])
 
-  /** Puts the orders that came in meanwhile above the others. */
+  /** Another group or a search may not show a new order, so there only the numbers move. */
+  const quiet = Boolean(query) || (show !== undefined && show !== 'new')
+  /** Puts the orders that came in meanwhile above the others. When that fails, the button stays to try again. */
   const addNew = useCallback(async () => {
-    const mine = turn.current
+    const mine = list.current
     const page = await getOrders(show, query).catch(() => null)
-    if (!page || mine !== turn.current) return
+    if (mine !== list.current) return
+    if (!page || !open.current) return setArrived(!quiet)
+    const next = withNew(open.current, page)
+    if (next === page) {
+      // An older page that is still on its way does not belong to this list.
+      turn.current += 1
+      setBusy(null)
+    }
     setArrived(false)
-    setData((now) => now && { ...now, counts: page.counts, orders: [...page.orders.filter(({ id }) => !now.orders.some((order) => order.id === id)), ...now.orders].sort((one, two) => two.id - one.id) })
-  }, [show, query])
-  const latest = news?.latest ?? 0
-  const known = useRef(0)
+    setData(next)
+    return undefined
+  }, [show, query, quiet])
+  const known = useRef<number | null>(null)
   useEffect(() => {
-    const isNew = known.current > 0 && latest > known.current
-    known.current = Math.max(known.current, latest)
+    if (!news) return
+    const isNew = known.current !== null && news.latest > known.current
+    known.current = Math.max(known.current ?? 0, news.latest)
     if (!isNew) return
     // Somebody who reads or types further down is not disturbed: there a button tells it.
-    // In another group or a search it is not in this list, so only the numbers move.
-    if ((show && show !== 'new') || query || (window.scrollY < 200 && !(document.activeElement instanceof HTMLTextAreaElement))) void addNew()
+    if (quiet || (window.scrollY < 200 && !(document.activeElement instanceof HTMLTextAreaElement))) void addNew()
     else setArrived(true)
-  }, [latest, addNew, show, query])
+  }, [news, addNew, quiet])
 
   // From the first page of the admin straight to one order.
   const target = data && hash ? hash.slice(1) : ''

@@ -8,7 +8,7 @@
     "dev:api": "wrangler dev --port 8787",
     "dev:db": "VITE_API_URL=/api vite --port 5174",
     "db:local": "node scripts/seed-local.mjs",
-    "test": "node --test scripts/test-api.mjs scripts/test-admin.mjs scripts/test-outbox.mjs",
+    "test": "node --test scripts/test-api.mjs scripts/test-admin.mjs scripts/test-outbox.mjs scripts/test-logic.mjs",
     "test:api": "node --test scripts/test-api.mjs",
     "build": "tsc -b && tsc -p worker && vite build",
     "preview": "vite preview",

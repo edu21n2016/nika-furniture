@@ -19,6 +19,11 @@ export const storedBytes = async (env: Env) =>
 
 export const hasRoom = async (env: Env, bytes: number) => (await storedBytes(env)) + bytes <= MOST_STORED
 
+/** Photos of customers get only a part, so nobody can fill the shop's storage through the order form. */
+const MOST_ORDER_PHOTOS = 1_000_000_000
+export const hasRoomForOrder = async (env: Env, bytes: number) =>
+  Number(await env.DB.prepare('SELECT coalesce(sum(photo_bytes), 0) AS bytes FROM inquiries').first('bytes')) + bytes <= MOST_ORDER_PHOTOS && hasRoom(env, bytes)
+
 /** Files never change after they are stored, so browsers may keep them for a year. */
 const FOR_EVER = 'public, max-age=31536000, immutable'
 

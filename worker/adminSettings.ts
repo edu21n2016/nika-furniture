@@ -4,6 +4,7 @@ import type { ShopInput } from '../src/admin/types'
 import { hoursInWords } from '../src/lib/openHours'
 import { dialNumber } from '../src/lib/phone'
 import { no, sent, textColumns, type Setup } from './adminInput'
+import type { Env } from './index'
 import { textOf, type Row } from './shapes'
 import { forget } from './site'
 
@@ -11,9 +12,9 @@ export const settings = new Hono<Setup>()
 
 const NETWORKS = { tiktok: 'tiktok.com', instagram: 'instagram.com', facebook: 'facebook.com' }
 
-settings.get('/', async (c) => {
-  const row = (await c.env.DB.prepare('SELECT * FROM settings WHERE id = 1').first<Row>()) ?? {}
-  return c.json({
+async function readShop({ DB }: Env): Promise<ShopInput> {
+  const row = (await DB.prepare('SELECT * FROM settings WHERE id = 1').first<Row>()) ?? {}
+  return {
     phone: row.phone ?? '',
     whatsapp: row.whatsapp ? `+${row.whatsapp}` : '',
     telegram: row.telegram ?? '',
@@ -26,8 +27,10 @@ settings.get('/', async (c) => {
     days: String(row.open_days ?? '').split(',').filter(Boolean).map(Number),
     from: row.open_from ?? 8.5,
     to: row.open_to ?? 18.5,
-  } satisfies ShopInput)
-})
+  }
+}
+
+settings.get('/', async (c) => c.json(await readShop(c.env)))
 
 /** '' for none, the link without its tracking part, or null when it leads somewhere else. */
 function networkLink(value: unknown, host: string): string | null {
@@ -39,6 +42,7 @@ function networkLink(value: unknown, host: string): string | null {
   return `https://${hostname}${pathname}${pathname === '/profile.php' ? search : ''}`
 }
 
+/** `seen`: the details as they were opened, in JSON. When they are different by now, somebody else changed them. */
 settings.put('/', async (c) => {
   const input = await sent(c)
   const text = (name: string) => (typeof input[name] === 'string' ? input[name].trim() : '')
@@ -64,6 +68,7 @@ settings.put('/', async (c) => {
   const { days, from, to } = input
   const isTime = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 24 && Number.isInteger(value * 4)
   if (!Array.isArray(days) || !days.length || new Set(days).size !== days.length || !days.every((day) => Number.isInteger(day) && day >= 0 && day <= 6) || !isTime(from) || !isTime(to) || from >= to) return no(c, 'hours')
+  if (input.seen !== JSON.stringify(await readShop(c.env))) return no(c, 'changed', 409)
   const { hours, fromLabel } = hoursInWords({ days, from, to })
 
   const columns = {

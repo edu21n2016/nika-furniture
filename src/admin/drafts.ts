@@ -44,6 +44,15 @@ export function keepNote(order: number, note: TypedNote | null) {
   }
 }
 
+/** Whether something typed waits on this phone. */
+export function hasDrafts() {
+  try {
+    return [window.localStorage, window.sessionStorage].some((storage) => Object.keys(storage).some((key) => key.startsWith(KEY)))
+  } catch {
+    return false
+  }
+}
+
 /** After logging out, the next person on this phone finds nothing. */
 export function forgetDrafts() {
   try {

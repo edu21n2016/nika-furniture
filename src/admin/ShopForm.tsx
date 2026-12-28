@@ -27,7 +27,7 @@ export function ShopForm() {
 function Fields({ start }: { start: Stored }) {
   const a = useAdminText()
   const { pick } = useLanguage()
-  const { form, setForm, note, startOver, settle } = useDraft('shop', start, toForm, toForm(start))
+  const { form, setForm, note, updatedAt, startOver, settle, meet } = useDraft('shop', start, toForm, toForm(start))
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [trouble, setTrouble] = useState<Trouble | null>(null)
@@ -40,12 +40,14 @@ function Fields({ start }: { start: Stored }) {
     setSaving(true)
     setTrouble(null)
     try {
-      await saveShop(form)
+      await saveShop({ ...form, seen: updatedAt })
       // The server writes some things its own way, such as links.
       settle(await loadShop().catch(() => ({ ...form, updatedAt: JSON.stringify(form) })))
       setSaved(true)
     } catch (error) {
       const what = troubleOf(error)
+      const newer = what === 'changed' ? await loadShop().catch(() => null) : null
+      if (newer) meet(newer)
       setTrouble(what)
       showField({ phone: 'shop-phone', whatsapp: 'shop-whatsapp', telegram: 'shop-telegram', email: 'shop-email', social: 'shop-tiktok', address: 'shop-address-en', hours: 'shop-from' }[what as string])
     }

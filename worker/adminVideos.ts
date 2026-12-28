@@ -69,18 +69,19 @@ async function checkVideo(env: Env, input: Record<string, unknown>): Promise<Rec
   return { ...texts, kind, film_id: filmId as number | null, poster_id: posterId as number | null, tiktok_url: link || null, duration: (filmId !== null && duration) || null, product_id: found.product, status }
 }
 
+/** A video that visitors see for the first time comes first, so it hangs large at the top of the page. Written together with its change. */
+const settling = ({ DB }: Env) => DB.prepare(`UPDATE videos SET sort = (SELECT min(sort) - 1 FROM videos), shown_at = ${NOW} WHERE status = 'published' AND shown_at IS NULL`)
+
 /** With `seen`, only when nobody changed it since then. Tells whether it was written. */
-async function updateVideo({ DB }: Env, id: string, columns: Record<string, string | number | null>, seen?: string) {
-  const { meta } = await DB.prepare(
-    `UPDATE videos SET ${Object.keys(columns).map((name, index) => `${name} = ?${index + 3}`).join(', ')}, updated_at = ${NOW} WHERE id = ?1 AND updated_at = coalesce(?2, updated_at)`,
-  )
-    .bind(id, seen ?? null, ...Object.values(columns))
-    .run()
+async function updateVideo(env: Env, id: string, columns: Record<string, string | number | null>, seen?: string) {
+  const [{ meta }] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE videos SET ${Object.keys(columns).map((name, index) => `${name} = ?${index + 3}`).join(', ')}, updated_at = ${NOW} WHERE id = ?1 AND updated_at = coalesce(?2, updated_at)`,
+    ).bind(id, seen ?? null, ...Object.values(columns)),
+    settling(env),
+  ])
   return meta.changes > 0
 }
-
-/** A video that visitors see for the first time comes first, so it hangs large at the top of the page. */
-const settle = ({ DB }: Env) => DB.prepare(`UPDATE videos SET sort = (SELECT min(sort) - 1 FROM videos), shown_at = ${NOW} WHERE status = 'published' AND shown_at IS NULL`).run()
 
 videos.post('/', async (c) => {
   const input = await sent(c)
@@ -91,11 +92,12 @@ videos.post('/', async (c) => {
   if (!(await updateVideo(c.env, id, columns))) {
     const names = Object.keys(columns)
     // A new video comes first in the list.
-    await c.env.DB.prepare(`INSERT INTO videos (id, ${names.join(', ')}, sort, updated_at) SELECT ?, ${names.map(() => '?').join(', ')}, coalesce(min(sort), 0) - 1, ${NOW} FROM videos`)
-      .bind(id, ...Object.values(columns))
-      .run()
+    await c.env.DB.batch([
+      c.env.DB.prepare(`INSERT INTO videos (id, ${names.join(', ')}, sort, updated_at) SELECT ?, ${names.map(() => '?').join(', ')}, coalesce(min(sort), 0) - 1, ${NOW} FROM videos`)
+        .bind(id, ...Object.values(columns)),
+      settling(c.env),
+    ])
   }
-  await settle(c.env)
   await forget(c)
   return c.json(await readVideo(c.env, id), 201)
 })
@@ -117,7 +119,6 @@ videos.put('/:id', async (c) => {
   if (typeof input.updatedAt !== 'string' || !(await updateVideo(c.env, id, columns, input.updatedAt))) {
     return (await readVideo(c.env, id)) ? no(c, 'changed', 409) : no(c, 'gone', 404)
   }
-  await settle(c.env)
   await forget(c)
   return c.json(await readVideo(c.env, id))
 })
@@ -130,7 +131,6 @@ videos.put('/:id/status', async (c) => {
   if (!video) return no(c, 'gone', 404)
   if (status === 'published' && !video.film && !video.tiktokUrl) return no(c, 'source')
   await updateVideo(c.env, id, { status })
-  await settle(c.env)
   await forget(c)
   return c.json({ ok: true })
 })

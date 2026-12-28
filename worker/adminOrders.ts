@@ -76,13 +76,13 @@ adminOrders.get('/:id{[0-9]+}/photo', async (c) => {
   return c.body(photo.body, 200, { 'Content-Type': ['image/webp', 'image/jpeg', 'image/png'].includes(type) ? type : 'application/octet-stream' })
 })
 
-/** With a new note comes `seenNote`, the one that was on the screen, so two people do not wipe each other's words. */
+/** With a new note comes `seenNote`, the one that was on the screen, so two people do not wipe each other's words. The same note sent again after a lost answer is fine. */
 adminOrders.put('/:id{[0-9]+}', async (c) => {
   const id = Number(c.req.param('id'))
   const { status, note, seenNote } = await sent(c)
   if (status !== undefined && !isOrderStatus(status)) return no(c, 'text')
   if (note !== undefined && (typeof note !== 'string' || note.length > 1000 || typeof seenNote !== 'string')) return no(c, 'text')
-  const { meta } = await c.env.DB.prepare('UPDATE inquiries SET status = coalesce(?1, status), note = coalesce(?2, note) WHERE id = ?3 AND (?2 IS NULL OR note = ?4)')
+  const { meta } = await c.env.DB.prepare('UPDATE inquiries SET status = coalesce(?1, status), note = coalesce(?2, note) WHERE id = ?3 AND (?2 IS NULL OR note = ?4 OR note = ?2)')
     .bind(status ?? null, note?.trim() ?? null, id, (seenNote as string | undefined) ?? null)
     .run()
   if (meta.changes) return c.json({ ok: true })

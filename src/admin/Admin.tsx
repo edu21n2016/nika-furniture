@@ -21,6 +21,15 @@ import type { Me } from './types'
 import { VideoForm } from './VideoForm'
 import { VideoList } from './VideoList'
 
+/** Tells the other open tabs that somebody logged out. */
+const LOGOUT = 'anika-logout'
+function leaveEverywhere() {
+  forgetDrafts()
+  const channel = new BroadcastChannel(LOGOUT)
+  channel.postMessage('out')
+  channel.close()
+}
+
 function Shell({ me, children }: { me: Me; children: ReactNode }) {
   const a = useAdminText()
   const { pathname } = useLocation()
@@ -67,7 +76,7 @@ function Shell({ me, children }: { me: Me; children: ReactNode }) {
             <ThemeSwitch />
             <LanguageSwitch />
             {!me.local && (
-              <a href="/cdn-cgi/access/logout" onClick={forgetDrafts} className={small} title={a.logOut} aria-label={a.logOut}>
+              <a href="/cdn-cgi/access/logout" onClick={leaveEverywhere} className={small} title={a.logOut} aria-label={a.logOut}>
                 <LogOut size={18} />
               </a>
             )}
@@ -92,7 +101,24 @@ export default function Admin() {
     setTrouble(null)
     getMe().then(setMe, (error) => setTrouble(troubleOf(error)))
   }, [])
-  useEffect(ask, [ask])
+  // Access knows only the small letters, so /Admin is opened again as /admin.
+  const wrongCase = !pathname.startsWith('/admin')
+  useEffect(() => {
+    if (wrongCase) window.location.replace(pathname.replace(/^\/admin/i, '/admin') + window.location.search)
+    else ask()
+  }, [ask, wrongCase]) // eslint-disable-line react-hooks/exhaustive-deps
+  const out = useCallback(() => {
+    setMe(null)
+    setTrouble('out')
+  }, [])
+  useEffect(() => {
+    const channel = new BroadcastChannel(LOGOUT)
+    channel.onmessage = () => {
+      out()
+      forgetDrafts()
+    }
+    return () => channel.close()
+  }, [out])
   // The browser keeps left pages to show them again with Back. Orders of customers must not come back that way after logging out,
   // so the page is emptied when it is left, and the login is asked again.
   useEffect(() => {
@@ -129,7 +155,7 @@ export default function Admin() {
     )
   }
   return (
-    <NewsProvider>
+    <NewsProvider onOut={out}>
       <Shell me={me}>
         <CrashGuard key={pathname}>
           <Routes>

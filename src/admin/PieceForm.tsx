@@ -210,6 +210,7 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
               <div>
                 <Tick label={a.madeToOrder} checked={form.madeToOrder} onChange={(value) => set('madeToOrder', value)} />
                 <Tick label={a.featured} checked={form.featured} onChange={(value) => set('featured', value)} />
+                {piece?.featured && !form.featured && <p className="mb-2 text-sm leading-relaxed text-ink-muted">{a.leaveHome}</p>}
               </div>
               <div>
                 <label htmlFor="piece-tag" className="mb-2 block font-semibold">

@@ -62,11 +62,12 @@ export const orderPhoto = (id: number) => `/api/admin/orders/${id}/photo`
 
 export const getHome = () => call<HomePage>('GET', '/home')
 export const saveHomePieces = (ids: number[], seen: number[]) => call('PUT', '/home/pieces', { ids, seen })
-export const saveHomeRoom = (id: number, room: { name: Localized; tagline: Localized; coverId: number; topId: number | null }) => call('PUT', `/home/rooms/${id}`, room)
-export const saveHomeSlide = (id: string, slide: { title: Localized; lead: Localized; photoId: number }) => call('PUT', `/home/slides/${encodeURIComponent(id)}`, slide)
+/** `seen`: how it was when it was opened, so the work of somebody else is not wiped. */
+export const saveHomeRoom = (id: number, room: { name: Localized; tagline: Localized; coverId: number; topId: number | null; seen: string }) => call('PUT', `/home/rooms/${id}`, room)
+export const saveHomeSlide = (id: string, slide: { title: Localized; lead: Localized; photoId: number; seen: string }) => call('PUT', `/home/slides/${encodeURIComponent(id)}`, slide)
 
 export const getShop = () => call<ShopInput>('GET', '/settings')
-export const saveShop = (shop: ShopInput) => call('PUT', '/settings', shop)
+export const saveShop = (shop: ShopInput & { seen: string }) => call('PUT', '/settings', shop)
 
 /** Makes a photo small in the browser and stores it. Large for the piece's page, small for cards. */
 export async function uploadPhoto(file: Blob): Promise<StoredPhoto> {

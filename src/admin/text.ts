@@ -9,7 +9,7 @@ const en = {
   logOut: 'Log out',
   test: 'Test login on this computer',
   outTitle: 'Please log in again',
-  outLead: 'Your login is over. What you typed is still on this phone.',
+  outLead: 'What you typed is still on this phone.',
   logIn: 'Log in',
   cancel: 'Cancel',
 
@@ -32,6 +32,7 @@ const en = {
   status: { draft: 'Hidden', published: 'On the site' },
   half: 'One language missing',
   featured: 'On the home page',
+  leaveHome: 'The home page always has five pieces. To be sure it leaves, choose another piece in its place under Home page.',
   publish: 'Publish',
   empty: 'No furniture yet. Add your first piece.',
   nothing: 'Nothing found.',
@@ -214,7 +215,7 @@ const am: typeof en = {
   logOut: 'ውጣ',
   test: 'በዚህ ኮምፒውተር ላይ ለሙከራ',
   outTitle: 'እባክዎ እንደገና ይግቡ',
-  outLead: 'የመግቢያ ጊዜዎ አልቋል። የጻፉት በዚህ ስልክ ላይ አለ።',
+  outLead: 'የጻፉት በዚህ ስልክ ላይ አለ።',
   logIn: 'ግባ',
   cancel: 'ይቅር',
 
@@ -237,6 +238,7 @@ const am: typeof en = {
   status: { draft: 'የተደበቀ', published: 'በድረ ገጹ ላይ' },
   half: 'አንድ ቋንቋ ይጎድላል',
   featured: 'በመነሻ ገጽ ላይ',
+  leaveHome: 'መነሻ ገጹ ሁልጊዜ አምስት ዕቃዎች አሉት። በእርግጥ እንዲወጣ «መነሻ ገጽ» ውስጥ በቦታው ሌላ ዕቃ ይምረጡ።',
   publish: 'አውጣ',
   empty: 'ገና ምንም ዕቃ የለም። የመጀመሪያውን ይጨምሩ።',
   nothing: 'ምንም አልተገኘም።',

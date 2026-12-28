@@ -8,7 +8,7 @@ import { adminOrders } from './adminOrders'
 import { settings } from './adminSettings'
 import { videos } from './adminVideos'
 import { onlyAdmin } from './auth'
-import { ON_HOME, settle } from './homePlaces'
+import { ON_HOME, settling } from './homePlaces'
 import type { Env } from './index'
 import { filmOf, photoOf, textOf, type Row } from './shapes'
 import { file, forget } from './site'
@@ -169,7 +169,8 @@ async function newSlug(env: Env, name: string) {
 type Checked = Exclude<Awaited<ReturnType<typeof checkPiece>>, string>
 
 /** Writes a changed piece. With `seen`, only when nobody changed it since then; the answer tells whether it was written. */
-async function updatePiece({ DB }: Env, id: number, { columns, photoIds }: Checked, seen?: string) {
+async function updatePiece(env: Env, id: number, { columns, photoIds }: Checked, seen?: string) {
+  const { DB } = env
   const names = Object.keys(columns)
   const still = `EXISTS (SELECT 1 FROM products WHERE id = ?1 AND updated_at = coalesce(?2, updated_at))`
   // All three look at the same moment, so the piece itself is written last.
@@ -177,6 +178,7 @@ async function updatePiece({ DB }: Env, id: number, { columns, photoIds }: Check
     DB.prepare(`DELETE FROM product_photos WHERE product_id = ?1 AND ${still}`).bind(id, seen ?? null),
     DB.prepare(`INSERT INTO product_photos (product_id, file_id, sort) SELECT ?1, value, key FROM json_each(?3) WHERE ${still}`).bind(id, seen ?? null, JSON.stringify(photoIds)),
     DB.prepare(`UPDATE products SET ${names.map((name, index) => `${name} = ?${index + 3}`).join(', ')}, updated_at = ${NOW} WHERE id = ?1 AND updated_at = coalesce(?2, updated_at)`).bind(id, seen ?? null, ...Object.values(columns)),
+    ...settling(env),
   ])
   return answers[2].meta.changes > 0
 }
@@ -189,6 +191,7 @@ async function addPiece(env: Env, { columns, photoIds }: Checked, clientId: stri
   await DB.batch([
     DB.prepare(`INSERT INTO products (slug, client_id, ${names.join(', ')}, sort) SELECT ?, ?, ${names.map(() => '?').join(', ')}, coalesce(min(sort), 0) - 1 FROM products`).bind(slug, clientId, ...Object.values(columns)),
     DB.prepare('INSERT INTO product_photos (product_id, file_id, sort) SELECT (SELECT id FROM products WHERE slug = ?), value, key FROM json_each(?)').bind(slug, JSON.stringify(photoIds)),
+    ...settling(env),
   ])
   return DB.prepare('SELECT id FROM products WHERE slug = ?').bind(slug).first<number>('id')
 }
@@ -206,7 +209,6 @@ admin.post('/products', async (c) => {
   }
   // Fails when another piece takes the same address at the same moment. The second time it gets the next one.
   const id = await save().catch(save)
-  await settle(c.env)
   const piece = await readPiece(c.env, id!)
   await forget(c, piece!.slug)
   return c.json(piece, 201)
@@ -221,7 +223,6 @@ admin.put('/products/:id{[0-9]+}', async (c) => {
   if (typeof checked === 'string') return no(c, checked)
   // Without this, the last of two people to save would wipe the work of the other.
   if (typeof input.updatedAt !== 'string' || !(await updatePiece(c.env, id, checked, input.updatedAt))) return no(c, 'changed', 409)
-  await settle(c.env)
   await forget(c, slug)
   return c.json(await readPiece(c.env, id))
 })
@@ -233,8 +234,7 @@ admin.put('/products/:id{[0-9]+}/status', async (c) => {
   const piece = await c.env.DB.prepare('SELECT slug, EXISTS (SELECT 1 FROM product_photos WHERE product_id = products.id) AS photos FROM products WHERE id = ?').bind(id).first<Row>()
   if (!piece) return no(c, 'gone', 404)
   if (status === 'published' && !piece.photos) return no(c, 'photos')
-  await c.env.DB.prepare(`UPDATE products SET status = ?, updated_at = ${NOW} WHERE id = ?`).bind(status, id).run()
-  await settle(c.env)
+  await c.env.DB.batch([c.env.DB.prepare(`UPDATE products SET status = ?, updated_at = ${NOW} WHERE id = ?`).bind(status, id), ...settling(c.env)])
   await forget(c, piece.slug)
   return c.json({ ok: true })
 })
