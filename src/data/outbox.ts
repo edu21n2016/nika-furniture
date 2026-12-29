@@ -76,12 +76,16 @@ const alone = <T>(work: () => Promise<T>): Promise<T> => (navigator.locks ? (nav
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')
 
+/** The order that failed last. Pressing send again must not make a second one, because the server may have it already. */
+let failed: { inquiry: Inquiry; id: string } | null = null
+const isSame = (one: Inquiry, other: Inquiry) => [...new Set([...Object.keys(one), ...Object.keys(other)])].every((key) => one[key as keyof Inquiry] === other[key as keyof Inquiry])
+
 /**
  * Sends an order. It is kept on the phone first, so it is safe when the line breaks or the page is closed;
  * `onKept` is called at that moment. `waiting`: it goes out by itself later. `failed`: it could not be sent or kept.
  */
 export async function sendOrder(inquiry: Inquiry, onKept?: () => void): Promise<'sent' | 'waiting' | 'failed'> {
-  const order: Order = { ...inquiry, client_id: newId(), written_at: new Date().toISOString() }
+  const order: Order = { ...inquiry, client_id: failed && isSame(failed.inquiry, inquiry) ? failed.id : newId(), written_at: new Date().toISOString() }
   const kept = await keep(order).then(() => true, () => false)
   if (kept) onKept?.()
   return alone(async () => {
@@ -93,6 +97,7 @@ export async function sendOrder(inquiry: Inquiry, onKept?: () => void): Promise<
     const result = navigator.onLine === false && kept ? 'offline' : await post(order)
     if (result === 'offline' && kept) return 'waiting'
     if (kept) await drop(order.client_id)
+    failed = result === 'sent' ? null : { inquiry, id: order.client_id }
     return result === 'sent' ? 'sent' : 'failed'
   })
 }

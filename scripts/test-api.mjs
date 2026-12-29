@@ -237,10 +237,15 @@ test('an order that is sent again is kept once, and the shop is told once', asyn
   await told(1)
 })
 
-test('unknown or hidden pieces are not written into an order', async () => {
+test('a hidden or deleted piece is not linked to an order, but the shop reads what was asked', async () => {
   assert.equal(await send({ ...order, productSlug: 'secret-draft', room: 'nowhere' }), 201)
   assert.equal(rows().at(-1).product, null)
   assert.equal(rows().at(-1).room, null)
+  assert.match(rows().at(-1).note, /Asked for: secret-draft, nowhere/)
+  // A waiting order without a message still says what the customer wanted.
+  assert.equal(await send({ ...order, message: '', size: '200 cm', productSlug: 'deleted-piece' }), 201)
+  assert.match(rows().at(-1).note, /Asked for: deleted-piece \(/)
+  assert.equal(await send({ ...order, message: '', productSlug: '<b>x</b>' }), 400)
 })
 
 test('one visitor cannot send many orders in a row', async () => {

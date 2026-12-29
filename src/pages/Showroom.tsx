@@ -32,26 +32,26 @@ const shows = Object.keys(SHOW) as Show[]
 function OnePiece({ product, room }: { product: Product; room?: Room }) {
   const { t, pick } = useLanguage()
   const tall = ratioOf(product.photos[0]) < 1.1
-  const rows = [
+  const rows = ([
     [t.product.material, product.material],
     [t.product.dimensions, product.dimensions],
     [t.product.finish, product.finish],
-  ] as const
+  ] as const).filter(([, value]) => pick(value))
   return (
     <div className="lg:grid lg:grid-cols-12 lg:gap-8">
       <div className={`${tall ? 'lg:col-span-5' : 'lg:col-span-8'} lg:[&_.card-foot]:hidden lg:[&_.hover-details]:hidden`}>
-        <ProductCard product={product} room={room} ratio={Math.max(0.9, ratioOf(product.photos[0]))} shape="w-full lg:h-[64vh] lg:min-h-80 lg:!aspect-auto" sizes="(min-width: 1024px) 66vw, 100vw" />
+        <ProductCard product={product} room={room} whole="any" ratio={Math.max(0.9, ratioOf(product.photos[0]))} shape="w-full max-lg:max-h-[70svh] lg:h-[64vh] lg:min-h-80 lg:!aspect-auto" sizes="(min-width: 1024px) 66vw, 100vw" />
       </div>
       <div className={`arch-sm hidden flex-col justify-center bg-mist p-8 lg:flex xl:p-10 ${tall ? 'lg:col-span-7' : 'lg:col-span-4'}`}>
         <p className="h-title text-xl xl:text-2xl">{pick(product.summary)}</p>
-        <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
+        {rows.length > 0 && <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
           {rows.map(([label, value]) => (
             <Fragment key={label}>
               <dt className="text-ink-muted">{label}</dt>
               <dd className="font-semibold">{pick(value)}</dd>
             </Fragment>
           ))}
-        </dl>
+        </dl>}
         <Price product={product} className="mt-6 text-2xl" />
         <Link to={`/showroom/${product.slug}`} className="btn btn-primary mt-6 self-start">
           {t.common.viewPiece}

@@ -2,7 +2,7 @@
 import { Hono } from 'hono'
 import type { HomePage, HomeSlide } from '../src/admin/types'
 import { HOME_PLACES, HOME_ROOMS } from '../src/lib/homePlaces'
-import { arePhotos, isId, no, NOW, sent, textColumns, type Setup } from './adminInput'
+import { arePhotos, isId, no, NOW, sent, textColumns, unchanged, type Setup } from './adminInput'
 import { ON_HOME } from './homePlaces'
 import type { Env } from './index'
 import { photoOf, storedPhoto, textOf, type Row } from './shapes'
@@ -62,10 +62,12 @@ home.put('/slides/:id', async (c) => {
   const old = await c.env.DB.prepare(`${SLIDES} WHERE s.id = ?`).bind(c.req.param('id')).first<Row>()
   if (!old) return no(c, 'gone', 404)
   if (input.seen !== JSON.stringify(slideOf(c.env, old))) return no(c, 'changed', 409)
-  const { meta } = await c.env.DB.prepare('UPDATE hero_slides SET title_en = ?, title_am = ?, lead_en = ?, lead_am = ?, photo_id = ? WHERE id = ?')
-    .bind(texts.title_en, texts.title_am, texts.lead_en, texts.lead_am, input.photoId, c.req.param('id'))
+  // It looks once more while writing, for two people who save at the same moment.
+  const columns = ['title_en', 'title_am', 'lead_en', 'lead_am', 'photo_id']
+  const { meta } = await c.env.DB.prepare(`UPDATE hero_slides SET title_en = ?1, title_am = ?2, lead_en = ?3, lead_am = ?4, photo_id = ?5 WHERE id = ?6 AND ${unchanged(columns, 7)}`)
+    .bind(texts.title_en, texts.title_am, texts.lead_en, texts.lead_am, input.photoId, c.req.param('id'), ...columns.map((column) => old[column]))
     .run()
-  if (!meta.changes) return no(c, 'gone', 404)
+  if (!meta.changes) return no(c, 'changed', 409)
   await forget(c)
   return c.json({ ok: true })
 })

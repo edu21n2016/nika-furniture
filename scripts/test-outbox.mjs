@@ -109,3 +109,15 @@ test('a new order is safe on the phone while an old one is still going out', asy
   assert.equal(await fresh, 'sent')
   assert.equal(sent.length, 2)
 })
+
+test('pressing send again after a failure uses the same number, a changed order gets a new one', async () => {
+  internet = 503
+  assert.equal(await sendOrder(order), 'failed')
+  assert.equal(await sendOrder({ ...order }), 'failed')
+  internet = 201
+  assert.equal(await sendOrder({ ...order, message: 'Two tables' }), 'sent')
+  assert.equal(await sendOrder(order), 'sent')
+  const ids = sent.map((item) => item.client_id)
+  assert.equal(ids[0], ids[1])
+  assert.equal(new Set(ids).size, 3)
+})

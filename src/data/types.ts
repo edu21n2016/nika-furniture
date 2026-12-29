@@ -14,6 +14,8 @@ export type Photo = {
   /** Size in pixels, saved when the photo is uploaded. The pages use it to show photos of any shape without cutting them. */
   width?: number
   height?: number
+  /** The edges are one calm colour, so the background can run on beside or above the photo. */
+  plain?: boolean
   alt?: Localized
 }
 

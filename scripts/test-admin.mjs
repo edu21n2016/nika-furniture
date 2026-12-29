@@ -69,12 +69,13 @@ const call = async (method, path, body, { jwt = good, headers = {} } = {}) => {
 }
 const get = async (path) => (await fetch(`${base}/api${path}`)).json()
 const image = () => new Blob([readFileSync(join(root, 'public/media/work/bed-side-sm.webp'))])
-const upload = async (large = image(), small = image(), width = 1200, height = 896) => {
+const upload = async (large = image(), small = image(), width = 1200, height = 896, plain = false) => {
   const form = new FormData()
   form.append('large', large)
   form.append('small', small)
   form.append('width', width)
   form.append('height', height)
+  if (plain) form.append('plain', '1')
   return call('POST', '/photos', form)
 }
 const both = (en, am = '') => ({ en, am })
@@ -449,7 +450,9 @@ test('photos and words of the slideshow', async () => {
 })
 
 test('photo and words of a category', async () => {
-  const photo = (await upload()).body
+  const photo = (await upload(undefined, undefined, undefined, undefined, true)).body
+  assert.equal(photo.plain, true)
+  assert.equal((await upload()).body.plain, undefined)
   const film = (await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
   const [line] = (await call('GET', '/rooms')).body
   const old = (await call('GET', `/rooms/${line.id}`)).body
@@ -459,12 +462,16 @@ test('photo and words of a category', async () => {
   assert.equal((await call('PUT', `/rooms/${line.id}`, room)).body.error, 'changed') // from the old page
   const [shown] = await get('/rooms')
   assert.deepEqual([shown.slug, shown.name.en, shown.cover.src], [line.slug, 'Dining rooms', photo.src])
+  assert.deepEqual([shown.tv.src, shown.tv.plain], [photo.src, true])
+  assert.equal((await call('GET', `/rooms/${line.id}`)).body.tv.id, photo.id)
   const now = JSON.stringify((await call('GET', `/rooms/${line.id}`)).body)
   const [, second] = (await call('GET', '/rooms')).body
   for (const [reason, change] of [['name', { name: both('') }], ['missing', { coverId: film.id }], ['missing', { topId: 999999 }], ['missing', { tvId: film.id }], ['cover', { coverId: null }], ['same', { name: both(second.name.en.toUpperCase()) }]]) {
     assert.equal((await call('PUT', `/rooms/${line.id}`, { ...room, ...change, seen: now })).body.error, reason, reason)
   }
   assert.equal((await call('PUT', '/rooms/999999', room)).status, 404)
+  assert.equal((await call('PUT', `/rooms/${line.id}`, { ...room, tvId: null, seen: now })).status, 200)
+  assert.equal((await get('/rooms'))[0].tv, undefined)
 })
 
 test('a new category: hidden until it has furniture, in the order of the shop, and deleted only when empty', async () => {
@@ -553,12 +560,21 @@ test('the nightly cleaning takes only old files that nothing uses', async () => 
   const [used, old, fresh] = [(await upload()).body, (await upload()).body, (await upload()).body]
   const film = (await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
   await call('POST', '/products', piece({ photoIds: [used.id], filmId: film.id }))
-  sql(`UPDATE files SET created_at = '2020-01-01T00:00:00Z' WHERE id IN (${used.id}, ${old.id}, ${film.id}) OR key LIKE '/%'`)
+  // One photo in every other place that can hold one.
+  const places = ['rooms SET cover_id', 'rooms SET top_id', 'rooms SET tv_id', 'hero_slides SET photo_id', 'videos SET poster_id']
+  const held = []
+  for (let i = 0; i < places.length; i += 1) held.push((await upload()).body)
+  for (const [index, place] of places.entries()) {
+    const table = place.split(' ')[0]
+    sql(`UPDATE ${place} = ${held[index].id} WHERE id = (SELECT min(id) FROM ${table})`)
+  }
+  sql(`UPDATE files SET created_at = '2020-01-01T00:00:00Z' WHERE id IN (${[used, old, film, ...held].map(({ id }) => id)}) OR key LIKE '/%'`)
   const samples = () => sql("SELECT count(*) AS n FROM files WHERE key LIKE '/%'")[0].results[0].n
   const before = samples()
   await fetch(`${base}/cdn-cgi/handler/scheduled?cron=${encodeURIComponent('30 23 * * *')}`)
   const status = async (photo) => [(await fetch(base + photo.src)).status, (await fetch(base + photo.srcSm)).status]
   assert.deepEqual(await status(used), [200, 200])
+  for (const [index, photo] of held.entries()) assert.deepEqual(await status(photo), [200, 200], places[index])
   assert.equal((await fetch(base + film.src)).status, 200)
   assert.deepEqual(await status(old), [404, 404])
   assert.deepEqual(await status(fresh), [200, 200])

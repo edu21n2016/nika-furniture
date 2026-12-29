@@ -85,6 +85,7 @@ export async function uploadPhoto(file: Blob): Promise<StoredPhoto> {
   form.append('small', small.blob)
   form.append('width', String(large.width))
   form.append('height', String(large.height))
+  if (small.plain) form.append('plain', '1')
   return call('POST', '/photos', form)
 }
 

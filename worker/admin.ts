@@ -274,10 +274,10 @@ admin.post('/photos', bodyLimit({ maxSize: 2 * MOST_PHOTO, onError: (c) => c.jso
 
   const [key, keySm] = await Promise.all(sizes.map(({ bytes: photo, kind }) => keepPhoto(c.env, photo, kind)))
   const row = await c.env.DB.prepare(
-    `INSERT INTO files (key, key_sm, type, width, height, bytes) VALUES (?, ?, 'photo', ?, ?, ?)
-     RETURNING id, key AS photo_key, key_sm AS photo_key_sm, width AS photo_width, height AS photo_height`,
+    `INSERT INTO files (key, key_sm, type, width, height, plain, bytes) VALUES (?, ?, 'photo', ?, ?, ?, ?)
+     RETURNING id, key AS photo_key, key_sm AS photo_key_sm, width AS photo_width, height AS photo_height, plain AS photo_plain`,
   )
-    .bind(key, keySm, width, height, bytes)
+    .bind(key, keySm, width, height, form!.get('plain') === '1' ? 1 : 0, bytes)
     .first<Row>()
     .catch((error) => dropFiles(c.env, [key, keySm], error))
   return c.json({ id: row!.id, ...photoOf(c.env, row!, 'photo')! } satisfies StoredPhoto, 201)

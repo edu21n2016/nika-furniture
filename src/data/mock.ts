@@ -6,6 +6,8 @@ import type { HeroSlide, Localized, Photo, Product, Room, Video } from './types'
 
 /** A photo in public/media/work/, made by `npm run images`. The shop's own cut-out photos are all 1280 × 1600. */
 const photo = (name: string, width = 1280, height = 1600): Photo => ({ src: `/media/work/${name}-lg.webp`, srcSm: `/media/work/${name}-sm.webp`, width, height })
+/** Furniture on a plain background. */
+const studio = (name: string, width?: number, height?: number): Photo => ({ ...photo(name, width, height), plain: true })
 /** A still from one of the shop's films. */
 const still = (name: string, height = 1350) => photo(name, 1080, height)
 /** A film made with an upright phone, with its first picture. */
@@ -34,7 +36,7 @@ export const rooms: Room[] = [
     tagline: { en: 'TV units and walls that finish the room.', am: 'ሳሎንዎን የሚያሟሉ የቲቪ ማስቀመጫዎችና ግድግዳዎች።' },
     cover: still('room-tv-unit-black'),
     top: { photo: still('top-living', 600), focus: '50% 55%' },
-    tv: photo('tv-living', 1600, 471),
+    tv: studio('tv-living', 1600, 471),
   },
   {
     slug: 'bedroom',
@@ -42,15 +44,15 @@ export const rooms: Room[] = [
     tagline: { en: 'Beds and wardrobes with room for everything.', am: 'ለሁሉም ነገር ቦታ ያላቸው አልጋዎችና ቁም ሳጥኖች።' },
     cover: still('room-bed'),
     top: { photo: still('top-bedroom', 600), focus: '50% 50%' },
-    tv: photo('tv-bedroom', 1600, 840),
+    tv: studio('tv-bedroom', 1600, 840),
   },
   {
     slug: 'custom',
     name: { en: 'Doors & custom work', am: 'በሮችና ልዩ ትዕዛዝ' },
     tagline: { en: 'Doors, and anything made to your size.', am: 'በሮችና በእርስዎ ልኬት የሚሠራ ማንኛውም ዕቃ።' },
     cover: still('room-door-wood', 1750),
-    top: { photo: photo('top-doors', 1600, 622), focus: '50% 35%' },
-    tv: photo('tv-doors', 1600, 667),
+    top: { photo: studio('top-doors', 1600, 622), focus: '50% 35%' },
+    tv: studio('tv-doors', 1168, 667),
   },
   {
     slug: 'office',
@@ -90,7 +92,7 @@ export const products: Product[] = [
     },
     finish: { en: 'Black', am: 'ጥቁር' },
     otherNames: 'tv stand television ቴሌቪዥን',
-    photos: [still('room-tv-unit-black'), photo('tv-unit-black'), photo('tv-unit-black-open')],
+    photos: [still('room-tv-unit-black'), studio('tv-unit-black'), studio('tv-unit-black-open')],
     featured: true,
     video: { src: film('tv-unit-black', '').src },
   },
@@ -106,7 +108,7 @@ export const products: Product[] = [
     },
     finish: { en: 'White and wood look', am: 'ነጭና የእንጨት መልክ' },
     otherNames: 'closet cupboard makeup vanity ቁምሳጥን',
-    photos: [photo('wardrobe-dressing-table'), photo('wardrobe-dressing-table-open'), still('room-wardrobe-dressing-table')],
+    photos: [studio('wardrobe-dressing-table'), studio('wardrobe-dressing-table-open'), still('room-wardrobe-dressing-table')],
     featured: true,
     video: { src: film('wardrobe-dressing-table', '').src },
   },
@@ -122,7 +124,7 @@ export const products: Product[] = [
     },
     finish: { en: 'White, with a mustard headboard', am: 'ነጭ፣ ሰናፍጭ ቀለም ራስጌ' },
     otherNames: 'kids child single bed የልጆች አልጋ ሕፃናት',
-    photos: [photo('bed-side'), photo('bed-front'), still('room-bed')],
+    photos: [studio('bed-side'), studio('bed-front'), still('room-bed')],
     featured: true,
     video: { src: film('bed-single', '').src },
   },
@@ -138,7 +140,7 @@ export const products: Product[] = [
     },
     finish: { en: 'Warm brown', am: 'ሞቅ ያለ ቡናማ' },
     otherNames: 'doors',
-    photos: [photo('door-wood'), photo('door-wood-open'), still('room-door-wood', 1750), still('room-door-wood-grain')],
+    photos: [studio('door-wood'), studio('door-wood-open'), still('room-door-wood', 1750), still('room-door-wood-grain')],
     featured: true,
     video: { src: film('door-wood', '').src },
   },
@@ -154,7 +156,7 @@ export const products: Product[] = [
     },
     finish: { en: 'White and wood look', am: 'ነጭና የእንጨት መልክ' },
     otherNames: 'kitchen cabinet ኪችን ካቢኔት ወጥ ቤት',
-    photos: [still('room-kitchen-white-wood-whole'), photo('kitchen-white-wood'), still('room-kitchen-white-wood'), photo('kitchen-white-wood-drawers')],
+    photos: [still('room-kitchen-white-wood-whole'), photo('kitchen-white-wood'), still('room-kitchen-white-wood'), studio('kitchen-white-wood-drawers')],
     video: { src: film('kitchen-white-wood', '').src },
   },
   {
@@ -169,7 +171,7 @@ export const products: Product[] = [
     },
     finish: { en: 'Glossy white', am: 'የሚያብረቀርቅ ነጭ' },
     otherNames: 'closet cupboard ቁምሳጥን',
-    photos: [photo('wardrobe-sliding'), still('room-wardrobe-sliding-bed'), photo('wardrobe-sliding-drawers'), photo('room-wardrobe-sliding', 1008, 1260)],
+    photos: [studio('wardrobe-sliding'), still('room-wardrobe-sliding-bed'), studio('wardrobe-sliding-drawers'), photo('room-wardrobe-sliding', 1008, 1260)],
     video: { src: film('wardrobe-sliding', '').src },
   },
   {
@@ -199,7 +201,7 @@ export const products: Product[] = [
     },
     finish: { en: 'Cream and white', am: 'ክሬምና ነጭ' },
     otherNames: 'tv unit stand television ቴሌቪዥን',
-    photos: [photo('tv-wall-cream'), still('room-tv-wall-cream')],
+    photos: [studio('tv-wall-cream'), still('room-tv-wall-cream')],
     video: { src: film('tv-wall-cream', '').src },
   },
   {
@@ -214,7 +216,7 @@ export const products: Product[] = [
     },
     finish: { en: 'Glossy cream', am: 'የሚያብረቀርቅ ክሬም' },
     otherNames: 'closet cupboard ቁምሳጥን',
-    photos: [photo('wardrobe-cream-open'), photo('wardrobe-cream')],
+    photos: [studio('wardrobe-cream-open'), studio('wardrobe-cream')],
     video: { src: film('wardrobe-cream', '').src },
   },
   {
@@ -258,7 +260,7 @@ export const products: Product[] = [
     },
     finish: { en: 'White, with black edges', am: 'ነጭ፣ ጥቁር ጠርዝ ያለው' },
     otherNames: 'shoe rack wardrobe closet ጫማ ቁምሳጥን',
-    photos: [photo('wardrobe-shelves'), still('room-wardrobe-shelves')],
+    photos: [studio('wardrobe-shelves'), still('room-wardrobe-shelves')],
     video: { src: film('wardrobe-shelves', '').src },
   },
   {
@@ -273,7 +275,7 @@ export const products: Product[] = [
     },
     finish: { en: 'White', am: 'ነጭ' },
     otherNames: 'doors',
-    photos: [photo('door-white'), still('room-door-white', 1500)],
+    photos: [studio('door-white'), still('room-door-white', 1500)],
     video: { src: film('door-white', '').src },
   },
 ]

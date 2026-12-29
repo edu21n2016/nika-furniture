@@ -20,6 +20,7 @@ export function photoOf(env: Env, row: Row, name: string): Photo | undefined {
     src: address(env, row[`${name}_key`]),
     ...(row[`${name}_key_sm`] && { srcSm: address(env, row[`${name}_key_sm`]) }),
     ...(row[`${name}_width`] && row[`${name}_height`] && { width: row[`${name}_width`], height: row[`${name}_height`] }),
+    ...(row[`${name}_plain`] && { plain: true }),
   }
 }
 

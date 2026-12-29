@@ -38,3 +38,6 @@ export const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
 /** Whether all of them are stored photos. */
 export const arePhotos = async (env: Env, ids: unknown[]) =>
   ids.every(isId) && (await env.DB.prepare("SELECT count(*) AS count FROM files WHERE type = 'photo' AND id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).first<number>('count')) === new Set(ids).size
+
+/** For the end of an UPDATE: nobody changed these columns since `old` was read. `first` is the number of its first `?`. */
+export const unchanged = (columns: string[], first: number) => columns.map((column, index) => `${column} IS ?${first + index}`).join(' AND ')

@@ -76,18 +76,20 @@ orders.post(
     const photo = file && typeof file !== 'string' && file.size ? new Uint8Array(await file.arrayBuffer()) : null
     const kind = photo && photoType(photo)
     if (photo && !kind) return c.json({ error: 'photo' }, 400)
-    if (!message && !room && !product && !photo) return c.json({ error: 'message' }, 400)
+    // What the customer chose may be hidden or deleted by now, when the order waited on their phone. The shop still gets it, with the name from the address.
+    const gone = [!product && text('productSlug'), !room && text('room')].filter((slug): slug is string => Boolean(slug) && /^[a-z0-9-]{1,80}$/.test(slug || ''))
+    if (!message && !room && !product && !photo && !gone.length) return c.json({ error: 'message' }, 400)
 
     // The order matters more than its photo: when the photo cannot be stored, the shop still gets the rest.
     let photoKey: string | null = null
-    let note = ''
+    const notes = gone.length ? [`ደንበኛው የጠየቀው፦ ${gone.join(', ')} (አሁን በድረ-ገጹ ላይ የለም)። Asked for: ${gone.join(', ')} (not on the website now).`] : []
     if (photo && kind) {
       try {
         if (await hasRoomForOrder(c.env, photo.length)) photoKey = await keepOrderPhoto(c.env, photo, kind)
       } catch (error) {
         console.error('order photo was not stored', error)
       }
-      if (!photoKey) note = 'ደንበኛው ፎቶ ልኮ ነበር፤ ግን አልተቀመጠም። The customer sent a photo, but it could not be saved.'
+      if (!photoKey) notes.push('ደንበኛው ፎቶ ልኮ ነበር፤ ግን አልተቀመጠም። The customer sent a photo, but it could not be saved.')
     }
 
     let isNew: boolean
@@ -96,7 +98,7 @@ orders.post(
         `INSERT INTO inquiries (name, phone, room, product, size, message, photo_key, photo_bytes, lang, note, client_id, written_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (client_id) DO NOTHING RETURNING id`,
       )
-        .bind(name, phone, room, product, size || null, message, photoKey, photoKey ? photo!.length : 0, text('lang') === 'am' ? 'am' : 'en', note, clientId, writtenAt(text('written_at')))
+        .bind(name, phone, room, product, size || null, message, photoKey, photoKey ? photo!.length : 0, text('lang') === 'am' ? 'am' : 'en', notes.join('\n'), clientId, writtenAt(text('written_at')))
         .first()
       isNew = saved !== null
     } catch (error) {

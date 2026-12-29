@@ -2,7 +2,7 @@
 import { Hono } from 'hono'
 import type { HomeRoom, RoomLine } from '../src/admin/types'
 import { HOME_ROOMS } from '../src/lib/homePlaces'
-import { arePhotos, isId, no, sent, textColumns, type Setup } from './adminInput'
+import { arePhotos, isId, no, sent, textColumns, unchanged, type Setup } from './adminInput'
 import type { Env } from './index'
 import { newSlug, photoOf, storedPhoto, textOf, type Row } from './shapes'
 import { file, forget, HAS_PIECES } from './site'
@@ -92,13 +92,14 @@ rooms.put('/:id{[0-9]+}', async (c) => {
   if (!old) return no(c, 'gone', 404)
   if (input.seen !== JSON.stringify(roomOf(c.env, old))) return no(c, 'changed', 409)
   const { name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id } = checked as typeof checked & Record<string, string>
-  // The part to keep in view belongs to the old photo.
+  const columns = ['name_en', 'name_am', 'tagline_en', 'tagline_am', 'cover_id', 'top_id', 'tv_id']
+  // The part to keep in view belongs to the old photo. It looks once more while writing, for two people who save at the same moment.
   const { meta } = await c.env.DB.prepare(
-    `UPDATE rooms SET name_en = ?2, name_am = ?3, tagline_en = ?4, tagline_am = ?5, cover_id = ?6, top_focus = CASE WHEN top_id IS ?7 THEN top_focus END, top_id = ?7, tv_id = ?8 WHERE id = ?1 AND NOT ${SAME}`,
+    `UPDATE rooms SET name_en = ?2, name_am = ?3, tagline_en = ?4, tagline_am = ?5, cover_id = ?6, top_focus = CASE WHEN top_id IS ?7 THEN top_focus END, top_id = ?7, tv_id = ?8 WHERE id = ?1 AND NOT ${SAME} AND ${unchanged(columns, 9)}`,
   )
-    .bind(id, name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id)
+    .bind(id, name_en, name_am, tagline_en, tagline_am, cover_id, top_id, tv_id, ...columns.map((column) => old[column]))
     .run()
-  if (!meta.changes) return no(c, 'same', 409)
+  if (!meta.changes) return no(c, (await c.env.DB.prepare(`SELECT ${SAME} AS same`).bind(id, name_en, name_am).first('same')) ? 'same' : 'changed', 409)
   await forget(c)
   return c.json({ ok: true })
 })

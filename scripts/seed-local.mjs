@@ -30,7 +30,7 @@ const idOf = (table, column, text) => (text ? new Sql(`(SELECT id FROM ${table} 
 
 const photo = (item) => {
   if (!item) return null
-  insert('files', { key: item.src, key_sm: item.srcSm, type: 'photo', width: item.width, height: item.height })
+  insert('files', { key: item.src, key_sm: item.srcSm, type: 'photo', width: item.width, height: item.height, plain: item.plain ?? false })
   return idOf('files', 'key', item.src)
 }
 const film = (src, width, height) => {
@@ -101,7 +101,7 @@ insert('settings', {
   ...both('open_label', site.openTimes.fromLabel),
 })
 
-const file = join(root, '.wrangler', 'seed.sql')
+const file = join(process.argv[2] ?? join(root, '.wrangler'), 'seed.sql')
 mkdirSync(dirname(file), { recursive: true })
 writeFileSync(file, lines.join('\n'))
 const wrangler = (...args) => execFileSync(join(root, 'node_modules/.bin/wrangler'), args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, CI: '1' } })

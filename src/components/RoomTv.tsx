@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Product, Room } from '../data/types'
 import { useLanguage } from '../i18n'
+import { useMedia } from '../hooks/useMedia'
 import { HOME_ROOMS } from '../lib/homePlaces'
 import { HoverDetails } from './HoverDetails'
 import { Img } from './Img'
@@ -21,17 +22,22 @@ const SCREEN = 'grid w-full shrink-0 snap-start grid-cols-2 gap-1.5 p-1.5 sm:h-f
 
 function RoomTile({ room, products, place, tall }: { room: Room; products: Product[]; place: string; tall: boolean }) {
   const { t, pick } = useLanguage()
+  const phone = useMedia('(max-width: 639px)')
+  const upright = useMedia('(min-width: 640px) and (orientation: portrait)')
   const own = tall ? undefined : room.top
+  // A wide photo would be cut to a slice in a half place on a phone.
+  const half = phone && !place.startsWith('col-span-2')
+  const wide = tall || half ? undefined : room.tv
   return (
     <Link to={`/showroom?room=${room.slug}`} className={`group relative block min-w-0 rounded-[10px] hover:z-10 focus-visible:z-10 ${place}`}>
       <div className="media-frame pop-out h-36 rounded-[10px] sm:h-full">
-        <Img photo={(tall ? undefined : (room.tv ?? own?.photo)) ?? room.cover} focus={room.tv ? undefined : own?.focus} alt="" sizes={place.includes('sm:col-span-2') ? '(min-width: 640px) 60vw, 50vw' : '(min-width: 640px) 34vw, 100vw'} className="absolute inset-0" />
+        <Img photo={wide ?? (half ? undefined : own?.photo) ?? room.cover} whole={upright && wide?.plain} focus={wide || half ? undefined : own?.focus} alt="" sizes={place.includes('sm:col-span-2') ? '(min-width: 640px) 60vw, 50vw' : '(min-width: 640px) 34vw, 100vw'} className="absolute inset-0" />
         <span aria-hidden="true" className="tv-off" />
         <HoverDetails action={t.footer.explore} className="pb-[4.5rem]">
           <p className="max-w-sm font-semibold leading-snug lg:text-lg">{pick(room.tagline)}</p>
         </HoverDetails>
         <div className="tv-label">
-          <h3 className="h-title text-sm sm:text-lg ">{pick(room.name)}</h3>
+          <h3 className="h-title text-sm sm:text-lg flat:!text-sm">{pick(room.name)}</h3>
           <p className="whitespace-nowrap text-[13px] text-white/90 sm:text-sm">{t.common.pieces(products.filter((product) => product.room === room.slug).length)}</p>
         </div>
       </div>
@@ -83,8 +89,14 @@ export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[]
     const box = slider.current
     if (box) setAt(Math.round(box.scrollLeft / box.clientWidth))
   }
-  const slide = (step: number) => {
+  const slide = (step: number, byKeyboard: boolean) => {
     const box = slider.current
+    // The arrow may be gone on the next screen, so the keyboard goes on with the first room there.
+    if (byKeyboard) {
+      const screen = box?.children[at + step]
+      const link = screen?.matches('a') ? screen : screen?.querySelector('a')
+      ;(link as HTMLElement | null | undefined)?.focus({ preventScroll: true })
+    }
     box?.scrollTo({ left: (at + step) * box.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
@@ -133,10 +145,10 @@ export function RoomTv({ rooms, products }: { rooms: Room[]; products: Product[]
           </div>
           {screens.length > 1 && (
             <>
-              <button type="button" onClick={() => slide(-1)} aria-label={t.common.previous} className={`tv-arrow left-0 -translate-x-1/4 sm:-translate-x-1/3 ${at === 0 ? 'tv-arrow-off' : ''}`}>
+              <button type="button" onClick={(event) => slide(-1, event.detail === 0)} aria-label={t.common.previous} className={`tv-arrow left-0 -translate-x-1/4 sm:-translate-x-1/3 ${at === 0 ? 'tv-arrow-off' : ''}`}>
                 <ChevronLeft size={24} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => slide(1)} aria-label={t.common.next} className={`tv-arrow right-0 translate-x-1/4 sm:translate-x-1/3 ${at === screens.length - 1 ? 'tv-arrow-off' : ''}`}>
+              <button type="button" onClick={(event) => slide(1, event.detail === 0)} aria-label={t.common.next} className={`tv-arrow right-0 translate-x-1/4 sm:translate-x-1/3 ${at === screens.length - 1 ? 'tv-arrow-off' : ''}`}>
                 <ChevronRight size={24} aria-hidden="true" />
               </button>
             </>

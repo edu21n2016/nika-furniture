@@ -1,6 +1,24 @@
-export type SmallPhoto = { blob: Blob; width: number; height: number }
+export type SmallPhoto = { blob: Blob; width: number; height: number; plain: boolean }
 
 const toBlob = (canvas: HTMLCanvasElement, type: string) => new Promise<Blob | null>((done) => canvas.toBlob(done, type, 0.82))
+
+/** True when both long edges are one calm colour without steps: furniture on a plain background. The site can then let the background run on. */
+function hasPlainEdges(photo: HTMLCanvasElement) {
+  const size = 100
+  const small = document.createElement('canvas')
+  small.width = small.height = size
+  const paper = small.getContext('2d', { willReadFrequently: true })
+  if (!paper) return false
+  paper.imageSmoothingQuality = 'high'
+  paper.drawImage(photo, 0, 0, size, size)
+  const { data } = paper.getImageData(0, 0, size, size)
+  const tall = photo.width < photo.height
+  return [0, size - 1].every((edge) => {
+    const at = (step: number) => 4 * (tall ? step * size + edge : edge * size + step)
+    for (let step = 1; step < size; step += 1) for (let colour = 0; colour < 3; colour += 1) if (Math.abs(data[at(step) + colour] - data[at(step - 1) + colour]) > 8) return false
+    return true
+  })
+}
 
 async function draw(image: HTMLImageElement, most: number): Promise<SmallPhoto> {
   const scale = Math.min(1, most / Math.max(image.naturalWidth, image.naturalHeight))
@@ -18,7 +36,7 @@ async function draw(image: HTMLImageElement, most: number): Promise<SmallPhoto> 
   let blob = await toBlob(canvas, 'image/webp')
   if (blob?.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg')
   if (!blob) throw new Error('photo could not be made')
-  return { blob, width: canvas.width, height: canvas.height }
+  return { blob, width: canvas.width, height: canvas.height, plain: hasPlainEdges(canvas) }
 }
 
 /**

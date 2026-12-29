@@ -96,14 +96,14 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
           </Link>
           {side.map((product, index) => (
             <div key={product.slug} className={`${SIDE_PLACES[side.length][index]} ${lastAlone(index) ? 'max-lg:col-span-2' : ''}`}>
-              <ProductCard product={product} room={roomOf(product)} fill shape={lastAlone(index) ? 'aspect-[4/3]' : undefined} sizes="(min-width: 1024px) 30vw, 50vw" />
+              <ProductCard product={product} room={roomOf(product)} fill whole="plain" shape={lastAlone(index) ? 'aspect-[4/3]' : undefined} sizes="(min-width: 1024px) 30vw, 50vw" />
             </div>
           ))}
           {below.length > 0 && (
             <div className="contents lg:col-span-3 lg:row-start-3 lg:mt-4 lg:flex lg:gap-8">
               {below.map((product, index) => (
                 <div key={product.slug} className={`min-w-0 lg:flex-1 ${lastAlone(sideCount + index) ? 'max-lg:col-span-2' : ''}`}>
-                  <ProductCard product={product} room={roomOf(product)} shape={`${lastAlone(sideCount + index) ? 'aspect-[4/3]' : 'aspect-[4/5]'} lg:aspect-auto lg:h-[22rem]`} sizes="(min-width: 1024px) 33vw, 50vw" />
+                  <ProductCard product={product} room={roomOf(product)} whole="plain" shape={`${lastAlone(sideCount + index) ? 'aspect-[4/3]' : 'aspect-[4/5]'} lg:aspect-auto lg:h-[22rem]`} sizes="(min-width: 1024px) 33vw, 50vw" />
                 </div>
               ))}
             </div>

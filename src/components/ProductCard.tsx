@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Product, Room } from '../data/types'
 import { useLanguage } from '../i18n'
+import { ratioOf } from '../lib/photoRows'
 import { Img } from './Img'
 import { PhotoCaption } from './PhotoCaption'
 import { Price } from './Price'
@@ -17,16 +18,18 @@ type Props = {
   ratio?: number
   /** On wide screens, stretch the photo so the card fills the height of its place. */
   fill?: boolean
+  /** The place is wide: show a tall photo whole instead of cut. `plain`: only furniture on a plain background, because a photo of a room fills the place better. */
+  whole?: 'plain' | 'any'
 }
 
-export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', shape = 'aspect-[4/5]', ratio, fill = false }: Props) {
+export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', shape = 'aspect-[4/5]', ratio, fill = false, whole }: Props) {
   const { pick } = useLanguage()
   const name = pick(product.name)
   return (
     <Link to={`/showroom/${product.slug}`} className={`group block ${fill ? 'lg:flex lg:h-full lg:flex-col' : ''}`}>
       <div className={`relative ${fill ? 'lg:flex lg:flex-1' : ''}`}>
         <div className={`media-frame media-zoom ${shape} ${fill ? 'lg:aspect-auto lg:flex-1' : ''}`} style={ratio ? { aspectRatio: ratio } : undefined}>
-          <Img photo={product.photos[0]} alt={name} sizes={sizes} className={`object-[50%_35%] ${fill ? 'lg:absolute lg:inset-0' : ''}`} />
+          <Img photo={product.photos[0]} whole={ratioOf(product.photos[0]) < 1 && (whole === 'any' || (whole === 'plain' && product.photos[0].plain))} alt={name} sizes={sizes} className={`object-[50%_35%] ${fill ? 'lg:absolute lg:inset-0' : ''}`} />
           <ProductDetails product={product} />
           <ProductBadges product={product} />
         </div>

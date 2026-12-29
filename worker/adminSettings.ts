@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import type { ShopInput } from '../src/admin/types'
 import { hoursInWords } from '../src/lib/openHours'
 import { dialNumber } from '../src/lib/phone'
-import { no, sent, textColumns, type Setup } from './adminInput'
+import { no, sent, textColumns, unchanged, type Setup } from './adminInput'
 import type { Env } from './index'
 import { textOf, type Row } from './shapes'
 import { forget } from './site'
@@ -68,6 +68,7 @@ settings.put('/', async (c) => {
   const { days, from, to } = input
   const isTime = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 24 && Number.isInteger(value * 4)
   if (!Array.isArray(days) || !days.length || new Set(days).size !== days.length || !days.every((day) => Number.isInteger(day) && day >= 0 && day <= 6) || !isTime(from) || !isTime(to) || from >= to) return no(c, 'hours')
+  const old = await c.env.DB.prepare('SELECT * FROM settings WHERE id = 1').first<Row>()
   if (input.seen !== JSON.stringify(await readShop(c.env))) return no(c, 'changed', 409)
   const { hours, fromLabel } = hoursInWords({ days, from, to })
 
@@ -89,9 +90,11 @@ settings.put('/', async (c) => {
     open_label_am: fromLabel.am,
   }
   const names = Object.keys(columns)
-  await c.env.DB.prepare(`INSERT INTO settings (id, ${names.join(', ')}) VALUES (1, ${names.map(() => '?').join(', ')}) ON CONFLICT (id) DO UPDATE SET ${names.map((name) => `${name} = excluded.${name}`).join(', ')}`)
-    .bind(...Object.values(columns))
+  // It looks once more while writing, for two people who save at the same moment.
+  const { meta } = await c.env.DB.prepare(`INSERT INTO settings (id, ${names.join(', ')}) VALUES (1, ${names.map((_, index) => `?${index + 1}`).join(', ')}) ON CONFLICT (id) DO UPDATE SET ${names.map((name) => `${name} = excluded.${name}`).join(', ')} WHERE ${unchanged(names.map((name) => `settings.${name}`), names.length + 1)}`)
+    .bind(...Object.values(columns), ...names.map((name) => old?.[name] ?? null))
     .run()
+  if (!meta.changes) return no(c, 'changed', 409)
   await forget(c)
   return c.json({ ok: true })
 })
