@@ -46,7 +46,7 @@ export function About() {
       <section className="on-mist overflow-x-clip py-14 lg:py-[70px]">
         <div className="container-site grid lg:grid-cols-[minmax(0,4.4fr)_minmax(0,7.6fr)]">
           <div className="media-frame aspect-[4/3] md:aspect-[2/1] lg:aspect-auto lg:min-h-[30rem]">
-            <Img photo={brandMedia.aboutMain} alt="" sizes="(min-width: 1024px) 42vw, 100vw" className="object-[88%_50%] lg:absolute lg:inset-0" />
+            <Img photo={brandMedia.aboutMain} alt="" sizes="(min-width: 1024px) 42vw, 100vw" className="object-[50%_35%] lg:absolute lg:inset-0" />
           </div>
           <div ref={boardsRef} className="relative -mt-8 grid content-center gap-3 pl-4 sm:pl-10 lg:-ml-14 lg:mt-0 lg:gap-5 lg:py-10 lg:pl-0">
             <h2 className="sr-only">{t.about.valuesTitle}</h2>

@@ -154,7 +154,7 @@ export const products: Product[] = [
     },
     finish: { en: 'White and wood look', am: 'ነጭና የእንጨት መልክ' },
     otherNames: 'kitchen cabinet ኪችን ካቢኔት ወጥ ቤት',
-    photos: [photo('kitchen-white-wood'), still('room-kitchen-white-wood'), photo('kitchen-white-wood-drawers')],
+    photos: [still('room-kitchen-white-wood-whole'), photo('kitchen-white-wood'), still('room-kitchen-white-wood'), photo('kitchen-white-wood-drawers')],
     video: { src: film('kitchen-white-wood', '').src },
   },
   {

@@ -35,12 +35,12 @@ export function PieceRows({ products, rooms, limit }: Props) {
             {row.map((product) => {
               const own = ratio(product)
               return (
-                <div key={product.slug} className="min-w-0" style={{ flex: `${own} 1 0%`, maxWidth: narrow ? `calc(64vh * ${own} * 1.4)` : undefined }}>
+                <div key={product.slug} className="min-w-0" style={{ flex: `${own / Math.min(1, sum)} 1 0%`, maxWidth: narrow ? `calc(64vh * ${own} * 1.4)` : undefined }}>
                   <ProductCard
                     product={product}
                     room={rooms?.find((room) => room.slug === product.room)}
                     shape="lg:max-h-[64vh] lg:min-h-64 w-full"
-                    ratio={row.length === 1 ? Math.max(0.9, own) : own}
+                    ratio={own}
                     sizes={`${Math.ceil((own / sum) * 100)}vw`}
                   />
                 </div>

@@ -21,11 +21,11 @@ import { useOpenNow } from '../hooks/useOpenNow'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSite } from '../hooks/useSite'
 import { mapLink } from '../lib/contact'
-import { HOME_ROOMS, homePieces } from '../lib/homePlaces'
+import { homePieces } from '../lib/homePlaces'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
-/** The first rooms on one television, always the same number. The others are in the Showroom. */
+/** The rooms on one television. */
 function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
   const { t } = useLanguage()
   if (!rooms.length) return null
@@ -36,7 +36,7 @@ function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
           <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.home.roomsTitle}</h2>
           <p className="lead mx-auto mt-4 max-w-2xl">{t.showroom.lead}</p>
         </div>
-        <RoomTv rooms={rooms.slice(0, HOME_ROOMS)} products={products} />
+        <RoomTv rooms={rooms} products={products} />
       </div>
     </section>
   )

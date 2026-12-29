@@ -11,6 +11,6 @@ export const brandPhoto = (name: string): Photo => ({
 
 export const brandMedia = {
   showroom: { ...brandPhoto('work/hero-kitchen'), width: 1080, height: 1920 },
-  aboutTop: { ...brandPhoto('work/hero-living'), width: 1080, height: 1920 },
-  aboutMain: brandPhoto('dovetail-joinery'),
+  aboutTop: { ...brandPhoto('work/about-kitchen'), width: 1080, height: 810 },
+  aboutMain: { ...brandPhoto('work/about-workshop'), width: 1080, height: 1090 },
 }

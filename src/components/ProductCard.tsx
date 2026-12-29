@@ -26,7 +26,7 @@ export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, 
     <Link to={`/showroom/${product.slug}`} className={`group block ${fill ? 'lg:flex lg:h-full lg:flex-col' : ''}`}>
       <div className={`relative ${fill ? 'lg:flex lg:flex-1' : ''}`}>
         <div className={`media-frame media-zoom ${shape} ${fill ? 'lg:aspect-auto lg:flex-1' : ''}`} style={ratio ? { aspectRatio: ratio } : undefined}>
-          <Img photo={product.photos[0]} alt={name} sizes={sizes} className={fill ? 'lg:absolute lg:inset-0' : ''} />
+          <Img photo={product.photos[0]} alt={name} sizes={sizes} className={`object-[50%_35%] ${fill ? 'lg:absolute lg:inset-0' : ''}`} />
           <ProductDetails product={product} />
           <ProductBadges product={product} />
         </div>

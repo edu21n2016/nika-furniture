@@ -260,6 +260,16 @@
     background-size: 190% 190%, 210% 210%, 170% 170%, auto;
     animation: tv-water 16s ease-in-out infinite alternate;
   }
+  .tv-slider { @apply flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain sm:h-full; border-radius: inherit; scrollbar-width: none; }
+  .tv-slider::-webkit-scrollbar { display: none; }
+  /* To the next rooms: half on the edge of the television, so no photo is covered. */
+  .tv-arrow {
+    @apply absolute top-1/2 z-20 -mt-6 grid h-12 w-12 place-items-center rounded-full bg-brand text-white transition-[opacity,background-color,color] duration-300 hover:bg-white hover:text-brand;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 8px 18px -4px rgba(12, 8, 5, .7);
+  }
+  .tv-arrow-off { @apply invisible opacity-0; }
+  /* The words of a room that has a screen for itself. */
+  .tv-words { @apply flex min-w-0 flex-col justify-center rounded-[10px] px-4 text-white max-sm:h-36 sm:p-6 lg:p-10; background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .62)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto; text-shadow: 0 1px 2px rgba(20, 8, 2, .7); }
   .tv-off { @apply pointer-events-none absolute inset-0; background: #06090b; opacity: 0; }
   /* The room's name on a small clear piece of glass, so the photo stays in view. */
   .tv-label {
@@ -330,7 +340,7 @@
   /* About: the photo at the top fades out towards the words: downwards on phones, to the left on wide screens. */
   .maker { @apply relative; }
   .maker-photo { @apply relative overflow-hidden; border-top-right-radius: var(--arch); -webkit-mask-image: linear-gradient(#000 52%, transparent 96%); mask-image: linear-gradient(#000 52%, transparent 96%); }
-  .maker-photo img { @apply aspect-[4/3] w-full object-cover object-[50%_60%] sm:aspect-[2/1]; }
+  .maker-photo img { @apply aspect-[4/3] w-full object-cover object-[50%_15%] sm:aspect-[2/1]; }
   /* Late sun on the bright window, so the round corner stands out from a white page. */
   .maker-photo::after { content: ''; @apply pointer-events-none absolute inset-0; background: radial-gradient(ellipse 75% 95% at 100% 0, rgba(222, 158, 88, .75), rgba(240, 200, 150, .35) 55%, transparent); mix-blend-mode: multiply; }
   .dark .maker-photo img { filter: brightness(.86); }

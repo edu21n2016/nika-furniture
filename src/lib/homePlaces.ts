@@ -3,7 +3,7 @@ import type { Product } from '../data/types'
 /** Pieces on the home page. Always the same number, so its design stays as it is; all the others are in the Showroom. */
 export const HOME_PLACES = 5
 
-/** Rooms on the TV of the home page: the first ones in the shop's order. The others are in the Showroom. */
+/** Rooms on one screen of the home page's TV, in the shop's order. The others are on its next screens. */
 export const HOME_ROOMS = 4
 
 /** The pieces the shop chose. When there are fewer than places, the newest others fill them. The server does the same (ON_HOME in worker/homePlaces.ts). */
