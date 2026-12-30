@@ -11,10 +11,12 @@
 //
 // Orders are sent by outbox.ts, which keeps them when the internet fails.
 //
-// `npm run dev` without VITE_API_URL shows the sample content of mock.ts instead. A built site never does.
+// `npm run dev` without VITE_API_URL shows the sample content of mock.ts instead. A built site does so only
+// with VITE_SAMPLE=yes, which vercel.json sets because Vercel has no database.
 import type { HeroSlide, Product, Room, SiteSettings, Video, VideoKind } from './types'
 
-const API_URL = import.meta.env.DEV ? (import.meta.env.VITE_API_URL as string | undefined) : '/api'
+const withoutWorker = import.meta.env.DEV || import.meta.env.VITE_SAMPLE === 'yes'
+const API_URL = withoutWorker ? (import.meta.env.VITE_API_URL as string | undefined) : '/api'
 /** Loaded only when it is used, so visitors never download it. */
 const sample = () => import('./mock')
 
