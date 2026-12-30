@@ -17,9 +17,21 @@ const PAGES: Record<string, string> = { Showroom: '^/showroom/?$', Product: '^/s
  */
 const firstLook = (): Plugin => ({
   name: 'first-look',
+  /** For search engines and AI helpers. A page address outside these files would answer with the website itself, which they cannot read. */
+  generateBundle() {
+    const site = process.env.VITE_SITE_URL ?? ''
+    const pages = { '': en.meta.home, showroom: en.meta.showroom, videos: en.meta.videos, about: en.meta.about, contact: en.meta.contact }
+    const urls = Object.keys(pages).map((page) => `${site}/${page}`)
+    const file = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source })
+    file('robots.txt', `User-agent: *\nDisallow: /admin\nDisallow: /api/admin\n\nSitemap: ${site}/sitemap.xml\n`)
+    file('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`)
+    file('llms.txt', `# ANIKA Furniture & Wood Work\n\n> ${en.meta.description}\n\nThe website is in English and Amharic (add ?lang=am to an address).\n\n## Pages\n\n${Object.values(pages).map((name, index) => `- [${name}](${urls[index]})`).join('\n')}\n`)
+  },
   transformIndexHtml: {
     order: 'post',
     handler(html, { bundle = {} }) {
+      const font = Object.keys(bundle).find((name) => /archivo-.*woff2$/.test(name))
+      if (font) html = html.replace('</title>', `</title>\n    <link rel="preload" as="font" type="font/woff2" href="/${font}" crossorigin />`)
       const word = (from: object, path: string) => {
         const text = path.split('.').reduce<unknown>((part, key) => (part as Record<string, unknown>)?.[key], from)
         if (typeof text !== 'string') throw new Error(`index.html asks for "${path}", which is not in src/i18n`)

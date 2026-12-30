@@ -25,7 +25,7 @@ export default {
         // Language button only; see the @font-face in index.css.
         label: ['"Archivo Variable"', '"Amharic Label"', 'sans-serif'],
         // Latin first; Ethiopic glyphs fall through to Noto automatically.
-        sans: ['"Archivo Variable"', '"Noto Sans Ethiopic Variable"', 'system-ui', 'sans-serif'],
+        sans: ['"Archivo Variable"', '"Noto Sans Ethiopic Variable"', '"Archivo Stand-in"', 'system-ui', 'sans-serif'],
       },
       maxWidth: { site: '1720px' },
       // Corners are square like the logo, softened just enough to look clean on screen.

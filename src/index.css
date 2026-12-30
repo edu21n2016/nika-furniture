@@ -5,6 +5,9 @@
 /* The site's fonts, cut down to the letters it uses (a third of the size). The Amharic one is downloaded only when Amharic is on the page. */
 @font-face { font-family: 'Archivo Variable'; src: url('./fonts/archivo.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: 'Noto Sans Ethiopic Variable'; src: url('./fonts/ethiopic.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+1200-1357, U+135D-137C; }
+/* Until Archivo is there: a font every computer has, made as wide and as high, so the words do not move when it arrives. */
+@font-face { font-family: 'Archivo Stand-in'; src: local('Arial'), local('Liberation Sans'); font-weight: 400 600; size-adjust: 98%; ascent-override: 89.6%; descent-override: 21.4%; }
+@font-face { font-family: 'Archivo Stand-in'; src: local('Arial Bold'), local('Liberation Sans Bold'); font-weight: 700 800; size-adjust: 98%; ascent-override: 89.6%; descent-override: 21.4%; }
 /* Only the letters of the word "አማርኛ" (under 2 KB), so the language button looks right
    without English visitors downloading the full Amharic font. */
 @font-face { font-family: 'Amharic Label'; src: url('./fonts/amharic-label.woff2') format('woff2'); font-weight: 600; font-display: swap; }

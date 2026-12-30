@@ -119,6 +119,12 @@ export async function createPlayer(stage: HTMLElement, still: boolean, onBroken:
     }, FADE)
   }
 
+  // The graphics chip prepares the first film while the page stays quick.
+  const first = (films[0] = makers[FILMS[0].id](kit))
+  scene.add(first.group)
+  await renderer.compileAsync(scene, camera)
+  scene.remove(first.group)
+
   const sizes = new ResizeObserver(() => {
     renderer.setSize(stage.clientWidth, stage.clientHeight, false)
     camera.aspect = stage.clientWidth / Math.max(1, stage.clientHeight)

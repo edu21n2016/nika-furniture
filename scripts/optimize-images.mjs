@@ -35,6 +35,8 @@ mkdirSync(join(output, 'work', 'posters'), { recursive: true })
 const pictures = (folder) => readdirSync(folder).filter((file) => file.endsWith('.jpg'))
 for (const file of pictures(work)) {
   const name = file.replace('.jpg', '')
+  // Small places on phones (Img.tsx).
+  await sharp(join(work, file)).resize({ width: 400, withoutEnlargement: true }).webp({ quality: 68 }).toFile(join(output, 'work', `${name}-xs.webp`))
   await sharp(join(work, file)).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 74 }).toFile(join(output, 'work', `${name}-sm.webp`))
   await sharp(join(work, file)).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(join(output, 'work', `${name}-lg.webp`))
 }

@@ -12,8 +12,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    // Pages of pieces go through the Worker too: it adds the link preview.
-    "run_worker_first": ["/api/*", "/files/*", "/showroom/*"]
+    // Pages of pieces go through the Worker too: it adds the link preview. Files that other programs look for in /.well-known get "not found", not the website.
+    "run_worker_first": ["/api/*", "/files/*", "/showroom/*", "/.well-known/*"]
   },
   "d1_databases": [
     // database_id is only a placeholder until the real database is created on Cloudflare. Leave preview_database_id: the database on this computer is kept under it.

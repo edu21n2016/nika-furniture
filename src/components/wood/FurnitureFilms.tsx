@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { slowLine, whenCalm } from '../../lib/line'
+import { slowLine, whenResting } from '../../lib/line'
 import type { Player } from './films/player'
 import { FILMS } from './films/timing'
 import { prefersReducedMotion } from './shared'
@@ -14,8 +14,19 @@ type Props = {
   onFail: () => void
 }
 
+let fit: boolean | undefined
+/** False when the device would have to draw 3D without a graphics chip, which makes the whole page slow. */
+function canDraw3D() {
+  if (fit === undefined) {
+    const context = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+    fit = Boolean(context)
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+  return fit
+}
+
 /** Slow lines, weak phones and visitors who want no movement keep the pictures. */
-const picturesOnly = () => prefersReducedMotion() || slowLine() || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2
+export const picturesOnly = () => prefersReducedMotion() || slowLine() || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2 || !canDraw3D()
 
 /** The last picture of each film, in the same place as the film itself. The one for `block` is also in index.html. */
 function Pictures({ index, hidden }: { index: number; hidden: boolean }) {
@@ -48,7 +59,7 @@ function Pictures({ index, hidden }: { index: number; hidden: boolean }) {
 
 /**
  * Short 3D films of furniture that opens. Fills its positioned parent. A picture of each piece shows at once;
- * the 3D code is large, so it comes after everything else on the page.
+ * the 3D code is large and heavy, so it comes last, when nobody is scrolling.
  */
 export function FurnitureFilms({ index, playing, label, onReady, onFail }: Props) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -59,7 +70,6 @@ export function FurnitureFilms({ index, playing, label, onReady, onFail }: Props
   report.current = { onReady, onFail }
 
   useEffect(() => {
-    if (picturesOnly()) return undefined
     let gone = false
     let made: Player | undefined
     // The picture comes back.
@@ -69,7 +79,12 @@ export function FurnitureFilms({ index, playing, label, onReady, onFail }: Props
       setStarted(false)
       report.current.onFail()
     }
-    const cancel = whenCalm(() => {
+    const inView = () => {
+      const place = stageRef.current?.getBoundingClientRect()
+      return Boolean(place && place.bottom > 0 && !document.hidden)
+    }
+    const cancel = whenResting(() => {
+      if (picturesOnly()) return
       import('./films/player')
         .then(({ createPlayer }) => (gone || !stageRef.current ? undefined : createPlayer(stageRef.current, false, broken)))
         .then((ready) => {
@@ -80,7 +95,7 @@ export function FurnitureFilms({ index, playing, label, onReady, onFail }: Props
           report.current.onReady()
         })
         .catch(broken)
-    })
+    }, inView)
     return () => {
       gone = true
       cancel()
@@ -91,7 +106,7 @@ export function FurnitureFilms({ index, playing, label, onReady, onFail }: Props
   useEffect(() => {
     if (playing) player?.play(index)
     else player?.pause()
-    if (!player || !playing) return undefined
+    if (player === null || !playing) return undefined
     const frame = requestAnimationFrame(() => setStarted(true))
     return () => cancelAnimationFrame(frame)
   }, [player, index, playing])

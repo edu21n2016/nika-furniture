@@ -7,12 +7,14 @@ import { useLanguage } from '../i18n'
 import { Img } from './Img'
 import { DustBackground } from './wood/DustBackground'
 import { FILMS } from './wood/films/timing'
-import { FurnitureFilms } from './wood/FurnitureFilms'
+import { FurnitureFilms, picturesOnly } from './wood/FurnitureFilms'
 import { prefersReducedMotion } from './wood/shared'
 import { WoodFrame } from './wood/WoodFrame'
 
 /** How long each photo or picture stays, in ms. */
 const PHOTO_STAY = 6000
+/** The first picture waits longer, because its film is about to begin. */
+const FILM_WAIT = 14_000
 /** Longest extra time a slide waits for a mouse resting on the words, in ms. */
 const MOUSE_WAIT = 3000
 
@@ -58,7 +60,7 @@ export function HeroSlider() {
     moved.current = true
     setIndex((current) => (current + step + count) % count)
   }
-  const stay = films === 'ready' ? FILMS[index].seconds * 1000 : PHOTO_STAY
+  const stay = films === 'ready' ? FILMS[index].seconds * 1000 : films === 'loading' && !moved.current && !picturesOnly() ? FILM_WAIT : PHOTO_STAY
 
   useEffect(() => {
     if (introPlaying || prefersReducedMotion()) return undefined
