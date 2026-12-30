@@ -26,14 +26,14 @@ export const rooms: Room[] = [
   {
     slug: 'kitchen',
     name: { en: 'Kitchens', am: 'ኩሽና' },
-    tagline: { en: 'Kitchens built to fit every corner.', am: 'ለእያንዳንዱ ማዕዘን ተለክተው የተሠሩ ኩሽናዎች።' },
+    tagline: { en: 'A warm home starts in the kitchen.', am: 'የቤት ሙቀት ከኩሽና ይጀምራል።' },
     cover: still('room-kitchen-cream'),
     top: { photo: still('top-kitchen', 810), focus: '50% 60%' },
   },
   {
     slug: 'living',
     name: { en: 'Living room', am: 'ሳሎን' },
-    tagline: { en: 'TV units and walls that finish the room.', am: 'ሳሎንዎን የሚያሟሉ የቲቪ ማስቀመጫዎችና ግድግዳዎች።' },
+    tagline: { en: 'The room your guests will remember.', am: 'እንግዳ የሚያደንቀው ሳሎን።' },
     cover: still('room-tv-unit-black'),
     top: { photo: still('top-living', 600), focus: '50% 55%' },
     tv: studio('tv-living', 1600, 471),
@@ -41,7 +41,7 @@ export const rooms: Room[] = [
   {
     slug: 'bedroom',
     name: { en: 'Bedroom', am: 'መኝታ ክፍል' },
-    tagline: { en: 'Beds and wardrobes with room for everything.', am: 'ለሁሉም ነገር ቦታ ያላቸው አልጋዎችና ቁም ሳጥኖች።' },
+    tagline: { en: 'Rest well. Everything has its place.', am: 'ለእርስዎ እረፍት፣ ለዕቃዎ ቦታ።' },
     cover: still('room-bed'),
     top: { photo: still('top-bedroom', 600), focus: '50% 50%' },
     tv: studio('tv-bedroom', 1600, 840),
@@ -49,7 +49,7 @@ export const rooms: Room[] = [
   {
     slug: 'custom',
     name: { en: 'Doors & custom work', am: 'በሮችና ልዩ ትዕዛዝ' },
-    tagline: { en: 'Doors, and anything made to your size.', am: 'በሮችና በእርስዎ ልኬት የሚሠራ ማንኛውም ዕቃ።' },
+    tagline: { en: 'You imagine it. We build it.', am: 'ሐሳቡ ከእርስዎ፣ ሥራው ከእኛ።' },
     cover: still('room-door-wood', 1750),
     top: { photo: studio('top-doors', 1600, 622), focus: '50% 35%' },
     tv: studio('tv-doors', 1168, 667),
@@ -57,7 +57,7 @@ export const rooms: Room[] = [
   {
     slug: 'office',
     name: { en: 'Office & study', am: 'ቢሮና ጥናት' },
-    tagline: { en: 'Desks and shelves for work and study.', am: 'ለሥራና ለጥናት የሚሆኑ ጠረጴዛዎችና መደርደሪያዎች።' },
+    tagline: { en: 'Good work starts at a good desk.', am: 'ለመልካም ሥራ፣ ምቹ ቦታ።' },
     cover: still('room-study-desk', 1575),
     top: { photo: still('top-office', 600), focus: '50% 50%' },
   },
@@ -398,13 +398,13 @@ export const heroSlides: HeroSlide[] = [
   {
     id: 'home',
     photo: still('hero-living', 1920),
-    title: { en: 'Furniture made for your home.', am: 'ለቤትዎ የተሠሩ የቤት ዕቃዎች።' },
-    lead: { en: 'Designed and built by our own team in Addis Ababa.', am: 'በአዲስ አበባ በራሳችን ቡድን የተነደፉና የተሠሩ።' },
+    title: { en: 'Furniture made for your home.', am: 'ለቤትዎ ተብሎ የተሠራ።' },
+    lead: { en: 'Designed and built by our own team in Addis Ababa.', am: 'በአዲስ አበባ፣ በራሳችን ባለሙያዎች ተነድፎ የተሠራ።' },
   },
   {
     id: 'kitchen',
     photo: still('hero-kitchen', 1920),
-    title: { en: 'Good food starts in a good kitchen.', am: 'ጥሩ ምግብ በጥሩ ኩሽና ይጀምራል።' },
+    title: { en: 'Good food starts in a good kitchen.', am: 'ጥሩ ምግብ ከጥሩ ኩሽና ይጀምራል።' },
     lead: { en: 'Kitchens measured and built for your walls.', am: 'በግድግዳዎ ልክ ተለክተው የሚሠሩ ኩሽናዎች።' },
   },
   {
@@ -417,18 +417,18 @@ export const heroSlides: HeroSlide[] = [
     id: 'storage',
     photo: still('hero-wardrobe', 1920),
     title: { en: 'A place for everything.', am: 'ለሁሉም ነገር ቦታ አለው።' },
-    lead: { en: 'Wardrobes and cabinets that keep a home calm.', am: 'ቤትን የሚያረጋጉ ቁም ሳጥኖችና ማስቀመጫዎች።' },
+    lead: { en: 'Wardrobes and cabinets that keep a home calm.', am: 'ቤትዎን ሥርዓት የሚያስይዙ ቁም ሳጥኖችና መደርደሪያዎች።' },
   },
   {
     id: 'workshop',
     photo: brandPhoto('fluted-cabinet'),
     title: { en: 'Made slowly. Made well.', am: 'በጥንቃቄ፣ በጥራት የተሠራ።' },
-    lead: { en: 'Every line is cut and finished with care.', am: 'እያንዳንዱ መስመር በጥንቃቄ ተቆርጦ ይጠናቀቃል።' },
+    lead: { en: 'Every line is cut and finished with care.', am: 'ከመጀመሪያው ቁራጭ እስከ መጨረሻው በጥንቃቄ።' },
   },
   {
     id: 'custom',
     photo: brandPhoto('dovetail-joinery'),
-    title: { en: 'You imagine it. We build it.', am: 'እርስዎ ያስቡት፣ እኛ እንሠራዋለን።' },
+    title: { en: 'You imagine it. We build it.', am: 'ሐሳቡ ከእርስዎ፣ ሥራው ከእኛ።' },
     lead: { en: 'Bring a photo, a sketch or just an idea.', am: 'ፎቶ፣ ንድፍ ወይም ሐሳብ ብቻ ይዘው ይምጡ።' },
   },
 ]

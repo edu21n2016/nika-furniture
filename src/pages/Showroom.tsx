@@ -83,7 +83,7 @@ export function Showroom() {
     return matchesQuery([product.name, product.summary, product.material, product.finish, room?.name], query, product.otherNames)
   })
   const visible = activeRoom ? found?.filter((product) => product.room === activeRoom.slug) : found
-  usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? pick(activeRoom.tagline) : t.showroom.lead)
+  usePageMeta(activeRoom ? `${pick(activeRoom.name)} — ${t.meta.showroom}` : t.meta.showroom, activeRoom ? `${pick(activeRoom.tagline)} ${t.showroom.lead}` : t.showroom.lead)
 
   // The Search button in the header ends with #results: the search bar is ready to type at once, and the page goes to it when the pieces are there.
   useEffect(() => {
