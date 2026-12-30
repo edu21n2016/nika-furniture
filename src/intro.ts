@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLanguage } from '../../i18n'
-import { clamp, drawChip, loadImage, pixelDensity, random } from './shared'
+// The opening of the home page: wood dust blows in from every side and settles into the ANIKA logo carved in wood,
+// then the wind carries it off and the page appears. One second, once for each visitor.
+//
+// vite.config.ts writes this small file into index.html itself. So it does not wait for the site's code: it plays while
+// that is still arriving. index.html decides whether to play it (`intro-soon`): not on a slow line or without movement.
+import { clamp, drawChip, loadImage, pixelDensity, random } from './components/wood/shared'
+
+/** Filled in by vite.config.ts. */
+declare const TAGLINE: { en: string; am: string }
 
 const LOGO_RATIO = 786 / 900
 // Timeline in ms: dust gathers → the carved logo is whole → the wind takes it apart.
@@ -10,8 +16,8 @@ const RELEASE = 620
 const SWEEP = 130 // how long the wind needs to cross the logo
 const LATE = 40
 const FLIGHT = 210
-/** How long the pictures of the logo may take, in ms. */
-const PATIENCE = 250
+/** How long the visitor may see only the page colour, in ms from the first byte of the page. Later than that, the page just opens. */
+const PATIENCE = 1500
 /** Height in px of the rows the logo crumbles in. */
 const ROW = 3
 const END = RELEASE + SWEEP + LATE + FLIGHT
@@ -33,48 +39,53 @@ type Chip = {
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 const easeIn = (t: number) => t * t
 
-/** index.html decides, before anything is shown: it covers the page only when the line is fast enough. */
-const shouldPlay = () => document.documentElement.classList.contains('intro-soon')
+const root = document.documentElement
 
-function markSeen() {
-  try {
-    window.localStorage.setItem('anika-intro-seen', '1')
-  } catch {
-    // Not remembered; the intro plays again next visit.
+function opening() {
+  const tagline = root.lang === 'am' ? TAGLINE.am : TAGLINE.en
+  const cover = document.createElement('div')
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  let frame = 0
+  let over = false
+  const finish = () => {
+    if (over) return
+    over = true
+    cancelAnimationFrame(frame)
+    ENDS.forEach((name) => window.removeEventListener(name, stopEarly))
+    cover.remove()
+    document.body.style.overflow = ''
+    root.classList.remove('intro-soon', 'intro-playing')
   }
-}
+  const stopEarly = () => {
+    markSeen()
+    finish()
+  }
+  const arrived = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.responseStart ?? 0
+  const left = arrived + PATIENCE - performance.now()
+  if (!context || left <= 0) return finish()
 
-/**
- * First visit to the home page: wood dust blows in from every side and settles into
- * the ANIKA logo carved in wood, then the wind carries it off and the page appears.
- * Takes one second, once for each visitor, and never on a slow line. Any tap, key or scroll ends it.
- */
-export function WoodIntro() {
-  const { t } = useLanguage()
-  const [active, setActive] = useState(shouldPlay)
-  const [leaving, setLeaving] = useState(false)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const tagline = t.intro.tagline
-
-  useEffect(() => {
-    if (!active) return undefined
-    // Our own cover is there now.
-    document.documentElement.classList.remove('intro-soon')
-    const canvas = canvasRef.current
-    const context = canvas?.getContext('2d')
-    let frame = 0
-    let stopped = false
-    const finish = () => {
+  // The page behind must not start its own films yet.
+  root.classList.add('intro-playing')
+  const giveUp = window.setTimeout(finish, left)
+  Promise.all([loadImage('/media/wood/logo-sm.webp'), loadImage('/media/wood/grain-sm.webp'), lettersReady()])
+    .then(([logo, grain]) => {
+      if (over) return
+      window.clearTimeout(giveUp)
+      cover.setAttribute('aria-hidden', 'true')
+      cover.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgb(var(--page));transition:background .3s'
+      canvas.style.cssText = 'display:block;width:100%;height:100%'
+      cover.append(canvas)
+      document.body.append(cover)
+      document.body.style.overflow = 'hidden'
+      root.classList.remove('intro-soon')
+      ENDS.forEach((name) => window.addEventListener(name, stopEarly, { passive: true }))
       markSeen()
-      setActive(false)
-    }
-    if (!canvas || !context) {
-      finish()
-      return undefined
-    }
-    document.body.style.overflow = 'hidden'
-    document.documentElement.classList.add('intro-playing')
+      begin(context, logo, grain)
+    })
+    .catch(finish)
 
+  function begin(context: CanvasRenderingContext2D, logo: HTMLImageElement, grain: HTMLImageElement) {
     const width = window.innerWidth
     const height = window.innerHeight
     const density = pixelDensity()
@@ -160,7 +171,7 @@ export function WoodIntro() {
         frame = requestAnimationFrame(render)
         if (now > RELEASE && !faded) {
           faded = true
-          setLeaving(true)
+          cover.style.background = 'transparent'
         }
         context.setTransform(1, 0, 0, 1, 0, 0)
         context.clearRect(0, 0, canvas.width, canvas.height)
@@ -209,43 +220,23 @@ export function WoodIntro() {
       frame = requestAnimationFrame(render)
     }
 
-    // On a slow connection show the page rather than make the visitor wait for the intro.
-    const giveUp = window.setTimeout(finish, PATIENCE)
-    Promise.all([loadImage('/media/wood/logo.webp'), loadImage('/media/wood/grain.webp'), document.fonts.load(`800 ${textSize}px "Archivo Variable"`), /[\u1200-\u137f]/.test(tagline) && document.fonts.load(`800 ${textSize}px "Noto Sans Ethiopic Variable"`, tagline)])
-      .then(([logo, grain]) => {
-        if (stopped) return
-        window.clearTimeout(giveUp)
-        const { art, c } = drawArt(logo, grain)
-        play(art, makeChips(art, c))
-      })
-      .catch(() => !stopped && finish())
-
-    window.addEventListener('keydown', finish)
-    window.addEventListener('wheel', finish, { passive: true })
-    window.addEventListener('touchmove', finish, { passive: true })
-    return () => {
-      stopped = true
-      cancelAnimationFrame(frame)
-      window.clearTimeout(giveUp)
-      window.removeEventListener('keydown', finish)
-      window.removeEventListener('wheel', finish)
-      window.removeEventListener('touchmove', finish)
-      document.body.style.overflow = ''
-      document.documentElement.classList.remove('intro-playing')
-    }
-  }, [active, tagline])
-
-  if (!active) return null
-  return (
-    <div
-      aria-hidden="true"
-      onClick={() => {
-        markSeen()
-        setActive(false)
-      }}
-      className={`fixed inset-0 z-[100] transition-colors duration-300 ${leaving ? 'bg-transparent' : 'bg-page'}`}
-    >
-      <canvas ref={canvasRef} className="h-full w-full" />
-    </div>
-  )
+    const { art, c } = drawArt(logo, grain)
+    play(art, makeChips(art, c))
+  }
 }
+
+/** Any of these ends the opening. */
+const ENDS = ['click', 'keydown', 'wheel', 'touchmove']
+
+/** The site's letters for the line under the logo, or after a short moment whatever the phone has. */
+const lettersReady = () => Promise.race([document.fonts.load('800 24px "Archivo Variable"').catch(() => undefined), new Promise((done) => window.setTimeout(done, 400))])
+
+function markSeen() {
+  try {
+    window.localStorage.setItem('anika-intro-seen', '1')
+  } catch {
+    // Not remembered; the opening plays again next visit.
+  }
+}
+
+if (root.classList.contains('intro-soon')) opening()

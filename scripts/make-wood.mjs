@@ -75,4 +75,7 @@ for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
   logo[i * 4 + 3] = mask[i]
 }
 await sharp(logo, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: 65 }).toFile(join(output, 'logo.webp'))
+// Small ones for the opening (src/intro.ts), which must start at once.
+await sharp(join(output, 'logo.webp')).resize({ width: 640 }).webp({ quality: 62 }).toFile(join(output, 'logo-sm.webp'))
+await sharp(join(output, 'grain.webp')).resize({ width: 640 }).webp({ quality: 45 }).toFile(join(output, 'grain-sm.webp'))
 console.log('✓ wood grain and wood logo')

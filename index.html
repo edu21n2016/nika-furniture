@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ffffff" />
     <script>
       // Before the first paint: theme, language, and what this page needs first.
-      // Same keys as src/hooks/useTheme.ts, src/i18n/index.tsx and src/components/wood/WoodIntro.tsx.
+      // Same keys as src/hooks/useTheme.ts, src/i18n/index.tsx and src/intro.ts.
       (function () {
         var root = document.documentElement
         var home = location.pathname === '/'
@@ -32,13 +32,12 @@
         // The code of the opened page (filled in by vite.config.ts).
         var pages = '%PAGE_FILES%'
         for (var i = 0; i < pages.length; i++) if (new RegExp(pages[i][0]).test(location.pathname)) pages[i][1].forEach(function (file) { preload('script', file) })
-        // The opening plays once for each visitor, and only when the line is so fast that nobody waits for it.
+        // The opening (src/intro.ts) plays once for each visitor, while the site's code arrives. A slow line opens the page at once.
         var line = navigator.connection || {}
-        if (home && !kept('anika-intro-seen') && performance.now() < 700 && !line.saveData && !/2g|3g/.test(line.effectiveType || '') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (home && !kept('anika-intro-seen') && !line.saveData && !/2g|3g/.test(line.effectiveType || '') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           root.classList.add('intro-soon')
-          preload('image', '/media/wood/logo.webp')
-          preload('image', '/media/wood/grain.webp')
-          setTimeout(function () { root.classList.remove('intro-soon') }, 1000 - performance.now())
+          preload('image', '/media/wood/logo-sm.webp')
+          preload('image', '/media/wood/grain-sm.webp')
         }
       })()
     </script>
@@ -110,6 +109,7 @@
         document.getElementById('root').append(look)
       })()
     </script>
+    <script>/*OPENING*/</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

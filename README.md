@@ -22,6 +22,7 @@ With a database (`npm run dev`, and later online) the admin page "Shop details" 
 ## Fast on a slow line
 
 - `index.html` shows the top bar and the first picture before the code arrives. It shares its CSS classes (`.hero…`) with `HeroSlider.tsx`: change both together.
+- `src/intro.ts` is the wood dust that forms the logo: one second, once per visitor. `index.html` skips it on 2G, 3G, data saver and reduced motion, and it gives up if its two small pictures take longer than 1.5 seconds.
 - The 3D films load last. Data saver, 2G and weak phones keep the pictures in `public/media/hero/` (the last image of each film; take new ones when a film changes).
 - Each page is its own file (`PAGES` in `src/App.tsx` and in `vite.config.ts`).
 - The fonts in `src/fonts/` hold only the letters the site uses, in weights 400 to 800.

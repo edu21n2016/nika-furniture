@@ -6,7 +6,6 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { OrderNotice } from './components/OrderNotice'
 import { DustBackground } from './components/wood/DustBackground'
-import { WoodIntro } from './components/wood/WoodIntro'
 import { lookForNews } from './hooks/useApi'
 import { slowLine, whenCalm } from './lib/line'
 import { Home } from './pages/Home'
@@ -103,7 +102,6 @@ function Layout() {
     // Product pages have a fixed contact bar on phones; leave room for it under the footer.
     <div id="top" className={`relative flex min-h-svh flex-col ${pathname.startsWith('/showroom/') ? 'pb-[73px] lg:pb-0' : ''}`}>
       <DustBackground faint={pathname.startsWith('/showroom/')} />
-      <WoodIntro />
       <div className="contents" onClick={onMenuClick}>
         <Header />
       </div>

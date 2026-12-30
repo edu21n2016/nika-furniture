@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { build as bundle } from 'esbuild'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { am } from './src/i18n/am'
@@ -29,15 +30,17 @@ const firstLook = (): Plugin => ({
   },
   transformIndexHtml: {
     order: 'post',
-    handler(html, { bundle = {} }) {
-      const font = Object.keys(bundle).find((name) => /archivo-.*woff2$/.test(name))
+    async handler(html, { bundle: files = {} }) {
+      const font = Object.keys(files).find((name) => /archivo-.*woff2$/.test(name))
       if (font) html = html.replace('</title>', `</title>\n    <link rel="preload" as="font" type="font/woff2" href="/${font}" crossorigin />`)
+      const { outputFiles } = await bundle({ entryPoints: ['src/intro.ts'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2020', charset: 'utf8', define: { TAGLINE: JSON.stringify({ en: en.intro.tagline, am: am.intro.tagline }) } })
+      const opening = outputFiles[0].text
       const word = (from: object, path: string) => {
         const text = path.split('.').reduce<unknown>((part, key) => (part as Record<string, unknown>)?.[key], from)
         if (typeof text !== 'string') throw new Error(`index.html asks for "${path}", which is not in src/i18n`)
         return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
       }
-      const chunks = Object.values(bundle).filter((file) => file.type === 'chunk')
+      const chunks = Object.values(files).filter((file) => file.type === 'chunk')
       const main = chunks.find((chunk) => chunk.name === 'index' && chunk.isEntry)
       const withImports = (name: string, found = new Set<string>()) => {
         if (name === main?.fileName || found.has(name)) return found
@@ -45,14 +48,14 @@ const firstLook = (): Plugin => ({
         chunks.find((chunk) => chunk.fileName === name)?.imports.forEach((other) => withImports(other, found))
         return found
       }
-      const files = Object.entries(PAGES).flatMap(([page, address]) => {
+      const pageFiles = Object.entries(PAGES).flatMap(([page, address]) => {
         const chunk = chunks.find(({ facadeModuleId }) => facadeModuleId?.endsWith(`/src/pages/${page}.tsx`))
         return chunk ? [[address, [...withImports(chunk.fileName)].map((name) => `/${name}`)]] : []
       })
       // Without a database the furniture is a file too.
       const sample = process.env.VITE_SAMPLE === 'yes' && chunks.find(({ facadeModuleId }) => facadeModuleId?.endsWith('/src/data/mock.ts'))
-      if (sample) files.push(['^/(?!admin)', [`/${sample.fileName}`]])
-      return html.replace(/>\{\{([\w.]+)\}\}</g, (_, path) => ` data-am="${word(am, path)}">${word(en, path)}<`).replace("'%PAGE_FILES%'", JSON.stringify(files))
+      if (sample) pageFiles.push(['^/(?!admin)', [`/${sample.fileName}`]])
+      return html.replace(/>\{\{([\w.]+)\}\}</g, (_, path) => ` data-am="${word(am, path)}">${word(en, path)}<`).replace("'%PAGE_FILES%'", JSON.stringify(pageFiles)).replace('/*OPENING*/', () => opening.trim())
     },
   },
 })
