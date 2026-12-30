@@ -1,7 +1,7 @@
 // Makes a copy of a filled database and puts it back into an empty one.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
@@ -13,6 +13,8 @@ const env = { ...process.env, CI: '1' }
 after(() => rmSync(place, { recursive: true, force: true }))
 
 const config = join(place, 'wrangler.jsonc')
+// Without the id of the online database, so the tests can never reach it.
+writeFileSync(config, readFileSync(join(root, 'wrangler.jsonc'), 'utf8').replace(/"database_id": "[^"]+"/, '"database_id": "00000000-0000-0000-0000-000000000000"'))
 const folder = join(place, 'backups')
 /** Where wrangler keeps the database that belongs to this configuration. */
 const state = join(place, '.wrangler/state')
@@ -20,7 +22,6 @@ const sql = (persist, ...args) => JSON.parse(execFileSync(join(root, 'node_modul
 const backup = (...args) => spawnSync('node', [join(root, 'scripts/backup.mjs'), '--config', config, '--folder', folder, ...args], { cwd: root, env, encoding: 'utf8' })
 
 test('a copy can be put back, with orders and Amharic', () => {
-  copyFileSync(join(root, 'wrangler.jsonc'), config)
   execFileSync('node', [join(root, 'scripts/seed-local.mjs'), state], { cwd: root, env, stdio: 'pipe' })
   sql(state, '--command', "INSERT INTO inquiries (name, phone, lang, message) VALUES ('አበበ', '0911000000', 'am', 'It''s; for\nmy home')")
 

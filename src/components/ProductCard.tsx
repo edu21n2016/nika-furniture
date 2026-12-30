@@ -25,11 +25,12 @@ type Props = {
 export function ProductCard({ product, room, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', shape = 'aspect-[4/5]', ratio, fill = false, whole }: Props) {
   const { pick } = useLanguage()
   const name = pick(product.name)
+  const own = ratioOf(product.photos[0])
   return (
     <Link to={`/showroom/${product.slug}`} className={`group block ${fill ? 'lg:flex lg:h-full lg:flex-col' : ''}`}>
       <div className={`relative ${fill ? 'lg:flex lg:flex-1' : ''}`}>
         <div className={`media-frame media-zoom ${shape} ${fill ? 'lg:aspect-auto lg:flex-1' : ''}`} style={ratio ? { aspectRatio: ratio } : undefined}>
-          <Img photo={product.photos[0]} whole={ratioOf(product.photos[0]) < 1 && (whole === 'any' || (whole === 'plain' && product.photos[0].plain))} alt={name} sizes={sizes} className={`object-[50%_35%] ${fill ? 'lg:absolute lg:inset-0' : ''}`} />
+          <Img photo={product.photos[0]} whole={(own < 1 && (whole === 'any' || (whole === 'plain' && product.photos[0].plain))) || (ratio && own > ratio ? 'wide' : 'odd')} alt={name} sizes={sizes} className={`object-[50%_35%] ${fill ? 'lg:absolute lg:inset-0' : ''}`} />
           <ProductDetails product={product} />
           <ProductBadges product={product} />
         </div>

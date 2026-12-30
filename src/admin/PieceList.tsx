@@ -6,10 +6,10 @@ import type { Product } from '../data/types'
 import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
 import { matchesQuery } from '../lib/search'
-import { getPieces, getRoomLines, saveOrder, setStatus, troubleOf, type Trouble } from './api'
-import { HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
+import { deletePiece, getPieces, getRoomLines, saveOrder, setStatus, troubleOf, type Trouble } from './api'
+import { DeletedNote, DeleteSign, HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
-import { useAdminText, Wrong } from './parts'
+import { DeleteSure, useAdminText, Wrong } from './parts'
 import type { PieceLine, Status } from './types'
 import { useLoad } from './useLoad'
 
@@ -40,12 +40,16 @@ export function PieceList() {
   const count = (status?: Status) => (pieces ?? []).filter((piece) => !status || piece.status === status).length
   const shown = pieces?.filter((piece) => (!show || piece.status === show) && (!half || piece.halfTranslated) && (!room || piece.room === room) && (!query.trim() || matchesQuery([piece.name], query)))
   const { limit, showMore, more } = useShown(shown?.length ?? 0, 20)
+  /** Waits for a second yes. */
+  const [sure, setSure] = useState<number | null>(null)
+  const [deleted, setDeleted] = useState(false)
   if (problem) return problem
 
   const toggle = async (piece: PieceLine) => {
     const status: Status = piece.status === 'published' ? 'draft' : 'published'
     setBusy(piece.id)
     setNoted(true)
+    setDeleted(false)
     setTrouble(null)
     try {
       await setStatus(piece.id, status)
@@ -56,6 +60,28 @@ export function PieceList() {
     } catch (error) {
       setTrouble({ id: piece.id, what: troubleOf(error) })
     }
+    setBusy(0)
+  }
+  const remove = async ({ id }: PieceLine) => {
+    setBusy(id)
+    setNoted(true)
+    setDeleted(false)
+    setTrouble(null)
+    try {
+      await deletePiece(id)
+      setPieces((all) => all?.filter((entry) => entry.id !== id))
+      setDeleted(true)
+      // Another piece may take its place on the home page.
+      const now = await getPieces().catch(() => null)
+      if (now) setPieces(now)
+    } catch (error) {
+      // Somebody else was faster.
+      if (troubleOf(error) === 'gone') {
+        setPieces((all) => all?.filter((entry) => entry.id !== id))
+        setDeleted(true)
+      } else setTrouble({ id, what: troubleOf(error) })
+    }
+    setSure(null)
     setBusy(0)
   }
   /** With the newest list, or saving the order would undo what changed meanwhile. */
@@ -93,6 +119,7 @@ export function PieceList() {
         </div>
       </div>
       {!noted && <SavedNote />}
+      {deleted && <DeletedNote onDone={() => setDeleted(false)} />}
 
         <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="relative block">
@@ -148,7 +175,13 @@ export function PieceList() {
                         {words}
                       </Link>
                       <ShowSwitch status={piece.status} name={name} busy={busy === piece.id} onPress={() => void toggle(piece)} />
+                      <DeleteSign label={a.delete} name={name} busy={busy === piece.id} onPress={() => setSure(piece.id)} />
                 </div>
+                {sure === piece.id && (
+                  <div className="border-t border-ink/10 px-4 py-3">
+                    <DeleteSure question={a.deleteSure} busy={busy === piece.id} onDelete={() => void remove(piece)} onCancel={() => setSure(null)} />
+                  </div>
+                )}
                 {trouble?.id === piece.id && (
                   <div className="px-4 pb-3">
                     <Wrong>{a.trouble[trouble.what]}</Wrong>

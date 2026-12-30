@@ -14,6 +14,7 @@ import type { Env } from './index'
 import { filmOf, photoOf, textOf, type Row, newSlug } from './shapes'
 import { file, forget } from './site'
 import { hasRoom, isMp4, keepFilm, keepPhoto, MOST_STORED, photoType, storedBytes } from './storage'
+import { translate } from './translate'
 
 const MOST_PHOTO = 3 * 1024 * 1024
 const MOST_FILM = 50 * 1024 * 1024
@@ -47,6 +48,14 @@ admin.get('/overview', async (c) => {
     storedBytes: await storedBytes(c.env),
     mostStored: MOST_STORED,
   } satisfies Overview)
+})
+
+/** Fills in the other language. The shop reads it before it is saved; nothing is stored here. */
+admin.post('/translate', bodyLimit({ maxSize: 20_000, onError: (c) => c.json({ error: 'text' satisfies Refusal }, 413) }), async (c) => {
+  const { text, to } = await sent(c)
+  if (typeof text !== 'string' || !text.trim() || text.length > 3000 || (to !== 'en' && to !== 'am')) return no(c, 'text')
+  const translated = await translate(c.env, text.trim(), to)
+  return translated ? c.json({ text: translated }) : no(c, 'translator', 503)
 })
 
 // ── Furniture ──
@@ -176,9 +185,10 @@ async function addPiece(env: Env, { columns, photoIds }: Checked, clientId: stri
   const { DB } = env
   const slug = await newSlug(env, 'products', String(columns.name_en))
   const names = Object.keys(columns)
-  // A new piece comes first in the list.
+  // A new piece comes first in the list. Its number comes from the clock: the number of a deleted piece must never come back,
+  // or somebody whose list is still open would hide or delete the new piece instead.
   await DB.batch([
-    DB.prepare(`INSERT INTO products (slug, client_id, ${names.join(', ')}, sort) SELECT ?, ?, ${names.map(() => '?').join(', ')}, coalesce(min(sort), 0) - 1 FROM products`).bind(slug, clientId, ...Object.values(columns)),
+    DB.prepare(`INSERT INTO products (id, slug, client_id, ${names.join(', ')}, sort) SELECT max(coalesce(max(id), 0) + 1, CAST(unixepoch('subsec') * 100 AS INTEGER)), ?, ?, ${names.map(() => '?').join(', ')}, coalesce(min(sort), 0) - 1 FROM products`).bind(slug, clientId, ...Object.values(columns)),
     DB.prepare('INSERT INTO product_photos (product_id, file_id, sort) SELECT (SELECT id FROM products WHERE slug = ?), value, key FROM json_each(?)').bind(slug, JSON.stringify(photoIds)),
     ...settling(env),
   ])
@@ -274,10 +284,10 @@ admin.post('/photos', bodyLimit({ maxSize: 2 * MOST_PHOTO, onError: (c) => c.jso
 
   const [key, keySm] = await Promise.all(sizes.map(({ bytes: photo, kind }) => keepPhoto(c.env, photo, kind)))
   const row = await c.env.DB.prepare(
-    `INSERT INTO files (key, key_sm, type, width, height, plain, bytes) VALUES (?, ?, 'photo', ?, ?, ?, ?)
-     RETURNING id, key AS photo_key, key_sm AS photo_key_sm, width AS photo_width, height AS photo_height, plain AS photo_plain`,
+    `INSERT INTO files (key, key_sm, type, width, height, plain, light, bytes) VALUES (?, ?, 'photo', ?, ?, ?, ?, ?)
+     RETURNING id, key AS photo_key, key_sm AS photo_key_sm, width AS photo_width, height AS photo_height, plain AS photo_plain, light AS photo_light`,
   )
-    .bind(key, keySm, width, height, form!.get('plain') === '1' ? 1 : 0, bytes)
+    .bind(key, keySm, width, height, form!.get('plain') === '1' ? 1 : 0, form!.get('light') === '1' ? 1 : 0, bytes)
     .first<Row>()
     .catch((error) => dropFiles(c.env, [key, keySm], error))
   return c.json({ id: row!.id, ...photoOf(c.env, row!, 'photo')! } satisfies StoredPhoto, 201)

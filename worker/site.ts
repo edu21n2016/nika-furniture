@@ -34,7 +34,7 @@ export async function forget(c: Context<{ Bindings: Env; Variables: { me: Me } }
 }
 
 /** The columns of a linked file, each starting with `as`. */
-export const file = (as: string) => ['key', 'key_sm', 'width', 'height', 'plain'].map((column) => `${as}.${column} AS ${as}_${column}`).join(', ')
+export const file = (as: string) => ['key', 'key_sm', 'width', 'height', 'plain', 'light'].map((column) => `${as}.${column} AS ${as}_${column}`).join(', ')
 
 /** True for a room `r` with furniture that visitors can see. Without any, the room is not on the site, so nobody opens an empty page. */
 export const HAS_PIECES = "EXISTS (SELECT 1 FROM products p JOIN product_photos pp ON pp.product_id = p.id WHERE p.room_id = r.id AND p.status = 'published')"

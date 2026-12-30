@@ -13,7 +13,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 // The tests use their own wrangler.jsonc and folder.
 const { values } = parseArgs({ options: { local: { type: 'boolean' }, config: { type: 'string', default: join(root, 'wrangler.jsonc') }, folder: { type: 'string', default: join(root, 'backups') } } })
 
-if (!values.local && readFileSync(values.config, 'utf8').includes('00000000-0000-0000-0000-000000000000')) {
+// `npm run backup --local`, without the extra --: npm keeps the word for itself.
+if (process.env.npm_config_local) values.local = true
+
+if (!values.local && readFileSync(values.config, 'utf8').includes('"database_id": "00000000-0000-0000-0000-000000000000"')) {
   console.error('There is no online database yet. For the one on this computer: npm run backup -- --local')
   process.exit(1)
 }

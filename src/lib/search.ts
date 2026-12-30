@@ -18,7 +18,7 @@ const plain = (text: string) =>
   })
 
 /** Other words for things the shop makes. A piece can also carry its own (otherNames). */
-const ALSO: Record<string, string> = { wardrobe: 'cabinet', closet: 'cabinet', cupboard: 'cabinet', couch: 'sofa' }
+const ALSO: Record<string, string> = { closet: 'wardrobe', cupboard: 'wardrobe', couch: 'sofa' }
 
 /** The word itself and the same word without its plural ending. */
 function forms(word: string) {

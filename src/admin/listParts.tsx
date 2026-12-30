@@ -1,7 +1,7 @@
 // The parts that the furniture list and the video list share.
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { Eye, EyeOff, ListOrdered } from 'lucide-react'
+import { Eye, EyeOff, ListOrdered, Trash2 } from 'lucide-react'
 import { useAdminText } from './parts'
 import type { Status } from './types'
 
@@ -24,19 +24,44 @@ export function SavedNote() {
   )
 }
 
+/** Stands at the bottom of the screen for a while, because the deleted line may be far down in the list. */
+export function DeletedNote({ onDone }: { onDone: () => void }) {
+  const a = useAdminText()
+  const ref = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    // The button that was pressed is gone, so the keyboard continues from here.
+    ref.current?.focus({ preventScroll: true })
+    const timer = setTimeout(onDone, 5000)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <p ref={ref} role="status" tabIndex={-1} className="fixed inset-x-4 bottom-5 z-40 mx-auto w-fit rounded-[6px] border-l-4 border-[#3c9a62] bg-ink px-6 py-3.5 font-semibold text-page shadow-lg outline-none">
+      {a.deleted}
+    </p>
+  )
+}
+
 /** On or off, like a light switch. The eye shows how it is now: open when visitors see it, crossed out when they do not. */
 export function ShowSwitch({ status, name, busy, onPress }: { status: Status; name: string; busy: boolean; onPress: () => void }) {
   const a = useAdminText()
   const on = status === 'published'
   const Sign = on ? Eye : EyeOff
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={`${a.status.published}: ${name}`} disabled={busy} onClick={onPress} className="group flex min-h-16 w-[5.5rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-ui px-1 text-center text-xs font-semibold leading-tight text-ink-soft disabled:opacity-40 sm:w-28 sm:text-sm">
+    <button type="button" role="switch" aria-checked={on} aria-label={`${a.status.published}: ${name}`} disabled={busy} onClick={onPress} className="group flex min-h-16 w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-ui px-1 text-center text-xs font-semibold leading-tight text-ink-soft disabled:opacity-40 sm:w-28 sm:text-sm">
       <span aria-hidden="true" className={`flex h-8 w-14 items-center rounded-full p-1 transition-colors ${on ? 'bg-[#2f7f50]' : 'bg-ink/30'}`}>
         <span className={`grid h-6 w-6 place-items-center rounded-full bg-white text-night transition-transform ${on ? 'translate-x-6' : ''}`}>
           <Sign size={15} />
         </span>
       </span>
       {a.status[status]}
+    </button>
+  )
+}
+
+export function DeleteSign({ label, name, busy, onPress }: { label: string; name: string; busy: boolean; onPress: () => void }) {
+  return (
+    <button type="button" aria-label={`${label}: ${name}`} title={label} disabled={busy} onClick={onPress} className="grid h-11 w-11 shrink-0 place-items-center rounded-ui text-ink-muted transition-colors hover:text-accent disabled:opacity-40">
+      <Trash2 size={19} />
     </button>
   )
 }

@@ -3,6 +3,10 @@ import type { Photo } from '../data/types'
 /** Width divided by height. A photo without a saved size counts as a normal 4:3 photo; extreme shapes are cut a little. */
 export const ratioOf = ({ width, height }: Photo) => (width && height ? Math.min(2, Math.max(0.7, width / height)) : 4 / 3)
 
+/** The widest place for a piece in the rows. A very wide photo would otherwise be more than twice as big as the others. */
+const WIDEST_PLACE = 1.3
+export const placeOf = (photo: Photo) => Math.min(WIDEST_PLACE, ratioOf(photo))
+
 export type RowPlan = {
   /** How wide a row should become, as the sum of its photo ratios. The values take turns, so rows differ in height. */
   targets: number[]

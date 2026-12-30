@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ArrowLeft, ArrowRight, ImagePlus, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ImagePlus, Star, Trash2 } from 'lucide-react'
 import { MOST_PHOTOS, uploadPhoto, troubleOf, type Trouble } from './api'
 import { Panel, useAdminText, Wrong } from './parts'
 import type { StoredPhoto } from './types'
@@ -68,10 +68,10 @@ export function PhotoPicker({ photos, onChange, uploading, setUploading, trouble
         {photos.map((photo, index) => (
           <li key={photo.id} className="overflow-hidden rounded-[4px] border border-ink/15 bg-card">
             <div className="media-frame relative aspect-[4/3]">
-              <img src={photo.srcSm ?? photo.src} alt={a.photoNumber(index + 1)} />
+              <img src={photo.srcSm ?? photo.src} alt={a.photoNumber(index + 1)} className="!object-contain" />
               {index === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white">{a.cover}</span>}
-              <button type="button" onClick={() => onChange((now) => now.filter(({ id }) => id !== photo.id))} aria-label={`${a.remove}: ${a.photoNumber(index + 1)}`} title={a.remove} className="absolute right-1.5 top-1.5 grid h-10 w-10 place-items-center rounded-full bg-night/70 text-white transition-colors hover:bg-brand">
-                <X size={18} />
+              <button type="button" onClick={() => onChange((now) => now.filter(({ id }) => id !== photo.id))} aria-label={`${a.remove}: ${a.photoNumber(index + 1)}`} title={a.remove} className="absolute right-1.5 top-1.5 grid h-11 w-11 place-items-center rounded-full bg-night/70 text-white transition-colors hover:bg-brand">
+                <Trash2 size={18} />
               </button>
             </div>
             {photos.length > 1 && (

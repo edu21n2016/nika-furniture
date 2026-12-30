@@ -17,5 +17,9 @@ export default defineConfig({
     },
   },
   // The Worker with the database, started with `npm run dev:api`.
-  server: { proxy: { '^/(api|files)/': { target: 'http://127.0.0.1:8787' } } },
+  server: {
+    // Private files that the browser must never get, also not on this computer: settings, copies of the database, the database itself.
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '.dev.vars*', '**/backups/**', '**/.wrangler/**'] },
+    proxy: { '^/(api|files)/': { target: 'http://127.0.0.1:8787' } },
+  },
 })

@@ -28,10 +28,11 @@ function RoomTile({ room, products, place, tall }: { room: Room; products: Produ
   // A wide photo would be cut to a slice in a half place on a phone.
   const half = phone && !place.startsWith('col-span-2')
   const wide = tall || half ? undefined : room.tv
+  const photo = wide ?? (half ? undefined : own?.photo) ?? room.cover
   return (
     <Link to={`/showroom?room=${room.slug}`} className={`group relative block min-w-0 rounded-[10px] hover:z-10 focus-visible:z-10 ${place}`}>
       <div className="media-frame pop-out h-36 rounded-[10px] sm:h-full">
-        <Img photo={wide ?? (half ? undefined : own?.photo) ?? room.cover} whole={upright && wide?.plain} focus={wide || half ? undefined : own?.focus} alt="" sizes={place.includes('sm:col-span-2') ? '(min-width: 640px) 60vw, 50vw' : '(min-width: 640px) 34vw, 100vw'} className="absolute inset-0" />
+        <Img photo={photo} whole={(upright && wide?.plain) || (photo.light && 'odd')} focus={wide || half ? undefined : own?.focus} alt="" sizes={place.includes('sm:col-span-2') ? '(min-width: 640px) 60vw, 50vw' : '(min-width: 640px) 34vw, 100vw'} className="absolute inset-0" />
         <span aria-hidden="true" className="tv-off" />
         <HoverDetails action={t.footer.explore} className="pb-[4.5rem]">
           <p className="max-w-sm font-semibold leading-snug lg:text-lg">{pick(room.tagline)}</p>
@@ -54,11 +55,11 @@ function LoneRoom({ room, products }: { room: Room; products: Product[] }) {
   return (
     <Link to={`/showroom?room=${room.slug}`} className="group grid w-full shrink-0 snap-start grid-cols-2 gap-1.5 p-1.5 focus-visible:ring-inset sm:h-full sm:grid-cols-[1fr_1fr_1.4fr] sm:grid-rows-[minmax(0,1fr)] sm:gap-2 sm:p-2">
       <div className={`${frame} ${second ? '' : 'col-span-2'}`}>
-        <Img photo={room.cover} alt="" sizes="(min-width: 640px) 34vw, 50vw" />
+        <Img photo={room.cover} whole={room.cover.light && 'odd'} alt="" sizes="(min-width: 640px) 34vw, 50vw" />
       </div>
       {second && (
         <div className={frame}>
-          <Img photo={second} alt="" sizes="(min-width: 640px) 34vw, 50vw" />
+          <Img photo={second} whole={second.light && 'odd'} alt="" sizes="(min-width: 640px) 34vw, 50vw" />
         </div>
       )}
       <div className="tv-words col-span-2 sm:col-span-1">

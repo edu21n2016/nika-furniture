@@ -16,6 +16,8 @@ export type Photo = {
   height?: number
   /** The edges are one calm colour, so the background can run on beside or above the photo. */
   plain?: boolean
+  /** Its edges are white, so it needs a tone to stand out from the page. */
+  light?: boolean
   alt?: Localized
 }
 

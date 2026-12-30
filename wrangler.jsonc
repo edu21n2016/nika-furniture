@@ -16,8 +16,8 @@
     "run_worker_first": ["/api/*", "/files/*", "/showroom/*"]
   },
   "d1_databases": [
-    // The id is only a placeholder until the real database is created on Cloudflare.
-    { "binding": "DB", "database_name": "anika", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    // database_id is only a placeholder until the real database is created on Cloudflare. Leave preview_database_id: the database on this computer is kept under it.
+    { "binding": "DB", "database_name": "anika", "database_id": "00000000-0000-0000-0000-000000000000", "preview_database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [
     // The shop's photos and films, public.

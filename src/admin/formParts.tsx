@@ -1,11 +1,12 @@
 // The parts that every form of the admin has: its top, its delete button and the two buttons at the bottom.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Trash2 } from 'lucide-react'
 import type { Trouble } from './api'
 import { LogInAgain } from './LogInAgain'
-import { StatusMark, useAdminText, Wrong } from './parts'
+import { DeleteSure, StatusMark, useAdminText, Wrong } from './parts'
 import type { Status } from './types'
+import { useTranslating } from './useTranslator'
 
 export type Saving = Status | 'delete' | null
 
@@ -40,20 +41,11 @@ export function FormTop({ to, back, title, status, note, onStartOver }: { to: st
 
 /** Asks once more before it deletes. */
 export function DeleteButton({ label, question, busy, onDelete }: { label: string; question: string; busy: boolean; onDelete: () => void }) {
-  const a = useAdminText()
   const [sure, setSure] = useState(false)
   return (
     <div className="px-1 py-2">
       {sure ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="w-full font-semibold sm:w-auto">{question}</p>
-          <button type="button" disabled={busy} onClick={onDelete} className="btn btn-primary btn-sm">
-            {a.deleteYes}
-          </button>
-          <button type="button" autoFocus onClick={() => setSure(false)} className="btn btn-outline btn-sm">
-            {a.cancel}
-          </button>
-        </div>
+        <DeleteSure question={question} busy={busy} onDelete={onDelete} onCancel={() => setSure(false)} />
       ) : (
         <button type="button" onClick={() => setSure(true)} className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline-offset-4 hover:underline">
           <Trash2 size={18} /> {label}
@@ -63,9 +55,27 @@ export function DeleteButton({ label, question, busy, onDelete }: { label: strin
   )
 }
 
+/** Saves at once, or as soon as the last text is translated: leaving a field to press Save starts its translation. */
+function useSaveAfterWords<What>(onSave: (what: What) => void) {
+  const translating = useTranslating()
+  const [wanted, setWanted] = useState<{ what: What } | null>(null)
+  useEffect(() => {
+    if (!wanted || translating) return
+    setWanted(null)
+    onSave(wanted.what)
+  }, [wanted, translating, onSave])
+  const save = (what: What) => {
+    // iPhones keep the cursor in the field when a button is tapped. Leaving it starts the translation of the last words.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    setWanted({ what })
+  }
+  return { wanted: wanted?.what, save }
+}
+
 /** Save as draft or publish. `waiting`: a photo or film is still going out. `shown`: troubles already written next to their field. */
 export function SaveBar({ status, saving, waiting, trouble, shown, onSave }: { status: Status; saving: Saving; waiting: boolean; trouble: Trouble | null; shown: Trouble[]; onSave: (status: Status) => void }) {
   const a = useAdminText()
+  const { wanted, save } = useSaveAfterWords(onSave)
   const words: Record<Status, ReactNode> = status === 'published' ? { draft: a.hideSave, published: a.save } : { draft: a.saveDraft, published: a.publish }
   return (
     <>
@@ -77,8 +87,8 @@ export function SaveBar({ status, saving, waiting, trouble, shown, onSave }: { s
       <div className="save-bar">
         <Wrong>{trouble && trouble !== 'out' && !shown.includes(trouble) && a.trouble[trouble]}</Wrong>
         {(['draft', 'published'] as const).map((next) => (
-          <button key={next} type="button" disabled={waiting || Boolean(saving)} onClick={() => onSave(next)} title={waiting ? a.waitUpload : undefined} className={`btn ${next === 'draft' ? 'btn-outline' : 'btn-primary'}`}>
-            {saving === next ? a.saving : words[next]}
+          <button key={next} type="button" disabled={waiting || Boolean(saving ?? wanted)} onClick={() => save(next)} title={waiting ? a.waitUpload : undefined} className={`btn ${next === 'draft' ? 'btn-outline' : 'btn-primary'}`}>
+            {saving === next ? a.saving : wanted === next ? a.translating : words[next]}
           </button>
         ))}
       </div>
@@ -92,6 +102,7 @@ export function SaveBar({ status, saving, waiting, trouble, shown, onSave }: { s
 /** One Save button, for pages that are always on the site. */
 export function OneSaveBar({ saving, waiting, saved = false, trouble, onSave }: { saving: boolean; waiting: boolean; saved?: boolean; trouble: Trouble | null; onSave: () => void }) {
   const a = useAdminText()
+  const { wanted, save } = useSaveAfterWords<true>(onSave)
   return (
     <>
       {trouble === 'out' && (
@@ -106,8 +117,8 @@ export function OneSaveBar({ saving, waiting, saved = false, trouble, onSave }: 
             {a.savedPublished}
           </p>
         )}
-        <button type="button" disabled={waiting || saving} onClick={onSave} title={waiting ? a.waitUpload : undefined} className="btn btn-primary">
-          {saving ? a.saving : a.save}
+        <button type="button" disabled={waiting || saving || wanted} onClick={() => save(true)} title={waiting ? a.waitUpload : undefined} className="btn btn-primary">
+          {saving ? a.saving : wanted ? a.translating : a.save}
         </button>
       </div>
     </>

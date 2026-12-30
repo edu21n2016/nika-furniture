@@ -11,7 +11,7 @@
 //
 // Orders are sent by outbox.ts, which keeps them when the internet fails.
 //
-// `npm run dev` without VITE_API_URL shows the sample content of mock.ts instead. A built site does so only
+// `npm run dev:sample` shows the sample content of mock.ts instead. A built site does so only
 // with VITE_SAMPLE=yes, which vercel.json sets because Vercel has no database.
 import type { HeroSlide, Product, Room, SiteSettings, Video, VideoKind } from './types'
 
@@ -22,7 +22,7 @@ const sample = () => import('./mock')
 
 export const hasBackend = Boolean(API_URL)
 
-// GET responses are kept for the visit, so the header, footer and page asking for the
+// GET responses are kept until useApi.ts looks for news, so the header, footer and page asking for the
 // same rooms list share one request. Failed requests are dropped so they can retry.
 const cache = new Map<string, Promise<unknown>>()
 
@@ -33,6 +33,9 @@ function request<T>(path: string): Promise<T> {
   }))
   return cache.get(path) as Promise<T>
 }
+
+/** The next question goes to the server again. */
+export const forgetAnswers = () => cache.clear()
 
 async function send<T>(path: string): Promise<T> {
   const response = await fetch(`${API_URL}${path}`)

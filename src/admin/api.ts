@@ -1,4 +1,4 @@
-import type { Localized } from '../data/types'
+import type { Lang, Localized } from '../data/types'
 import { shrinkPhoto } from '../lib/shrinkPhoto'
 import type { HomePage, HomeRoom, Me, Order, OrderNews, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, RoomLine, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
 
@@ -12,7 +12,7 @@ export class AdminError extends Error {
 }
 export const troubleOf = (error: unknown): Trouble => (error instanceof AdminError ? error.trouble : 'server')
 
-const REASONS: Refusal[] = ['name', 'room', 'photos', 'price', 'offer', 'text', 'film', 'file', 'large', 'full', 'gone', 'many', 'missing', 'changed', 'link', 'source', 'phone', 'whatsapp', 'telegram', 'email', 'social', 'address', 'hours', 'cover', 'same', 'used', 'rooms']
+const REASONS: Refusal[] = ['name', 'room', 'photos', 'price', 'offer', 'text', 'film', 'file', 'large', 'full', 'gone', 'many', 'missing', 'changed', 'link', 'source', 'phone', 'whatsapp', 'telegram', 'email', 'social', 'address', 'hours', 'cover', 'same', 'used', 'rooms', 'translator']
 const reason = (status: number, error?: string): Trouble => (status === 401 || status === 403 ? 'out' : (REASONS.find((entry) => entry === error) ?? (status === 413 ? 'large' : 'server')))
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -32,6 +32,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   if (!response.ok || data === null) throw new AdminError(reason(response.status, data?.error))
   return data
 }
+
+export const translate = (text: string, to: Lang) => call<{ text: string }>('POST', '/translate', { text, to })
 
 export const getMe = () => call<Me>('GET', '/me')
 export const getOverview = () => call<Overview>('GET', '/overview')
@@ -86,6 +88,7 @@ export async function uploadPhoto(file: Blob): Promise<StoredPhoto> {
   form.append('width', String(large.width))
   form.append('height', String(large.height))
   if (small.plain) form.append('plain', '1')
+  if (small.light) form.append('light', '1')
   return call('POST', '/photos', form)
 }
 

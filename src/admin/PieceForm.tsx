@@ -193,16 +193,7 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
           <Panel title={a.facts} lead={a.factsHint}>
             <div className="mt-4 grid gap-6">
               <TwoLanguages {...text('material')} label={a.material} />
-              <TwoLanguages
-                {...text('dimensions')}
-                label={a.dimensions}
-                hint={a.sizeHint}
-                // The numbers are the same in both languages, so the other one is filled in.
-                onLeave={() => {
-                  const { en, am } = form.dimensions
-                  if (en.trim() && !am.trim() && !/[a-z]{3}/i.test(en)) set('dimensions', { en, am: en.replace(/cm/gi, 'ሴ.ሜ') })
-                }}
-              />
+              <TwoLanguages {...text('dimensions')} label={a.dimensions} hint={a.sizeHint} />
               <TwoLanguages {...text('finish')} label={a.finish} />
             </div>
           </Panel>

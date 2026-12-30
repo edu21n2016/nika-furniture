@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Expand, Play } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
 import { Dialog } from '../components/Dialog'
-import { Img } from '../components/Img'
+import { Img, TONE } from '../components/Img'
 import { NotMade } from '../components/NotMade'
 import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
@@ -36,8 +36,8 @@ function Gallery({ product }: { product: ProductType }) {
   const move = (delta: number) => (zoomed ? setActive((value) => (value + delta + product.photos.length) % product.photos.length) : step(delta))
 
   const photo = product.photos[current.type === 'photo' ? current.index : 0]
-  // A tall photo is shown whole, with a soft copy of itself filling the sides.
-  const tall = ratioOf(photo) < 1.15
+  // A tall or very wide photo is shown whole, with a soft copy of itself filling the rest.
+  const odd = ratioOf(photo) < 1.15 || ratioOf(photo) > 1.7
   const touchX = useRef<number | null>(null)
   const stripRef = useRef<HTMLDivElement>(null)
   const swipe = {
@@ -80,8 +80,8 @@ function Gallery({ product }: { product: ProductType }) {
             <video src={product.video.src} poster={product.video.poster?.src ?? product.photos[0]?.src} controls playsInline preload="metadata" className="bg-black !object-contain" />
           ) : (
             <>
-              {tall && <img src={photo.srcSm ?? photo.src} alt="" aria-hidden="true" className="absolute inset-0 scale-110 opacity-70 blur-xl" />}
-              <Img key={active} photo={photo} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className={`pointer-events-none relative animate-fade-in ${tall ? '!object-contain' : ''}`} />
+              {odd && <img src={photo.srcSm ?? photo.src} alt="" aria-hidden="true" className={`absolute inset-0 scale-110 blur-xl ${photo.plain || photo.light ? '' : 'opacity-70'} ${photo.light ? TONE : ''}`} />}
+              <Img key={active} photo={photo} alt={`${name} — ${t.product.photo(active + 1, slides.length)}`} eager sizes="(min-width: 1024px) 55vw, 100vw" className={`pointer-events-none relative animate-fade-in ${odd ? '!object-contain' : ''}`} />
               {/* The whole photo opens the large view; the small mark shows that it can. */}
               <button type="button" onClick={() => setZoomed(true)} aria-label={t.product.zoom} className="group/zoom absolute inset-0 cursor-zoom-in focus-visible:ring-inset focus-visible:ring-offset-0">
                 <span aria-hidden="true" className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-ui bg-night/60 text-white transition-colors group-hover/zoom:bg-brand">

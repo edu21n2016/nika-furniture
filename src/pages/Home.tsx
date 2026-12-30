@@ -79,7 +79,7 @@ function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
             <span aria-hidden="true" className="picture-lamp" />
             <div className="relative lg:flex lg:flex-1">
               <div className="media-frame media-zoom aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
-                <Img photo={lead.photos[0]} alt={pick(lead.name)} sizes="(min-width: 1024px) 42vw, 100vw" className="lg:absolute lg:inset-0" />
+                <Img photo={lead.photos[0]} whole="odd" alt={pick(lead.name)} sizes="(min-width: 1024px) 42vw, 100vw" className="lg:absolute lg:inset-0" />
                 <span aria-hidden="true" className="lamp-light" />
                 <ProductDetails product={lead} large />
                 <ProductBadges product={lead} />

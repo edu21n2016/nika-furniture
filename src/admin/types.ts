@@ -120,6 +120,7 @@ export type Overview = { newOrders: number; published: number; drafts: number; v
  * Why the server refused, so the page can say it in the visitor's language.
  * `many`: too many photos. `missing`: a photo or film is no longer stored. `changed`: somebody else saved it in between.
  * `same`: a category with this name exists. `used`: a category with furniture in it. `rooms`: too many categories.
+ * `translator`: the AI that translates did not answer.
  * `link`: not a TikTok link. `source`: a video without film and without link.
  */
-export type Refusal = 'name' | 'room' | 'photos' | 'price' | 'offer' | 'text' | 'film' | 'file' | 'large' | 'full' | 'gone' | 'many' | 'missing' | 'changed' | 'link' | 'source' | 'phone' | 'whatsapp' | 'telegram' | 'email' | 'social' | 'address' | 'hours' | 'cover' | 'same' | 'used' | 'rooms'
+export type Refusal = 'name' | 'room' | 'photos' | 'price' | 'offer' | 'text' | 'film' | 'file' | 'large' | 'full' | 'gone' | 'many' | 'missing' | 'changed' | 'link' | 'source' | 'phone' | 'whatsapp' | 'telegram' | 'email' | 'social' | 'address' | 'hours' | 'cover' | 'same' | 'used' | 'rooms' | 'translator'

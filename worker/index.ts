@@ -29,6 +29,11 @@ export type Env = {
   ACCESS_AUD?: string
   /** Only in .dev.vars: lets you into the admin on this computer. */
   LOCAL_ADMIN?: string
+  /** The AI that translates in the admin: the number of the Cloudflare account, and a key that may only use Workers AI. */
+  AI_ACCOUNT?: string
+  AI_TOKEN?: string
+  /** Another address for the AI, used by `npm run dev` and the tests. */
+  AI_API?: string
   /** Other addresses for Telegram and for the login keys, used by the tests. */
   TELEGRAM_API?: string
   ACCESS_CERTS?: string

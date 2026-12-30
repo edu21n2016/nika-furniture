@@ -5,7 +5,7 @@ import type { Env } from './index'
 
 export type Setup = { Bindings: Env; Variables: { me: Me } }
 
-export const no = (c: Context<Setup>, error: Refusal, status: 400 | 404 | 409 | 413 | 507 = 400) => c.json({ error }, status)
+export const no = (c: Context<Setup>, error: Refusal, status: 400 | 404 | 409 | 413 | 503 | 507 = 400) => c.json({ error }, status)
 
 /** What was sent, or nothing when it is not an object. */
 export async function sent(c: Context<Setup>): Promise<Record<string, unknown>> {

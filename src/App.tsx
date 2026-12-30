@@ -7,6 +7,7 @@ import { Header } from './components/Header'
 import { OrderNotice } from './components/OrderNotice'
 import { DustBackground } from './components/wood/DustBackground'
 import { WoodIntro } from './components/wood/WoodIntro'
+import { lookForNews } from './hooks/useApi'
 import { About } from './pages/About'
 import { Contact } from './pages/Contact'
 import { Home } from './pages/Home'
@@ -38,6 +39,9 @@ function Layout() {
     const frame = top ? requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' })) : 0
     return () => cancelAnimationFrame(frame)
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Long visits: another page may show furniture that was added since.
+  useEffect(() => lookForNews(60_000), [pathname])
 
   // A menu or footer link to the page that is already open: go to its top, or the press seems to do nothing.
   const fromMenu = useRef(false)

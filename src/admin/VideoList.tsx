@@ -3,10 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Film, Plus } from 'lucide-react'
 import { useShown } from '../hooks/useShown'
 import { useLanguage } from '../i18n'
-import { getAdminVideos, saveVideoOrder, setVideoStatus, troubleOf, type Trouble } from './api'
-import { HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
+import { deleteVideo, getAdminVideos, saveVideoOrder, setVideoStatus, troubleOf, type Trouble } from './api'
+import { DeletedNote, DeleteSign, HalfFilter, MoreButton, OrderButton, SavedNote, ShowSwitch, Thumb, Waiting } from './listParts'
 import { OrderList } from './OrderList'
-import { useAdminText, Wrong } from './parts'
+import { DeleteSure, useAdminText, Wrong } from './parts'
 import type { Status, StoredVideo } from './types'
 import { useLoad } from './useLoad'
 
@@ -24,6 +24,9 @@ export function VideoList() {
   const half = useSearchParams()[0].get('show') === 'half'
   const shown = videos?.filter((video) => !half || isHalf(video))
   const { limit, showMore, more } = useShown(shown?.length ?? 0, 20)
+  /** Waits for a second yes. */
+  const [sure, setSure] = useState<string | null>(null)
+  const [deleted, setDeleted] = useState(false)
   if (problem) return problem
 
   const picture = ({ poster }: StoredVideo) => <Thumb>{poster ? <img src={poster.srcSm ?? poster.src} alt="" loading="lazy" /> : <Film size={22} />}</Thumb>
@@ -31,6 +34,7 @@ export function VideoList() {
     const status: Status = video.status === 'published' ? 'draft' : 'published'
     setBusy(video.id)
     setNoted(true)
+    setDeleted(false)
     setTrouble(null)
     try {
       await setVideoStatus(video.id, status)
@@ -41,6 +45,25 @@ export function VideoList() {
     setBusy('')
   }
 
+  const remove = async ({ id }: StoredVideo) => {
+    setBusy(id)
+    setNoted(true)
+    setDeleted(false)
+    setTrouble(null)
+    try {
+      await deleteVideo(id)
+      setVideos((all) => all?.filter((entry) => entry.id !== id))
+      setDeleted(true)
+    } catch (error) {
+      // Somebody else was faster.
+      if (troubleOf(error) === 'gone') {
+        setVideos((all) => all?.filter((entry) => entry.id !== id))
+        setDeleted(true)
+      } else setTrouble({ id, what: troubleOf(error) })
+    }
+    setSure(null)
+    setBusy('')
+  }
   /** With the newest list, or saving the order would undo what changed meanwhile. */
   const startOrdering = async () => {
     const now = await getAdminVideos().catch(() => null)
@@ -70,6 +93,7 @@ export function VideoList() {
       </div>
       <p className="lead mt-3 max-w-3xl">{a.videosLead}</p>
       {!noted && <SavedNote />}
+      {deleted && <DeletedNote onDone={() => setDeleted(false)} />}
       <HalfFilter count={(videos ?? []).filter(isHalf).length} />
       {!shown ? (
         <Waiting />
@@ -95,7 +119,13 @@ export function VideoList() {
                     </span>
                   </Link>
                   <ShowSwitch status={video.status} name={name} busy={busy === video.id} onPress={() => void toggle(video)} />
+                  <DeleteSign label={a.deleteVideo} name={name} busy={busy === video.id} onPress={() => setSure(video.id)} />
                 </div>
+                {sure === video.id && (
+                  <div className="border-t border-ink/10 px-4 py-3">
+                    <DeleteSure question={a.deleteVideoSure} busy={busy === video.id} onDelete={() => void remove(video)} onCancel={() => setSure(null)} />
+                  </div>
+                )}
                 {trouble?.id === video.id && (
                   <div className="px-4 pb-3">
                     <Wrong>{a.trouble[trouble.what]}</Wrong>

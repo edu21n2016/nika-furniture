@@ -4,3 +4,4 @@ LOCAL_ADMIN=test@localhost
 # Optional: real Telegram messages for new orders.
 # TELEGRAM_BOT_TOKEN=
 # TELEGRAM_CHAT_ID=
+# Translation in the admin needs nothing here: `npm run dev` uses the login of `npx wrangler login`.

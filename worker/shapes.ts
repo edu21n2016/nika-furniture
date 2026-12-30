@@ -21,6 +21,7 @@ export function photoOf(env: Env, row: Row, name: string): Photo | undefined {
     ...(row[`${name}_key_sm`] && { srcSm: address(env, row[`${name}_key_sm`]) }),
     ...(row[`${name}_width`] && row[`${name}_height`] && { width: row[`${name}_width`], height: row[`${name}_height`] }),
     ...(row[`${name}_plain`] && { plain: true }),
+    ...(row[`${name}_light`] && { light: true }),
   }
 }
 
@@ -31,7 +32,9 @@ export const storedPhoto = (env: Env, row: Row, name: string): StoredPhoto | nul
 export async function newSlug(env: Env, table: 'products' | 'rooms', name: string) {
   const plain = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 45).replace(/-+$/, '')
   if (!plain) return `${table === 'rooms' ? 'room' : 'piece'}-${crypto.randomUUID().slice(0, 8)}`
-  const { results } = await env.DB.prepare(`SELECT slug FROM ${table} WHERE slug = ? OR slug LIKE ?`).bind(plain, `${plain}-%`).all<{ slug: string }>()
+  // An order keeps the address of its piece. After that piece is deleted, a new one must not take the order over.
+  const ordered = table === 'products' ? 'UNION SELECT product FROM inquiries WHERE product = ?1 OR product LIKE ?2' : ''
+  const { results } = await env.DB.prepare(`SELECT slug FROM ${table} WHERE slug = ?1 OR slug LIKE ?2 ${ordered}`).bind(plain, `${plain}-%`).all<{ slug: string }>()
   const taken = new Set(results.map(({ slug }) => slug))
   if (!taken.has(plain)) return plain
   let number = 2

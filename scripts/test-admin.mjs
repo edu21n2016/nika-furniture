@@ -26,6 +26,17 @@ const keyServer = createServer(async (_request, response) => response.setHeader(
 const token = ({ key = real.privateKey, iss = 'https://anika-test.cloudflareaccess.com', aud = 'the-admin', exp = '5m', claims = { email: 'owner@example.com' } } = {}) =>
   new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'k1' }).setIssuer(iss).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(key)
 
+// Stands in for the AI that translates, so the tests use nothing of the real account.
+const ai = { got: [], answer: 'ጥቁር ወንበር', finish: 'stop', status: 200 }
+const aiServer = createServer((request, response) => {
+  let body = ''
+  request.on('data', (part) => (body += part))
+  request.on('end', () => {
+    ai.got.push({ path: request.url, key: request.headers.authorization, body: JSON.parse(body) })
+    response.writeHead(ai.status, { 'Content-Type': 'application/json' }).end(JSON.stringify({ result: { choices: [{ message: { content: ai.answer }, finish_reason: ai.finish }] } }))
+  })
+})
+
 const servers = []
 async function start(port, vars) {
   // A server left over from a stopped run would answer with old data.
@@ -48,15 +59,17 @@ let good
 before(async () => {
   writeFileSync(noVars, '')
   await new Promise((done) => keyServer.listen(8789, '127.0.0.1', done))
+  await new Promise((done) => aiServer.listen(8788, '127.0.0.1', done))
   execFileSync('node', [join(root, 'scripts/seed-local.mjs'), place], { cwd: root, env, stdio: 'pipe' })
   // The sample number (000000) is not real, and the admin rightly refuses it.
   sql("UPDATE settings SET phone = '0911 000 000', phone_tel = '+251911000000', whatsapp = '251911000000'")
-  await start(PORT, ['ACCESS_TEAM:anika-test', 'ACCESS_AUD:the-admin', 'ACCESS_CERTS:http://127.0.0.1:8789/certs', 'LOCAL_ADMIN:must-not-work@example.com'])
+  await start(PORT, ['ACCESS_TEAM:anika-test', 'ACCESS_AUD:the-admin', 'ACCESS_CERTS:http://127.0.0.1:8789/certs', 'LOCAL_ADMIN:must-not-work@example.com', 'AI_ACCOUNT:shop', 'AI_TOKEN:key', 'AI_API:http://127.0.0.1:8788'])
   good = await token()
 })
 after(() => {
   for (const server of servers) process.kill(-server.pid)
   keyServer.close()
+  aiServer.close()
   rmSync(place, { recursive: true, force: true })
 })
 
@@ -71,13 +84,14 @@ const call = async (method, path, body, { jwt = good, headers = {} } = {}) => {
 }
 const get = async (path) => (await fetch(`${base}/api${path}`)).json()
 const image = () => new Blob([readFileSync(join(root, 'public/media/work/bed-side-sm.webp'))])
-const upload = async (large = image(), small = image(), width = 1200, height = 896, plain = false) => {
+const upload = async (large = image(), small = image(), width = 1200, height = 896, plain = false, light = false) => {
   const form = new FormData()
   form.append('large', large)
   form.append('small', small)
   form.append('width', width)
   form.append('height', height)
   if (plain) form.append('plain', '1')
+  if (light) form.append('light', '1')
   return call('POST', '/photos', form)
 }
 const both = (en, am = '') => ({ en, am })
@@ -98,7 +112,7 @@ test('only a true and fresh login gets in', async () => {
   }
   const unsigned = `${Buffer.from('{"alg":"none"}').toString('base64url')}.${good.split('.')[1]}.`
   for (const [what, jwt] of [...Object.entries(wrong), ['not signed', unsigned]]) {
-    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['GET', '/orders/1'], ['GET', '/orders/news'], ['GET', '/orders?q=a'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/rooms'], ['POST', '/rooms'], ['PUT', '/rooms/1'], ['PUT', '/rooms/order'], ['DELETE', '/rooms/1'], ['GET', '/settings'], ['PUT', '/settings'], ['GET', '/nothing']]) {
+    for (const [method, path] of [['GET', '/me'], ['GET', '/products'], ['GET', '/overview'], ['POST', '/products'], ['DELETE', '/products/1'], ['POST', '/photos'], ['GET', '/videos'], ['POST', '/videos'], ['PUT', '/videos/order'], ['GET', '/orders'], ['GET', '/orders/1/photo'], ['GET', '/orders/1'], ['GET', '/orders/news'], ['GET', '/orders?q=a'], ['PUT', '/orders/1'], ['DELETE', '/orders/1'], ['GET', '/home'], ['PUT', '/home/pieces'], ['GET', '/rooms'], ['POST', '/rooms'], ['PUT', '/rooms/1'], ['PUT', '/rooms/order'], ['DELETE', '/rooms/1'], ['GET', '/settings'], ['PUT', '/settings'], ['POST', '/translate'], ['GET', '/nothing']]) {
       assert.equal((await call(method, path, method === 'POST' ? {} : undefined, { jwt })).status, 401, `${what}: ${method} ${path}`)
     }
   }
@@ -163,6 +177,21 @@ test('addresses of new pieces', async () => {
   assert.equal(new Set(slugs).size, 4)
   assert.match(slugs[2], /^piece-[0-9a-f]{8}$/)
   assert.match(slugs[3], /^piece-/)
+})
+
+test('a new piece never takes the number or the orders of a deleted one', async () => {
+  const name = both('Garden Bench')
+  const old = (await call('POST', '/products', piece({ name }))).body
+  sql(`INSERT INTO inquiries (name, phone, lang, message, product) VALUES ('Abebe', '0911000000', 'en', 'This one', '${old.slug}')`)
+  await call('DELETE', `/products/${old.id}`)
+  const fresh = (await call('POST', '/products', piece({ name }))).body
+  assert.notEqual(fresh.slug, old.slug)
+  // From a list that was opened before.
+  assert.equal((await call('PUT', `/products/${old.id}/status`, { status: 'draft' })).status, 404)
+  assert.equal((await call('DELETE', `/products/${old.id}`)).status, 404)
+  assert.equal((await call('GET', `/products/${fresh.id}`)).status, 200)
+  await call('DELETE', `/products/${fresh.id}`)
+  sql("DELETE FROM inquiries WHERE message = 'This one'")
 })
 
 test('a long name works, also twice', async () => {
@@ -454,7 +483,9 @@ test('photos and words of the slideshow', async () => {
 test('photo and words of a category', async () => {
   const photo = (await upload(undefined, undefined, undefined, undefined, true)).body
   assert.equal(photo.plain, true)
-  assert.equal((await upload()).body.plain, undefined)
+  const usual = (await upload()).body
+  assert.deepEqual([usual.plain, usual.light], [undefined, undefined])
+  assert.equal((await upload(image(), image(), 1200, 896, false, true)).body.light, true)
   const film = (await call('POST', '/films', new Blob([readFileSync(join(root, 'public/media/video/mini-sofa.mp4'))]))).body
   const [line] = (await call('GET', '/rooms')).body
   const old = (await call('GET', `/rooms/${line.id}`)).body
@@ -556,6 +587,32 @@ test('a full storage takes nothing more', async () => {
   assert.ok(body.storedBytes >= 9e9 && body.mostStored === 9e9 && body.published === 14)
   assert.ok(Array.isArray(body.latest) && body.halfPieces > 0 && body.halfVideos >= 0)
   sql("DELETE FROM files WHERE key = 'huge'")
+})
+
+test('a text is translated, and nothing breaks when the AI does not answer', async () => {
+  const ask = (body) => call('POST', '/translate', body)
+  assert.deepEqual((await ask({ text: ' Black chair ', to: 'am' })).body, { text: 'ጥቁር ወንበር' })
+  const { path, key, body } = ai.got.at(-1)
+  assert.match(path, /^\/accounts\/shop\/ai\/run\/@cf\//)
+  assert.equal(key, 'Bearer key')
+  assert.deepEqual(body.messages.at(-1), { role: 'user', content: 'Black chair' })
+  assert.match(body.messages[0].content, /into Amharic/)
+  await ask({ text: 'ወንበር', to: 'en' })
+  assert.match(ai.got.at(-1).body.messages[0].content, /into English/)
+
+  const asked = ai.got.length
+  for (const wrong of [{ text: '', to: 'am' }, { text: 'x', to: 'fr' }, { text: 5, to: 'am' }, { text: 'x'.repeat(3001), to: 'am' }, {}]) assert.equal((await ask(wrong)).status, 400)
+  assert.equal((await ask({ text: 'x'.repeat(30_000), to: 'am' })).status, 413)
+  assert.equal(ai.got.length, asked)
+
+  // The free limit is used up, the answer is empty, or it was cut in the middle.
+  for (const change of [{ status: 429 }, { answer: ' ' }, { finish: 'length' }]) {
+    const { got, ...usual } = { ...ai }
+    Object.assign(ai, change)
+    const { status, body: said } = await ask({ text: 'Black chair', to: 'am' })
+    assert.deepEqual([status, said.error], [503, 'translator'], JSON.stringify(change))
+    Object.assign(ai, usual)
+  }
 })
 
 test('the nightly cleaning takes only old files that nothing uses', async () => {
