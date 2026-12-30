@@ -1,9 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react'
+import { slowLine } from '../lib/line'
 
 /** Films move silently only when the visitor has not asked for less motion or less data, and the line is fast. A `light` clip (about 200 KB) may also move on 3G. */
 function previewAllowed(light: boolean) {
-  const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !line?.saveData && !(light ? /2g/ : /2g|3g/).test(line?.effectiveType ?? '')
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !slowLine(!light)
 }
 
 /**

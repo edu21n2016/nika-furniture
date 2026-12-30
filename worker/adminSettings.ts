@@ -5,7 +5,7 @@ import { hoursInWords } from '../src/lib/openHours'
 import { dialNumber } from '../src/lib/phone'
 import { no, sent, textColumns, unchanged, type Setup } from './adminInput'
 import type { Env } from './index'
-import { textOf, type Row } from './shapes'
+import type { Row } from './shapes'
 import { forget } from './site'
 
 export const settings = new Hono<Setup>()
@@ -14,6 +14,7 @@ const NETWORKS = { tiktok: 'tiktok.com', instagram: 'instagram.com', facebook: '
 
 async function readShop({ DB }: Env): Promise<ShopInput> {
   const row = (await DB.prepare('SELECT * FROM settings WHERE id = 1').first<Row>()) ?? {}
+  const both = (field: string) => ({ en: row[`${field}_en`] ?? '', am: row[`${field}_am`] ?? '' })
   return {
     phone: row.phone ?? '',
     whatsapp: row.whatsapp ? `+${row.whatsapp}` : '',
@@ -22,7 +23,9 @@ async function readShop({ DB }: Env): Promise<ShopInput> {
     tiktok: row.tiktok ?? '',
     instagram: row.instagram ?? '',
     facebook: row.facebook ?? '',
-    address: { en: '', am: '', ...(row.address_en !== undefined && textOf(row, 'address')) },
+    area: both('area'),
+    landmark: both('landmark'),
+    address: both('address'),
     mapQuery: row.map_query ?? '',
     days: String(row.open_days ?? '').split(',').filter(Boolean).map(Number),
     from: row.open_from ?? 8.5,
@@ -61,7 +64,7 @@ settings.put('/', async (c) => {
     if (link === null) return no(c, 'social')
     links[name] = link
   }
-  const address = textColumns(input, { address: 200 })
+  const address = textColumns(input, { area: 200, landmark: 200, address: 200 })
   const mapQuery = text('mapQuery')
   if (!address || mapQuery.length > 200) return no(c, 'text')
   if (!address.address_en && !address.address_am) return no(c, 'address')
@@ -80,7 +83,7 @@ settings.put('/', async (c) => {
     email,
     ...links,
     ...address,
-    map_query: mapQuery || address.address_en || address.address_am,
+    map_query: mapQuery,
     hours_en: hours.en,
     hours_am: hours.am,
     open_days: days.toSorted().join(','),

@@ -45,6 +45,9 @@ export type Product = {
   material: Localized
   dimensions: Localized
   finish: Localized
+  /** How long it takes, and what the shop promises. Left out when the shop has not said it. */
+  delivery?: Localized
+  guarantee?: Localized
   /** More words people may search for. Never shown. */
   otherNames?: string
   /** First photo is the cover. */
@@ -54,6 +57,8 @@ export type Product = {
   tag?: ProductTag
   /** Price in Birr before any offer. Leave empty to show "Ask for price". */
   priceBirr?: number
+  /** The price is where prices begin: "From … Birr". */
+  priceFrom?: boolean
   /** Shown under featured pieces on the home page. */
   featured?: boolean
   /** Its place on the home page, smallest first. */
@@ -109,6 +114,9 @@ export type Inquiry = {
   leave_empty?: string
 }
 
+/** Where the shop is. Empty parts are not shown. */
+export type Address = { area: Localized; landmark: Localized; city: Localized }
+
 /** The shop's own details. The same fields as in src/config/site.ts, which holds the defaults. */
 export type SiteSettings = {
   phone: { display: string; tel: string }
@@ -116,8 +124,9 @@ export type SiteSettings = {
   telegram: string
   email: string
   socials: { tiktok: string; instagram: string; facebook: string }
-  address: Localized
+  address: Address
   hours: Localized
   openTimes: { days: number[]; from: number; to: number; fromLabel: Localized }
+  /** Coordinates such as "9.0108, 38.7613", or the name of the shop on Google Maps. Empty: the map looks for the address. */
   mapQuery: string
 }

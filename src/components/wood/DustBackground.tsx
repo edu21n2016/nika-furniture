@@ -63,11 +63,13 @@ export function DustBackground({ inside = false, faint = false }: { inside?: boo
       density = pixelDensity()
       canvas.width = Math.round(width * density)
       canvas.height = Math.round(height * density)
-      const count = Math.round((width < 720 ? 150 : 560) * (inside ? 0.35 : 1))
+      const count = Math.round((width < 720 ? 50 : 340) * (inside ? 0.35 : 1))
       if (widthChanged) dust = Array.from({ length: count }, () => makeGrain(width, height, Math.random()))
     }
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw)
+      // Phones draw every second time: slow dust looks the same, and the battery and the scrolling are better for it.
+      if (width < 720 && time - last < 30) return
       const delta = Math.min(time - last, 60) / 1000
       last = time
       context.setTransform(density, 0, 0, density, 0, 0)

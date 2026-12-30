@@ -13,7 +13,7 @@ const still = (name: string, height = 1350) => photo(name, 1080, height)
 /** A film made with an upright phone, with its first picture. */
 const film = (name: string, duration: string, height = 1280) => ({
   src: `/media/video/${name}.mp4`,
-  poster: { src: `/media/work/posters/${name}.webp`, width: 720, height: 1280 },
+  poster: { src: `/media/work/posters/${name}.webp`, srcSm: `/media/work/posters/${name}-sm.webp`, width: 720, height: 1280 },
   width: 720,
   height,
   duration,

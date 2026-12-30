@@ -5,13 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
     <script>
-      // Set the theme before the first paint. Same key and colours as src/hooks/useTheme.ts.
+      // Before the first paint: theme, language, and what this page needs first.
+      // Same keys as src/hooks/useTheme.ts, src/i18n/index.tsx and src/components/wood/WoodIntro.tsx.
       (function () {
-        var saved = null
-        try { saved = localStorage.getItem('anika-theme') } catch (e) {}
-        if (saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark')
+        var root = document.documentElement
+        var home = location.pathname === '/'
+        var kept = function (key) { try { return localStorage.getItem(key) } catch (e) { return null } }
+        var preload = function (as, href, set, sizes) {
+          var link = document.createElement('link')
+          link.rel = as === 'script' ? 'modulepreload' : 'preload'
+          if (as === 'image') link.as = as
+          else link.crossOrigin = ''
+          if (set) { link.imageSrcset = set; link.imageSizes = sizes; link.fetchPriority = 'high' }
+          link.href = href
+          document.head.append(link)
+        }
+        var theme = kept('anika-theme')
+        if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          root.classList.add('dark')
           document.querySelector('meta[name="theme-color"]').content = '#17110d'
+        }
+        var asked = new URLSearchParams(location.search).get('lang')
+        var lang = [asked, kept('anika-lang'), /^am/i.test(navigator.language) ? 'am' : 'en'].find(function (one) { return one === 'en' || one === 'am' })
+        root.lang = lang
+        if (home) preload('image', '/media/hero/block.webp', '/media/hero/block-sm.webp 600w, /media/hero/block.webp 1000w', '(min-width: 1024px) 60vw, 300px')
+        // The code of the opened page (filled in by vite.config.ts).
+        var pages = '%PAGE_FILES%'
+        for (var i = 0; i < pages.length; i++) if (new RegExp(pages[i][0]).test(location.pathname)) pages[i][1].forEach(function (file) { preload('script', file) })
+        // The opening plays once for each visitor, and only when the line is so fast that nobody waits for it.
+        var line = navigator.connection || {}
+        if (home && !kept('anika-intro-seen') && performance.now() < 700 && !line.saveData && !/2g|3g/.test(line.effectiveType || '') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('intro-soon')
+          preload('image', '/media/wood/logo.webp')
+          preload('image', '/media/wood/grain.webp')
+          setTimeout(function () { root.classList.remove('intro-soon') }, 1000 - performance.now())
         }
       })()
     </script>
@@ -25,9 +52,64 @@
     <meta property="og:description" content="Modern solid-wood furniture from our Addis Ababa workshop. See the showroom and the making." />
     <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      What visitors on a slow line see until the site's code arrives: the top bar and the first picture, which the code
+      then replaces with the same thing. The classes are those of Header.tsx, WoodFrame.tsx and HeroSlider.tsx.
+      The words in {{ }} come from src/i18n (vite.config.ts).
+    -->
+    <template id="first-look">
+      <div class="relative flex min-h-svh flex-col">
+        <header class="fixed inset-x-0 top-0 z-50">
+          <div class="border-b border-[#8e562c]/20 bg-page dark:border-[#f3d9b4]/15">
+            <div class="container-site relative flex h-[72px] items-center justify-between gap-6 lg:h-20">
+              <a href="/" class="shrink-0"><img src="/media/logo-mark.webp" alt="ANIKA Furniture &amp; Wood Work" width="56" height="48" class="logo-mark h-11 w-auto lg:h-12" /></a>
+            </div>
+          </div>
+        </header>
+        <main class="relative z-10 flex-1">
+          <div data-page="home" class="mx-auto w-full max-w-[1800px] px-3 pt-[96px] sm:px-5 lg:px-8 lg:pt-28">
+            <div class="wood-frame">
+              <div class="wood-frame-inner">
+                <section class="workshop-dark hero">
+                  <div class="absolute inset-0 -z-20">
+                    <div class="hero-stage">
+                      <img src="/media/hero/block.webp" srcset="/media/hero/block-sm.webp 600w, /media/hero/block.webp 1000w" sizes="(min-width: 1024px) 60vw, 300px" alt="" width="1000" height="847" class="film-still" />
+                    </div>
+                    <p class="hero-note">{{home.filmNote}}</p>
+                  </div>
+                  <div class="hero-words">
+                    <div class="hero-column">
+                      <h1 class="h-display wood-light hero-title">{{home.films.block.title}}</h1>
+                      <p class="lead on-photo mt-4 max-w-md flat:!mt-2 text-white">{{home.films.block.lead}}</p>
+                      <div class="hero-buttons">
+                        <a href="/showroom" class="btn btn-primary"><span>{{home.heroShowroom}}</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+                        <a href="/contact" class="btn btn-glass">{{nav.cta}}</a>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div data-page="other" class="container-site pt-[92px] lg:pt-[116px]"><div class="skeleton h-[60vh]"></div></div>
+        </main>
+      </div>
+    </template>
+    <script>
+      (function () {
+        if (/^\/admin(\/|$)/.test(location.pathname)) return
+        var look = document.getElementById('first-look').content.cloneNode(true)
+        look.querySelector('[data-page="' + (location.pathname === '/' ? 'other' : 'home') + '"]').remove()
+        if (document.documentElement.lang === 'am') {
+          look.querySelectorAll('[data-am]').forEach(function (part) { part.textContent = part.dataset.am })
+        }
+        document.getElementById('root').append(look)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

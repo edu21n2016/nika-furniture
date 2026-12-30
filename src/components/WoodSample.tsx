@@ -9,8 +9,8 @@ const TONES: [RegExp, string][] = [
   [/oak|pine|ash|maple|birch|light/i, 'chest-pale'],
 ]
 
-/** Drawers beside each other, for one to four facts. */
-const COLUMNS = ['', '', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-2 lg:grid-cols-4']
+/** Drawers beside each other, for one to six facts. With five, the last one is twice as wide. */
+const COLUMNS = ['', '', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-2 lg:grid-cols-4', 'sm:grid-cols-2 lg:grid-cols-3 sm:[&>:last-child]:col-span-2', 'sm:grid-cols-2 lg:grid-cols-3']
 
 /** Keeps "180 × 200 cm" on one line. */
 const keepSizes = (text: string) => text.replace(/ × /g, '\u00a0×\u00a0').replace(/(\d) (?=cm|ሴ)/g, '$1\u00a0')
@@ -23,6 +23,8 @@ export function WoodSample({ product }: { product: Product }) {
     [t.product.material, pick(product.material)],
     [t.product.dimensions, pick(product.dimensions)],
     [t.product.finish, pick(product.finish)],
+    [t.product.delivery, pick(product.delivery)],
+    [t.product.guarantee, pick(product.guarantee)],
     [t.product.madeIn, t.product.madeInValue],
   ].filter(([, value]) => value)
   return (

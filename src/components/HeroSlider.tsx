@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import { getHeroSlides } from '../data/api'
 import type { HeroSlide } from '../data/types'
 import { useLanguage } from '../i18n'
 import { Img } from './Img'
@@ -10,7 +11,7 @@ import { FurnitureFilms } from './wood/FurnitureFilms'
 import { prefersReducedMotion } from './wood/shared'
 import { WoodFrame } from './wood/WoodFrame'
 
-/** How long each photo stays, in ms. */
+/** How long each photo or picture stays, in ms. */
 const PHOTO_STAY = 6000
 /** Longest extra time a slide waits for a mouse resting on the words, in ms. */
 const MOUSE_WAIT = 3000
@@ -32,9 +33,10 @@ function useIntroPlaying() {
 /**
  * Short 3D films that follow each other, with the headline and buttons beside them.
  * Phones can swipe. A film holds its last picture a moment longer under a mouse on the words, and
- * for as long as someone is on the buttons with the keyboard. Devices that cannot show 3D get the photos instead.
+ * for as long as someone is on the buttons with the keyboard. Until the films are there (and on slow lines always)
+ * a picture of each piece stands in their place. Devices that cannot show 3D get the shop's photos instead.
  */
-export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
+export function HeroSlider() {
   const { t, pick } = useLanguage()
   const [index, setIndex] = useState(0)
   const mouseOn = useRef(false)
@@ -42,15 +44,24 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
   const [films, setFilms] = useState<'loading' | 'ready' | 'failed'>('loading')
   const introPlaying = useIntroPlaying()
   const touchX = useRef<number | null>(null)
+  // index.html shows the first words already; only the next ones move in.
+  const moved = useRef(false)
+  const [photos, setPhotos] = useState<HeroSlide[]>([])
+  useEffect(() => {
+    if (films === 'failed') getHeroSlides().then(setPhotos, () => undefined)
+  }, [films])
 
-  const showFilms = films !== 'failed'
+  const showFilms = !photos.length
   const count = showFilms ? FILMS.length : photos.length
-  const words = showFilms || !photos.length ? t.home.films[FILMS[showFilms ? index : 0].id] : { title: pick(photos[index].title), lead: pick(photos[index].lead) }
-  const go = (step: number) => setIndex((current) => (current + step + count) % count)
-  const stay = showFilms ? FILMS[index].seconds * 1000 : PHOTO_STAY
+  const words = showFilms ? t.home.films[FILMS[index].id] : { title: pick(photos[index % count].title), lead: pick(photos[index % count].lead) }
+  const go = (step: number) => {
+    moved.current = true
+    setIndex((current) => (current + step + count) % count)
+  }
+  const stay = films === 'ready' ? FILMS[index].seconds * 1000 : PHOTO_STAY
 
   useEffect(() => {
-    if (introPlaying || films === 'loading' || prefersReducedMotion()) return undefined
+    if (introPlaying || prefersReducedMotion()) return undefined
     let shown = 0
     let last = performance.now()
     const timer = window.setInterval(() => {
@@ -58,6 +69,9 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
       if (!document.hidden) shown += Math.min(now - last, 1000)
       last = now
       if (shown < stay || keyboardOn.current || (mouseOn.current && shown < stay + MOUSE_WAIT)) return
+      // Stopped here: a busy phone could count twice before the next film begins, and jump over it.
+      window.clearInterval(timer)
+      moved.current = true
       setIndex((current) => (current + 1) % count)
     }, 200)
     return () => window.clearInterval(timer)
@@ -67,7 +81,7 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
     <WoodFrame>
       <section
         aria-label={t.home.slideshow}
-        className="workshop-dark relative isolate flex h-[calc(100svh-132px)] max-h-[640px] min-h-[540px] items-end sm:max-lg:max-h-[700px] flat:!h-[calc(100svh-118px)] flat:!min-h-[250px] flat:!items-center overflow-hidden text-white lg:items-center lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-156px)] lg:min-h-[480px] lg:w-full"
+        className="workshop-dark hero"
         onTouchStart={(event) => {
           touchX.current = event.touches[0].clientX
         }}
@@ -79,15 +93,15 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
       >
         {showFilms ? (
           <div className="absolute inset-0 -z-20">
-            <div className="absolute inset-x-0 top-6 h-[42%] sm:max-lg:h-[52%] flat:!inset-y-0 flat:!left-auto flat:!h-full flat:!w-[56%] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[64%]">
-              <FurnitureFilms index={index} playing={!introPlaying} label={t.home.films[FILMS[index % FILMS.length].id].alt} onReady={() => setFilms('ready')} onFail={() => { setIndex(0); setFilms('failed') }} />
+            <div className="hero-stage">
+              <FurnitureFilms index={index} playing={!introPlaying} label={t.home.films[FILMS[index % FILMS.length].id].alt} onReady={() => setFilms('ready')} onFail={() => setFilms('failed')} />
             </div>
-            <p className="absolute left-5 top-4 max-w-[70%] text-xs text-white/75 flat:!bottom-3 flat:!left-auto flat:!right-24 flat:!top-auto lg:bottom-5 lg:left-auto lg:right-8 lg:top-auto lg:text-sm">{t.home.filmNote}</p>
+            <p className="hero-note">{t.home.filmNote}</p>
           </div>
         ) : (
           <>
             {photos.map((item, i) => (
-              <div key={item.id} aria-hidden="true" className={`absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`}>
+              <div key={item.id} aria-hidden="true" className={`absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-in-out ${i === index % count ? 'opacity-100' : 'opacity-0'}`}>
                 <Img photo={item.photo} alt="" eager={i === 0} className="h-full w-full object-cover" />
               </div>
             ))}
@@ -98,9 +112,9 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
 
         <DustBackground inside />
 
-        <div className="px-5 pb-12 sm:px-10 sm:pb-12 flat:!pb-0 lg:px-16 lg:pb-0">
+        <div className="hero-words">
           <div
-            className="max-w-xl flat:!max-w-[46vw] lg:max-w-[23rem] xl:max-w-xl"
+            className="hero-column"
             onPointerEnter={(event) => {
               mouseOn.current = event.pointerType === 'mouse'
             }}
@@ -114,11 +128,11 @@ export function HeroSlider({ photos }: { photos: HeroSlide[] }) {
               keyboardOn.current = false
             }}
           >
-            <div key={index} className="animate-fade-up">
-              <h1 className="h-display wood-light text-[2.05rem] sm:text-6xl flat:!text-3xl lg:text-[2.75rem] xl:text-6xl">{words.title}</h1>
+            <div key={index} className={moved.current ? 'animate-fade-up' : ''}>
+              <h1 className="h-display wood-light hero-title">{words.title}</h1>
               <p className="lead on-photo mt-4 max-w-md flat:!mt-2 text-white">{words.lead}</p>
             </div>
-            <div className="mt-7 flex flex-wrap gap-3 flat:!mt-4 lg:mt-9">
+            <div className="hero-buttons">
               <Link to="/showroom" className="btn btn-primary">
                 {t.home.heroShowroom} <ArrowRight size={18} />
               </Link>

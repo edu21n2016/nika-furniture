@@ -48,9 +48,9 @@ export const en = {
     onOffer: 'On offer',
     askPrice: 'Ask for price',
     price: (amount: string) => `${amount} Birr`,
+    priceFrom: (amount: string) => `From ${amount} Birr`,
   },
   intro: {
-    skip: 'Skip',
     tagline: 'Furniture & Wood Work',
   },
   search: {
@@ -110,6 +110,8 @@ export const en = {
     material: 'Material',
     dimensions: 'Dimensions',
     finish: 'Finish',
+    delivery: 'Delivery time',
+    guarantee: 'Guarantee',
     madeIn: 'Made in',
     madeInValue: 'Our Addis\u00a0Ababa workshop',
     askSize: 'Ask for your size',
@@ -151,6 +153,8 @@ export const en = {
   about: {
     title: 'Furniture with a long life.',
     lead: 'ANIKA is a furniture and wood work studio in Addis Ababa. We design, build and deliver modern furniture for homes, offices and hotels.',
+    kitchenPhoto: 'A maker opens the cupboards of a new light grey kitchen',
+    workshopPhoto: 'A maker opens a tall wardrobe in the workshop',
     storyTitle: 'Started at one workbench',
     story: [
       { title: '2014', text: 'ANIKA began with one workbench and one idea: furniture should be made properly, from real wood.' },

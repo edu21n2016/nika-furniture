@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../i18n'
-import { clamp, drawChip, loadImage, pixelDensity, prefersReducedMotion, random } from './shared'
+import { clamp, drawChip, loadImage, pixelDensity, random } from './shared'
 
-const SEEN_KEY = 'anika-intro-seen'
 const LOGO_RATIO = 786 / 900
 // Timeline in ms: dust gathers → the carved logo is whole → the wind takes it apart.
-const GATHER = 1900
-const RELEASE = 2900
-const SWEEP = 550 // how long the wind needs to cross the logo
-const FLIGHT = 900
+// One second in all: people came for the furniture.
+const GATHER = 400
+const RELEASE = 620
+const SWEEP = 130 // how long the wind needs to cross the logo
+const LATE = 40
+const FLIGHT = 210
+/** How long the pictures of the logo may take, in ms. */
+const PATIENCE = 250
 /** Height in px of the rows the logo crumbles in. */
 const ROW = 3
-const END = RELEASE + SWEEP + FLIGHT
+const END = RELEASE + SWEEP + LATE + FLIGHT
 
 type Chip = {
   sx: number; sy: number // start, outside the screen
@@ -30,18 +33,12 @@ type Chip = {
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 const easeIn = (t: number) => t * t
 
-function shouldPlay() {
-  if (window.location.pathname !== '/' || prefersReducedMotion()) return false
-  try {
-    return window.sessionStorage.getItem(SEEN_KEY) !== '1'
-  } catch {
-    return true
-  }
-}
+/** index.html decides, before anything is shown: it covers the page only when the line is fast enough. */
+const shouldPlay = () => document.documentElement.classList.contains('intro-soon')
 
 function markSeen() {
   try {
-    window.sessionStorage.setItem(SEEN_KEY, '1')
+    window.localStorage.setItem('anika-intro-seen', '1')
   } catch {
     // Not remembered; the intro plays again next visit.
   }
@@ -50,7 +47,7 @@ function markSeen() {
 /**
  * First visit to the home page: wood dust blows in from every side and settles into
  * the ANIKA logo carved in wood, then the wind carries it off and the page appears.
- * Plays once per browser session. Any tap, key or scroll skips it.
+ * Takes one second, once for each visitor, and never on a slow line. Any tap, key or scroll ends it.
  */
 export function WoodIntro() {
   const { t } = useLanguage()
@@ -61,6 +58,8 @@ export function WoodIntro() {
 
   useEffect(() => {
     if (!active) return undefined
+    // Our own cover is there now.
+    document.documentElement.classList.remove('intro-soon')
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
     let frame = 0
@@ -115,7 +114,7 @@ export function WoodIntro() {
 
     const makeChips = (art: HTMLCanvasElement, c: CanvasRenderingContext2D) => {
       const { data } = c.getImageData(0, 0, art.width, art.height)
-      const wanted = width < 720 ? 2000 : 6000
+      const wanted = width < 720 ? 900 : 3500
       const chips: Chip[] = []
       const reach = Math.hypot(width, height) / 2 + 60
       for (let tries = 0; chips.length < wanted && tries < wanted * 12; tries += 1) {
@@ -136,7 +135,7 @@ export function WoodIntro() {
           ey: ty + random(-0.42, 0.24) * height,
           bend: random(-140, 140),
           delay: random(0, 0.42),
-          release: RELEASE + (1 - (tx - left) / artWidth) * SWEEP + random(0, 120),
+          release: RELEASE + (1 - (tx - left) / artWidth) * SWEEP + random(0, LATE),
           length: small ? random(1, 2.2) : random(2, 6),
           thickness: small ? random(0.8, 1.4) : random(1, 2.2),
           angle: random(-0.5, 0.5),
@@ -159,7 +158,7 @@ export function WoodIntro() {
           return
         }
         frame = requestAnimationFrame(render)
-        if (now > RELEASE + 200 && !faded) {
+        if (now > RELEASE && !faded) {
           faded = true
           setLeaving(true)
         }
@@ -167,7 +166,7 @@ export function WoodIntro() {
         context.clearRect(0, 0, canvas.width, canvas.height)
 
         // The solid carving fades in under the settling dust, then is wiped right to left.
-        const solid = clamp((now - GATHER * 0.72) / 600)
+        const solid = clamp((now - GATHER * 0.72) / 160)
         const wiped = clamp((now - RELEASE) / SWEEP)
         if (solid > 0 && wiped < 1) {
           context.globalAlpha = solid
@@ -211,7 +210,7 @@ export function WoodIntro() {
     }
 
     // On a slow connection show the page rather than make the visitor wait for the intro.
-    const giveUp = window.setTimeout(finish, 2500)
+    const giveUp = window.setTimeout(finish, PATIENCE)
     Promise.all([loadImage('/media/wood/logo.webp'), loadImage('/media/wood/grain.webp'), document.fonts.load(`800 ${textSize}px "Archivo Variable"`), /[\u1200-\u137f]/.test(tagline) && document.fonts.load(`800 ${textSize}px "Noto Sans Ethiopic Variable"`, tagline)])
       .then(([logo, grain]) => {
         if (stopped) return
@@ -239,16 +238,14 @@ export function WoodIntro() {
   if (!active) return null
   return (
     <div
+      aria-hidden="true"
       onClick={() => {
         markSeen()
         setActive(false)
       }}
-      className={`fixed inset-0 z-[100] transition-colors duration-700 ${leaving ? 'bg-transparent' : 'bg-page'}`}
+      className={`fixed inset-0 z-[100] transition-colors duration-300 ${leaving ? 'bg-transparent' : 'bg-page'}`}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="h-full w-full" />
-      <button type="button" className={`btn btn-sm btn-outline absolute bottom-6 right-6 transition-opacity ${leaving ? 'opacity-0' : ''}`}>
-        {t.intro.skip}
-      </button>
+      <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   )
 }

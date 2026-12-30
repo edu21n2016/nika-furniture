@@ -13,14 +13,14 @@ import { ShopMap } from '../components/ShopMap'
 import { CardSkeletons, ErrorState } from '../components/States'
 import { WoodFrame } from '../components/wood/WoodFrame'
 import { WoodSign } from '../components/wood/WoodSign'
-import { getHeroSlides, getProducts, getRooms } from '../data/api'
+import { getProducts, getRooms } from '../data/api'
 import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
 import { useChatAside } from '../hooks/useChatAside'
 import { useOpenNow } from '../hooks/useOpenNow'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSite } from '../hooks/useSite'
-import { mapLink } from '../lib/contact'
+import { addressLine, mapLink } from '../lib/contact'
 import { homePieces } from '../lib/homePlaces'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
@@ -149,7 +149,7 @@ function CustomOrder() {
 
 /** Address, hours (and if the shop is open now), contact buttons, and the map in a thin wooden frame. */
 function VisitSection({ title, lead }: { title: string; lead: string }) {
-  const { t, pick } = useLanguage()
+  const { t, pick, lang } = useLanguage()
   const site = useSite()
   const { open } = useOpenNow()
   const partRef = useChatAside<HTMLElement>()
@@ -166,7 +166,7 @@ function VisitSection({ title, lead }: { title: string; lead: string }) {
                 <MapPin size={20} />
               </span>
               <a href={mapLink(site)} target="_blank" rel="noreferrer" className="py-2.5 font-bold leading-snug underline-offset-4 sm:text-lg hover:underline">
-                {pick(site.address)}
+                {addressLine(site, lang)}
               </a>
             </li>
             <li className="flex items-center gap-4 py-4">
@@ -197,7 +197,6 @@ function VisitSection({ title, lead }: { title: string; lead: string }) {
 export function Home() {
   const { t } = useLanguage()
   usePageMeta()
-  const hero = useApi(getHeroSlides)
   const rooms = useApi(getRooms)
   const products = useApi(() => getProducts())
 
@@ -205,7 +204,7 @@ export function Home() {
     <>
       <div className="mx-auto w-full max-w-[1800px] px-3 pt-[96px] sm:px-5 lg:px-8 lg:pt-28">
         {/* The films need no data, so Home still opens well when the slides cannot be loaded. */}
-        {hero.data || hero.error ? <HeroSlider photos={hero.data ?? []} /> : <div className="arch h-[calc(100svh-118px)] max-h-[654px] min-h-[554px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-142px)]" />}
+        <HeroSlider />
       </div>
       {rooms.error || products.error ? (
         <div className="container-site section">

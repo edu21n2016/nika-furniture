@@ -17,9 +17,9 @@ import { useLoad } from './useLoad'
 type Form = Omit<PieceInput, 'photoIds' | 'filmId' | 'status' | 'priceBirr' | 'offerPercent'> & { price: string; offer: string; photos: StoredPhoto[]; film: StoredFilm | null }
 
 const both = () => ({ en: '', am: '' })
-const EMPTY: Form = { room: '', name: both(), summary: both(), description: both(), material: both(), dimensions: both(), finish: both(), otherNames: '', price: '', offer: '', tag: null, featured: false, madeToOrder: true, photos: [], film: null }
-const toForm = ({ priceBirr, offerPercent, room, name, summary, description, material, dimensions, finish, otherNames, tag, featured, madeToOrder, photos, film }: Piece): Form => ({
-  room, name, summary, description, material, dimensions, finish, otherNames, tag, featured, madeToOrder, photos, film,
+const EMPTY: Form = { room: '', name: both(), summary: both(), description: both(), material: both(), dimensions: both(), finish: both(), delivery: both(), guarantee: both(), otherNames: '', price: '', priceFrom: false, offer: '', tag: null, featured: false, madeToOrder: true, photos: [], film: null }
+const toForm = ({ priceBirr, offerPercent, room, name, summary, description, material, dimensions, finish, delivery, guarantee, otherNames, priceFrom, tag, featured, madeToOrder, photos, film }: Piece): Form => ({
+  room, name, summary, description, material, dimensions, finish, delivery, guarantee, otherNames, priceFrom, tag, featured, madeToOrder, photos, film,
   price: priceBirr ? String(priceBirr) : '',
   offer: offerPercent ? String(offerPercent) : '',
 })
@@ -101,7 +101,7 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
   const visitorPrice = price && offer >= 1 && offer <= 90 ? Math.round(price * (1 - offer / 100)) : price
   const canPreview = form.photos.length > 0 && Boolean(form.name.en.trim() || form.name.am.trim())
   const waiting = Boolean(uploading) || filmBusy
-  const text = (field: 'name' | 'summary' | 'description' | 'material' | 'dimensions' | 'finish') => ({ id: `piece-${field}`, value: form[field], onChange: (value: Form[typeof field]) => set(field, value) })
+  const text = (field: 'name' | 'summary' | 'description' | 'material' | 'dimensions' | 'finish' | 'delivery' | 'guarantee') => ({ id: `piece-${field}`, value: form[field], onChange: (value: Form[typeof field]) => set(field, value) })
 
   return (
     <div>
@@ -175,7 +175,12 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
                   </label>
                   <input id="piece-offer" type="text" inputMode="numeric" value={form.offer} onChange={(event) => set('offer', digits(event.target.value).slice(0, 2))} aria-invalid={trouble === 'offer'} className="field tabular-nums" />
                 </div>
-                <p className="col-span-2 -mt-1 text-sm text-ink-muted">{price ? a.after(visitorPrice.toLocaleString('en-US')) : a.priceHint}</p>
+                <p className="col-span-2 -mt-1 text-sm text-ink-muted">{price ? a[form.priceFrom ? 'afterFrom' : 'after'](visitorPrice.toLocaleString('en-US')) : a.priceHint}</p>
+                {price > 0 && (
+                  <div className="col-span-2 -mt-2">
+                    <Tick label={a.priceFrom} checked={form.priceFrom} onChange={(value) => set('priceFrom', value)} />
+                  </div>
+                )}
                 <div className="col-span-2 -mt-3 empty:hidden">
                   <Wrong>{(trouble === 'price' || trouble === 'offer') && a.trouble[trouble]}</Wrong>
                 </div>
@@ -195,6 +200,8 @@ function Fields({ id, opened, empty }: { id: string; opened: Piece | null; empty
               <TwoLanguages {...text('material')} label={a.material} />
               <TwoLanguages {...text('dimensions')} label={a.dimensions} hint={a.sizeHint} />
               <TwoLanguages {...text('finish')} label={a.finish} />
+              <TwoLanguages {...text('delivery')} label={a.delivery} hint={a.deliveryHint} />
+              <TwoLanguages {...text('guarantee')} label={a.guarantee} hint={a.guaranteeHint} />
             </div>
           </Panel>
 

@@ -60,7 +60,7 @@ admin.post('/translate', bodyLimit({ maxSize: 20_000, onError: (c) => c.json({ e
 
 // ── Furniture ──
 
-const TEXTS = ['name', 'summary', 'description', 'material', 'dimensions', 'finish'] as const
+const TEXTS = ['name', 'summary', 'description', 'material', 'dimensions', 'finish', 'delivery', 'guarantee'] as const
 
 admin.get('/products', async (c) => {
   const { results } = await c.env.DB.prepare(
@@ -75,6 +75,7 @@ admin.get('/products', async (c) => {
       room: row.room,
       name: textOf(row, 'name'),
       priceBirr: row.price_birr,
+      priceFrom: Boolean(row.price_from),
       offerPercent: row.offer_percent,
       onHome: Boolean(row.on_home),
       status: row.status,
@@ -92,7 +93,7 @@ async function readPiece(env: Env, id: number): Promise<Piece | null> {
     ])
   ).map(({ results }) => results)
   if (!row) return null
-  const [name, summary, description, material, dimensions, finish] = TEXTS.map((text) => textOf(row, text))
+  const [name, summary, description, material, dimensions, finish, delivery, guarantee] = TEXTS.map((text) => textOf(row, text))
   return {
     id: row.id,
     slug: row.slug,
@@ -103,8 +104,11 @@ async function readPiece(env: Env, id: number): Promise<Piece | null> {
     material,
     dimensions,
     finish,
+    delivery,
+    guarantee,
     otherNames: row.other_names,
     priceBirr: row.price_birr,
+    priceFrom: Boolean(row.price_from),
     offerPercent: row.offer_percent,
     tag: row.tag,
     featured: Boolean(row.featured),
@@ -123,7 +127,7 @@ admin.get('/products/:id{[0-9]+}', async (c) => {
 
 /** The columns of a piece from what the admin sent, or the reason why it is not right. Nothing from the browser is trusted. */
 async function checkPiece(env: Env, input: Record<string, unknown>): Promise<{ columns: Record<string, string | number | null>; photoIds: number[] } | Refusal> {
-  const texts = textColumns(input, { name: 120, summary: 300, description: 3000, material: 300, dimensions: 300, finish: 300 })
+  const texts = textColumns(input, { name: 120, summary: 300, description: 3000, material: 300, dimensions: 300, finish: 300, delivery: 300, guarantee: 300 })
   if (!texts) return 'text'
   const columns: Record<string, string | number | null> = texts
   if (!columns.name_en && !columns.name_am) return 'name'
@@ -154,6 +158,7 @@ async function checkPiece(env: Env, input: Record<string, unknown>): Promise<{ c
     room_id: room.id,
     other_names: otherNames.trim(),
     price_birr: priceBirr,
+    price_from: Number(Boolean(priceBirr && input.priceFrom)),
     offer_percent: offerPercent,
     tag,
     featured: Number(Boolean(input.featured)),

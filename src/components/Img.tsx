@@ -47,11 +47,13 @@ export function Img({ photo, alt, sizes = '100vw', eager = false, className = ''
 
   const whole = typeof wanted === 'string' ? watch && cut : wanted
   const tone = photo.light ? TONE : ''
+  // Most photos are 1600 and 800 wide. The covers of phone films are smaller.
+  const [small, large] = photo.width && photo.width <= 800 ? [450, photo.width] : [800, 1600]
   const img = (
     <img
       ref={ref}
       src={photo.src}
-      srcSet={photo.srcSm ? `${photo.srcSm} 800w, ${photo.src} 1600w` : undefined}
+      srcSet={photo.srcSm ? `${photo.srcSm} ${small}w, ${photo.src} ${large}w` : undefined}
       sizes={photo.srcSm ? sizes : undefined}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}

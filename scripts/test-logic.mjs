@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const entry = `export { homePieces } from './src/lib/homePlaces'; export { withNew } from './src/admin/newOrders'; export { timeInWords } from './src/lib/openHours'`
+const entry = `export { homePieces } from './src/lib/homePlaces'; export { withNew } from './src/admin/newOrders'; export { timeInWords } from './src/lib/openHours'; export { addressLine, mapEmbed, mapLink } from './src/lib/contact'`
 const { outputFiles } = await build({ stdin: { contents: entry, resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', write: false })
-const { homePieces, withNew, timeInWords } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`)
+const { homePieces, withNew, timeInWords, addressLine, mapEmbed, mapLink } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`)
 
 test('the home page takes the chosen pieces in their places, then the newest others', () => {
   const all = [{ slug: 'new' }, { slug: 'b', featured: true, homePlace: 1 }, { slug: 'old' }, { slug: 'a', featured: true, homePlace: -2 }, { slug: 'older' }, { slug: 'oldest' }]
@@ -31,6 +31,14 @@ test('new orders join the open list without a gap', () => {
 
 test('times on the Ethiopian clock', () => {
   for (const [time, words] of [[8.5, 'ከጠዋቱ 2:30'], [13, 'ከቀኑ 7:00'], [18, 'ከምሽቱ 12:00'], [0.25, 'ከሌሊቱ 6:15']]) assert.equal(timeInWords(time).am, words)
+})
+
+test('the address leaves empty parts out, and the map goes to the exact place', () => {
+  const shop = { address: { area: { en: 'Area', am: 'አካባቢ' }, landmark: { en: '', am: '' }, city: { en: 'City', am: '' } }, mapQuery: '' }
+  assert.deepEqual([addressLine(shop, 'en'), addressLine(shop, 'am')], ['Area, City', 'አካባቢ፣ City'])
+  assert.match(mapLink(shop), /query=Area%2C%20City$/)
+  assert.ok(!mapEmbed(shop).includes('z='))
+  assert.match(mapEmbed({ ...shop, mapQuery: '9.01, 38.76' }), /q=9\.01%2C%2038\.76&z=17&/)
 })
 
 test('migration 0008 keeps every order and gives old home pieces their places', () => {

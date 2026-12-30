@@ -15,8 +15,12 @@ export type PieceInput = {
   material: Localized
   dimensions: Localized
   finish: Localized
+  delivery: Localized
+  guarantee: Localized
   otherNames: string
   priceBirr: number | null
+  /** Shown as "From … Birr". */
+  priceFrom: boolean
   offerPercent: number | null
   tag: ProductTag | null
   featured: boolean
@@ -36,7 +40,7 @@ export type Piece = Omit<PieceInput, 'photoIds' | 'filmId'> & {
 }
 
 /** One line in the furniture list. */
-export type PieceLine = Pick<Piece, 'id' | 'slug' | 'room' | 'name' | 'priceBirr' | 'offerPercent' | 'status'> & {
+export type PieceLine = Pick<Piece, 'id' | 'slug' | 'room' | 'name' | 'priceBirr' | 'priceFrom' | 'offerPercent' | 'status'> & {
   /** Stands on the home page now. */
   onHome: boolean
   cover?: Photo
@@ -102,8 +106,11 @@ export type ShopInput = {
   tiktok: string
   instagram: string
   facebook: string
+  area: Localized
+  landmark: Localized
+  /** The city. */
   address: Localized
-  /** A place name or coordinates for Google Maps. */
+  /** Coordinates or a place name for Google Maps. Empty: the address. */
   mapQuery: string
   /** 0 = Sunday. */
   days: number[]

@@ -134,8 +134,10 @@ function Fields({ start }: { start: Stored }) {
           </Panel>
           <Panel title={a.place}>
             <div className="mt-4 grid gap-6">
+              <TwoLanguages id="shop-area" label={a.area} hint={a.areaHint} max={200} value={form.area} onChange={(area) => set({ area })} />
+              <TwoLanguages id="shop-landmark" label={a.landmark} hint={a.landmarkHint} max={200} value={form.landmark} onChange={(landmark) => set({ landmark })} />
               <TwoLanguages id="shop-address" label={a.address} max={200} value={form.address} onChange={(address) => set({ address })} wrong={trouble === 'address' ? a.trouble.address : undefined} />
-              {field('mapQuery', a.map, 'text', '9.0108, 38.7613', a.mapHint)}
+              {field('mapQuery', a.map, 'text', '9.0000, 38.0000', a.mapHint)}
             </div>
           </Panel>
         </div>

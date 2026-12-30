@@ -2,9 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The site's fonts, cut down to the letters it uses (a third of the size). The Amharic one is downloaded only when Amharic is on the page. */
+@font-face { font-family: 'Archivo Variable'; src: url('./fonts/archivo.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'Noto Sans Ethiopic Variable'; src: url('./fonts/ethiopic.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+1200-1357, U+135D-137C; }
 /* Only the letters of the word "አማርኛ" (under 2 KB), so the language button looks right
    without English visitors downloading the full Amharic font. */
 @font-face { font-family: 'Amharic Label'; src: url('./fonts/amharic-label.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+/* The opening is about to play (see index.html): only the page colour until then. */
+html.intro-soon body::before { content: ''; position: fixed; inset: 0; z-index: 99; background: rgb(var(--page)); }
 
 /* ── Base ─────────────────────────────────────────────── */
 @layer base {
@@ -148,6 +154,15 @@
   }
   .wood-frame-inner { @apply relative overflow-hidden; border-top-right-radius: calc(var(--arch) - var(--frame)); }
   .wood-frame-inner::after { content: ''; @apply pointer-events-none absolute inset-0; border-radius: inherit; box-shadow: inset 0 2px 6px rgba(20, 8, 2, .55), inset 0 0 0 1px rgba(20, 8, 2, .4); }
+  /* The first picture of the home page. Shared by HeroSlider.tsx and the first look in index.html, so nothing moves when one follows the other. */
+  .hero { @apply relative isolate flex h-[calc(100svh-132px)] max-h-[640px] min-h-[540px] items-end overflow-hidden text-white sm:max-lg:max-h-[700px] lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-156px)] lg:min-h-[480px] lg:w-full lg:items-center flat:!h-[calc(100svh-118px)] flat:!min-h-[250px] flat:!items-center; }
+  .hero-stage { @apply absolute inset-x-0 top-6 h-[42%] sm:max-lg:h-[52%] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[64%] flat:!inset-y-0 flat:!left-auto flat:!h-full flat:!w-[56%]; }
+  .film-still { @apply absolute inset-0 h-full w-full object-contain; transition: opacity .45s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 95%, transparent); }
+  .hero-note { @apply absolute left-5 top-4 max-w-[70%] text-xs text-white/75 lg:bottom-5 lg:left-auto lg:right-8 lg:top-auto lg:text-sm flat:!bottom-3 flat:!left-auto flat:!right-24 flat:!top-auto; }
+  .hero-words { @apply px-5 pb-12 sm:px-10 lg:px-16 lg:pb-0 flat:!pb-0; }
+  .hero-column { @apply max-w-xl lg:max-w-[23rem] xl:max-w-xl flat:!max-w-[46vw]; }
+  .hero-title { @apply text-[2.05rem] sm:text-6xl lg:text-[2.75rem] xl:text-6xl flat:!text-3xl; }
+  .hero-buttons { @apply mt-7 flex flex-wrap gap-3 lg:mt-9 flat:!mt-4; }
   /* Room photo in the showroom menu, its name on a dark shade. */
   .room-tile {
     @apply relative isolate flex h-[clamp(240px,40vh,320px)] items-end overflow-hidden rounded-ui bg-night text-white focus-visible:ring-white;
@@ -561,6 +576,8 @@
   .drawer:nth-child(2)::after { background-position: 70% 60%; }
   .drawer:nth-child(3)::after { background-position: 45% 85%; }
   .drawer:nth-child(4)::after { background-position: 90% 15%; }
+  .drawer:nth-child(5)::after { background-position: 10% 70%; }
+  .drawer:nth-child(6)::after { background-position: 60% 5%; }
   .drawer > * { @apply relative z-[1]; }
   /* The brass knob: at the right on phones, above the words on wide screens. */
   .drawer::before { content: ''; @apply absolute right-5 top-1/2 z-[1] h-6 w-6 -translate-y-1/2 rounded-full lg:left-1/2 lg:right-auto lg:top-5 lg:-translate-x-1/2 lg:translate-y-0; background: radial-gradient(circle at 36% 30%, #fff0cc, #d9a95f 38%, #8d5a26 78%, #5c3714); box-shadow: 0 4px 5px rgba(20, 8, 2, .6), 0 0 0 2px rgba(20, 8, 2, .28); }

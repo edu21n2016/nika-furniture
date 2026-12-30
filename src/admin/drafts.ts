@@ -71,7 +71,7 @@ export function useDraft<Stored extends { updatedAt: string }, Form>(name: strin
   const updatedAt = stored?.updatedAt ?? ''
   const [kept] = useState(() => readDraft<Form>(name))
   const [mark, setMark] = useState(() => ({ at: kept?.at ?? Date.now(), clientId: kept?.clientId ?? crypto.randomUUID() }))
-  const [form, setForm] = useState<Form>(() => kept?.form ?? start)
+  const [form, setForm] = useState<Form>(() => (kept ? { ...empty, ...kept.form } : start))
   const [note, setNote] = useState<'restored' | 'changed' | null>(kept && (kept.updatedAt === updatedAt ? 'restored' : 'changed'))
 
   // Not on the first showing: something that was only looked at has nothing to keep.

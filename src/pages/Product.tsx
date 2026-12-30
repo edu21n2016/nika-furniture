@@ -77,7 +77,7 @@ function Gallery({ product }: { product: ProductType }) {
           {...(current.type === 'photo' ? swipe : {})}
         >
           {current.type === 'video' && product.video ? (
-            <video src={product.video.src} poster={product.video.poster?.src ?? product.photos[0]?.src} controls playsInline preload="metadata" className="bg-black !object-contain" />
+            <video src={product.video.src} poster={product.video.poster?.src ?? product.photos[0]?.src} controls playsInline preload="none" className="bg-black !object-contain" />
           ) : (
             <>
               {odd && <img src={photo.srcSm ?? photo.src} alt="" aria-hidden="true" className={`absolute inset-0 scale-110 blur-xl ${photo.plain || photo.light ? '' : 'opacity-70'} ${photo.light ? TONE : ''}`} />}

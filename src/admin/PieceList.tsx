@@ -155,7 +155,7 @@ export function PieceList() {
                 <span className="line-clamp-2 font-bold leading-snug sm:text-lg">{name}</span>
                 <span className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-[15px] text-ink-muted">
                   {pick(rooms?.find((entry) => entry.slug === piece.room)?.name)}
-                  <Price product={{ priceBirr: piece.priceBirr ?? undefined, offer: piece.offerPercent ? { percent: piece.offerPercent } : undefined } as Product} className="!font-medium" />
+                  <Price product={{ priceBirr: piece.priceBirr ?? undefined, priceFrom: piece.priceFrom, offer: piece.offerPercent ? { percent: piece.offerPercent } : undefined } as Product} className="!font-medium" />
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
                   {piece.onHome && (

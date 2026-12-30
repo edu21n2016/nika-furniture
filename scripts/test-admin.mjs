@@ -96,7 +96,7 @@ const upload = async (large = image(), small = image(), width = 1200, height = 8
 }
 const both = (en, am = '') => ({ en, am })
 const piece = (more = {}) => ({
-  room: 'kitchen', name: both('Round Table', 'ክብ ጠረጴዛ'), summary: both(''), description: both(''), material: both(''), dimensions: both(''), finish: both(''),
+  room: 'kitchen', name: both('Round Table', 'ክብ ጠረጴዛ'), summary: both(''), description: both(''), material: both(''), dimensions: both(''), finish: both(''), delivery: both(''), guarantee: both(''), priceFrom: false,
   otherNames: '', priceBirr: null, offerPercent: null, tag: null, featured: false, madeToOrder: false, photoIds: [], filmId: null, status: 'draft', ...more,
 })
 
@@ -136,7 +136,7 @@ test('without a login set up nobody gets in, also not on another address', async
 test('a piece from draft to the site, changed, hidden and deleted', async () => {
   await get('/products') // now kept by the server
   const photos = [(await upload()).body, (await upload()).body, (await upload()).body]
-  const made = await call('POST', '/products', piece({ photoIds: photos.map(({ id }) => id), priceBirr: 45000, offerPercent: 10, otherNames: 'desk', madeToOrder: true }))
+  const made = await call('POST', '/products', piece({ photoIds: photos.map(({ id }) => id), priceBirr: 45000, priceFrom: true, delivery: both('3 weeks'), offerPercent: 10, otherNames: 'desk', madeToOrder: true }))
   assert.equal(made.status, 201)
   assert.equal(made.body.slug, 'round-table')
   assert.deepEqual(made.body.photos, photos)
@@ -148,6 +148,7 @@ test('a piece from draft to the site, changed, hidden and deleted', async () => 
   assert.equal(first.slug, 'round-table') // new pieces come first, and at once
   assert.deepEqual(first.offer, { percent: 10 })
   assert.equal(first.otherNames, 'desk')
+  assert.deepEqual([first.priceFrom, first.delivery, 'guarantee' in first], [true, both('3 weeks'), false]) // empty facts stay away
   assert.equal(first.photos.length, 3)
   const shown = await fetch(base + first.photos[0].src)
   assert.equal(shown.headers.get('content-type'), 'image/webp')
@@ -157,7 +158,7 @@ test('a piece from draft to the site, changed, hidden and deleted', async () => 
   const changed = await call('PUT', `/products/${id}`, piece({ updatedAt, name: both('Oval Table'), room: 'bedroom', photoIds: [photos[2].id, photos[0].id], status: 'published' }))
   assert.equal(changed.body.slug, 'round-table') // the address stays
   assert.deepEqual(changed.body.photos.map((photo) => photo.id), [photos[2].id, photos[0].id])
-  assert.equal(changed.body.priceBirr, null)
+  assert.deepEqual([changed.body.priceBirr, changed.body.priceFrom, changed.body.delivery], [null, false, both('')])
   assert.equal((await get('/products/round-table')).name.en, 'Oval Table')
   const line = (await call('GET', '/products')).body.find((item) => item.id === id)
   assert.equal(line.halfTranslated, true)
@@ -559,12 +560,14 @@ test('the shop details', async () => {
   // Saving without a change must not change the site.
   assert.equal((await save(old)).status, 200)
   assert.deepEqual(await get('/settings'), before)
-  const next = { ...old, phone: '0911 22 33 44', whatsapp: '0922334455', telegram: 'https://t.me/new_shop', facebook: '', tiktok: 'https://www.tiktok.com/@shop?_t=abc', address: both('Bole', 'ቦሌ'), mapQuery: '9.01, 38.76', days: [0, 6, 1], from: 13, to: 20.5 }
+  const next = { ...old, phone: '0911 22 33 44', whatsapp: '0922334455', telegram: 'https://t.me/new_shop', facebook: '', tiktok: 'https://www.tiktok.com/@shop?_t=abc', area: both('Bole', 'ቦሌ'), landmark: both('Next to the school'), mapQuery: '9.01, 38.76', days: [0, 6, 1], from: 13, to: 20.5 }
   assert.equal((await save(next)).status, 200)
   assert.equal((await call('PUT', '/settings', { ...old, seen: JSON.stringify(old) })).body.error, 'changed') // somebody with an older page
   const now = await get('/settings')
   assert.deepEqual(now.phone, { display: '0911 22 33 44', tel: '+251911223344' })
   assert.deepEqual([now.whatsapp, now.telegram, now.socials.facebook, now.socials.tiktok], ['251922334455', 'new_shop', '', 'https://www.tiktok.com/@shop'])
+  assert.deepEqual(now.address, { area: both('Bole', 'ቦሌ'), landmark: both('Next to the school'), city: before.address.city })
+  assert.equal(now.mapQuery, '9.01, 38.76')
   assert.deepEqual(now.hours, { en: 'Monday, Saturday, Sunday, 1:00 PM – 8:30 PM', am: 'ሰኞ፣ ቅዳሜ፣ እሑድ፣ ከቀኑ 7:00 – ምሽት 2:30' })
   const wrong = [
     ['phone', { phone: '' }], ['phone', { phone: '12' }], ['whatsapp', { whatsapp: 'abc' }], ['telegram', { telegram: 'a b' }], ['email', { email: 'x@y' }], ['email', { email: 'a@b.com?bcc=evil@x.com' }],

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType, useRef, type MouseEvent } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CrashGuard } from './components/CrashGuard'
 import { FloatingContact } from './components/FloatingContact'
@@ -8,16 +8,45 @@ import { OrderNotice } from './components/OrderNotice'
 import { DustBackground } from './components/wood/DustBackground'
 import { WoodIntro } from './components/wood/WoodIntro'
 import { lookForNews } from './hooks/useApi'
-import { About } from './pages/About'
-import { Contact } from './pages/Contact'
+import { slowLine, whenCalm } from './lib/line'
 import { Home } from './pages/Home'
-import { NotFound } from './pages/NotFound'
-import { Product } from './pages/Product'
-import { Showroom } from './pages/Showroom'
-import { Videos } from './pages/Videos'
 
 /** Visitors never download the admin. */
 const Admin = lazy(() => import('./admin/Admin'))
+
+/** The other pages come when they are opened, or before that when the phone has nothing else to do. vite.config.ts lists them too. */
+const PAGES = {
+  showroom: () => import('./pages/Showroom').then((page) => page.Showroom),
+  product: () => import('./pages/Product').then((page) => page.Product),
+  videos: () => import('./pages/Videos').then((page) => page.Videos),
+  about: () => import('./pages/About').then((page) => page.About),
+  contact: () => import('./pages/Contact').then((page) => page.Contact),
+  notFound: () => import('./pages/NotFound').then((page) => page.NotFound),
+}
+const page = (load: () => Promise<ComponentType>) => lazy(() => load().then((component) => ({ default: component }), refreshOnce))
+
+/** After an update of the site, a page that was open for long asks for a file that is gone. Loading the page again brings the new one. */
+function refreshOnce(error: Error): Promise<never> {
+  const KEY = 'anika-refreshed'
+  try {
+    if (navigator.onLine && Date.now() - Number(window.sessionStorage.getItem(KEY)) > 60_000) {
+      window.sessionStorage.setItem(KEY, String(Date.now()))
+      window.location.reload()
+      return new Promise(() => undefined)
+    }
+  } catch {
+    // Storage can be blocked; the visitor sees "try again".
+  }
+  throw error
+}
+const [Showroom, Product, Videos, About, Contact, NotFound] = Object.values(PAGES).map(page)
+
+/** The same as in index.html, while a page is on its way. */
+const Coming = () => (
+  <div className="container-site min-h-svh pt-[92px] lg:pt-[116px]" aria-busy="true">
+    <div className="skeleton h-[60vh]" />
+  </div>
+)
 
 function Layout() {
   const { pathname, hash, key } = useLocation()
@@ -39,6 +68,9 @@ function Layout() {
     const frame = top ? requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' })) : 0
     return () => cancelAnimationFrame(frame)
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A press on a menu link should open the page at once, so they are fetched beforehand.
+  useEffect(() => (slowLine() ? undefined : whenCalm(() => Object.values(PAGES).forEach((load) => load().catch(() => undefined)))), [])
 
   // Long visits: another page may show furniture that was added since.
   useEffect(() => lookForNews(60_000), [pathname])
@@ -78,7 +110,9 @@ function Layout() {
       <main id="main" className="relative z-10 flex-1">
         {/* A new page gets a new guard, so the menu still leads out of a page that failed. */}
         <CrashGuard key={pathname}>
-          <Outlet />
+          <Suspense fallback={<Coming />}>
+            <Outlet />
+          </Suspense>
         </CrashGuard>
       </main>
       <div className="contents" onClick={onMenuClick}>

@@ -26,7 +26,7 @@ export function About() {
       <header className="container-site pt-[92px] lg:pt-[108px]">
         <div className="maker">
           <div className="maker-photo">
-            <Img photo={brandMedia.aboutTop} alt="" eager sizes="(min-width: 1024px) 70vw, 100vw" />
+            <Img photo={brandMedia.aboutTop} alt={t.about.kitchenPhoto} eager sizes="(min-width: 1024px) 70vw, 100vw" />
           </div>
           <div className="relative -mt-9 animate-fade-up sm:-mt-8 lg:mt-0 lg:w-[46%] flat:!mt-0 flat:!w-[46%]">
             <h1 className="h-display wood-text text-[2.6rem] sm:text-6xl xl:text-7xl lg:[&:lang(am)]:text-[3.2rem] xl:[&:lang(am)]:text-[3.8rem] flat:!text-4xl">{t.about.title}</h1>
@@ -46,7 +46,7 @@ export function About() {
       <section className="on-mist overflow-x-clip py-14 lg:py-[70px]">
         <div className="container-site grid lg:grid-cols-[minmax(0,4.4fr)_minmax(0,7.6fr)]">
           <div className="media-frame aspect-[4/3] md:aspect-[2/1] lg:aspect-auto lg:min-h-[30rem]">
-            <Img photo={brandMedia.aboutMain} alt="" sizes="(min-width: 1024px) 42vw, 100vw" className="object-[50%_35%] lg:absolute lg:inset-0" />
+            <Img photo={brandMedia.aboutMain} alt={t.about.workshopPhoto} sizes="(min-width: 1024px) 42vw, 100vw" className="object-[50%_35%] lg:absolute lg:inset-0" />
           </div>
           <div ref={boardsRef} className="relative -mt-8 grid content-center gap-3 pl-4 sm:pl-10 lg:-ml-14 lg:mt-0 lg:gap-5 lg:py-10 lg:pl-0">
             <h2 className="sr-only">{t.about.valuesTitle}</h2>

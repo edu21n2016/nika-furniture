@@ -46,9 +46,9 @@ export const am: Dictionary = {
     onOffer: 'ቅናሽ አለው',
     askPrice: 'ዋጋ ይጠይቁ',
     price: (amount: string) => `${amount} ብር`,
+    priceFrom: (amount: string) => `ከ${amount} ብር ጀምሮ`,
   },
   intro: {
-    skip: 'ዝለል',
     tagline: 'የቤት ዕቃና የእንጨት ሥራ',
   },
   search: {
@@ -108,6 +108,8 @@ export const am: Dictionary = {
     material: 'እንጨት',
     dimensions: 'መጠን',
     finish: 'አጨራረስ',
+    delivery: 'የማስረከቢያ ጊዜ',
+    guarantee: 'ዋስትና',
     madeIn: 'የተሠራበት',
     madeInValue: 'የአዲስ አበባ ዎርክሾፓችን',
     askSize: 'በእርስዎ መጠን ይጠይቁ',
@@ -149,6 +151,8 @@ export const am: Dictionary = {
   about: {
     title: 'ረጅም ዕድሜ ያላቸው የቤት ዕቃዎች።',
     lead: 'አኒካ በአዲስ አበባ የሚገኝ የቤት ዕቃና የእንጨት ሥራ ስቱዲዮ ነው። ለቤቶች፣ ለቢሮዎችና ለሆቴሎች ዘመናዊ የቤት ዕቃዎችን እንነድፋለን፣ እንሠራለን፣ እናደርሳለን።',
+    kitchenPhoto: 'ባለሙያ የአዲስ ቀላል ግራጫ ኩሽና ቁም ሳጥኖችን ሲከፍት',
+    workshopPhoto: 'ባለሙያ በዎርክሾፕ ውስጥ ረጅም ቁም ሳጥን ሲከፍት',
     storyTitle: 'በአንድ የሥራ ጠረጴዛ የተጀመረ',
     story: [
       { title: '2014 እ.ኤ.አ.', text: 'አኒካ በአንድ የሥራ ጠረጴዛና በአንድ ሐሳብ ተጀመረ፦ የቤት ዕቃ በትክክል፣ ከእውነተኛ እንጨት መሠራት አለበት።' },

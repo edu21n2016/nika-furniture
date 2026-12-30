@@ -55,7 +55,7 @@ for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
   tone(light[i] + relief * 0.1).forEach((c, k) => { grain[i * 3 + k] = clamp(c, 0, 255) })
 }
 const raw = { raw: { width: W, height: H, channels: 3 } }
-await sharp(grain, raw).webp({ quality: 74 }).toFile(join(output, 'grain.webp'))
+await sharp(grain, raw).webp({ quality: 55 }).toFile(join(output, 'grain.webp'))
 
 // Logo: cut the red mark (without the tagline and phone number) out of the wood,
 // then round its edges with light from the top left.
@@ -74,5 +74,5 @@ for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
   for (let k = 0; k < 3; k += 1) logo[i * 4 + k] = clamp(wood[i * 3 + k] * (1.08 + slope * 0.95) + Math.max(0, slope) * 34, 0, 255)
   logo[i * 4 + 3] = mask[i]
 }
-await sharp(logo, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: 82 }).toFile(join(output, 'logo.webp'))
+await sharp(logo, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: 65 }).toFile(join(output, 'logo.webp'))
 console.log('✓ wood grain and wood logo')

@@ -5,12 +5,12 @@ import { useApi } from '../hooks/useApi'
 import { useChatAside } from '../hooks/useChatAside'
 import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
-import { mapLink, telLink } from '../lib/contact'
+import { addressLine, mapLink, telLink } from '../lib/contact'
 import { FacebookIcon, InstagramIcon, TelegramIcon, TikTokIcon } from './Icons'
 import { WoodLetters } from './wood/WoodLetters'
 
 export function Footer() {
-  const { t, pick } = useLanguage()
+  const { t, pick, lang } = useLanguage()
   const site = useSite()
   const { data: rooms } = useApi(getRooms)
   const footerRef = useChatAside<HTMLElement>()
@@ -90,7 +90,7 @@ export function Footer() {
                 <a href={mapLink(site)} target="_blank" rel="noreferrer" className="flex gap-3 py-2.5 transition-colors hover:text-white">
                   <MapPin size={16} className="mt-1 shrink-0" />
                   <span>
-                    {pick(site.address)}
+                    {addressLine(site, lang)}
                     <span className="block text-white/70">{pick(site.hours)}</span>
                   </span>
                 </a>

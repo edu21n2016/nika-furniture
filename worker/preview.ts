@@ -28,7 +28,7 @@ function withPiece(page: Response, piece: Product, siteUrl: string) {
   const price = priceNow(piece)
   // Both languages: nobody knows which one the person who gets the link reads.
   const name = [piece.name.en, piece.name.am].filter(Boolean).join(' · ')
-  const about = [price && `${price.toLocaleString('en-US')} Birr / ብር`, piece.summary.en || piece.summary.am].filter(Boolean).join(' · ')
+  const about = [price && (piece.priceFrom ? `From ${price.toLocaleString('en-US')} Birr / ከ${price.toLocaleString('en-US')} ብር ጀምሮ` : `${price.toLocaleString('en-US')} Birr / ብር`), piece.summary.en || piece.summary.am].filter(Boolean).join(' · ')
   // The small photo: WhatsApp leaves out photos that are too heavy.
   const photo = piece.photos[0]
   const content: Record<string, string> = {

@@ -13,7 +13,7 @@ import { useApi } from '../hooks/useApi'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
-import { mapLink, telLink } from '../lib/contact'
+import { addressLine, mapLink, telLink } from '../lib/contact'
 import { isPhone } from '../lib/phone'
 import { shrinkPhoto } from '../lib/shrinkPhoto'
 import { prepareHelper, wakeForOrders } from '../lib/wakeForOrders'
@@ -374,7 +374,7 @@ function InquiryForm() {
 }
 
 export function Contact() {
-  const { t, pick } = useLanguage()
+  const { t, pick, lang } = useLanguage()
   const site = useSite()
   usePageMeta(t.meta.contact, t.contactPage.lead)
 
@@ -407,7 +407,7 @@ export function Contact() {
             <div>
               <h2 className="text-2xl font-extrabold leading-tight">{t.contactPage.visitTitle}</h2>
               <p className="mt-1.5 flex items-center gap-2 text-ink-soft">
-                <MapPin size={18} className="shrink-0 text-accent" /> {pick(site.address)}
+                <MapPin size={18} className="shrink-0 text-accent" /> {addressLine(site, lang)}
               </p>
             </div>
             <a href={mapLink(site)} target="_blank" rel="noreferrer" className="btn btn-outline shrink-0 max-sm:w-full">

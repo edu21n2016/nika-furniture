@@ -38,7 +38,11 @@ for (const file of pictures(work)) {
   await sharp(join(work, file)).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 74 }).toFile(join(output, 'work', `${name}-sm.webp`))
   await sharp(join(work, file)).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(join(output, 'work', `${name}-lg.webp`))
 }
-for (const file of pictures(join(work, 'posters'))) await sharp(join(work, 'posters', file)).webp({ quality: 74 }).toFile(join(output, 'work', 'posters', file.replace('.jpg', '.webp')))
+for (const file of pictures(join(work, 'posters'))) {
+  const name = file.replace('.jpg', '')
+  await sharp(join(work, 'posters', file)).resize({ width: 450 }).webp({ quality: 70 }).toFile(join(output, 'work', 'posters', `${name}-sm.webp`))
+  await sharp(join(work, 'posters', file)).webp({ quality: 72 }).toFile(join(output, 'work', 'posters', `${name}.webp`))
+}
 console.log('✓ the shop’s own work')
 
 // Logo: header/footer mark, favicon and social preview.

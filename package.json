@@ -20,8 +20,6 @@
     "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.0",
-    "@fontsource-variable/noto-sans-ethiopic": "^6.0.0",
     "hono": "^5.0.6",
     "jose": "^6.3.1",
     "lucide-react": "^1.47.0",

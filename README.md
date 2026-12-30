@@ -13,6 +13,19 @@ npm run images         # rebuild WebP images from media-src/
 npm run wood           # rebuild the wood grain and wood logo
 ```
 
+
+## Contact details
+
+Phone, WhatsApp, Telegram, email, social links, address, map place and opening hours are in one file for every page: `src/config/site.ts`. Lines marked TODO are not confirmed yet. An empty `''` hides that link or line.
+With a database (`npm run dev`, and later online) the admin page "Shop details" holds them instead.
+
+## Fast on a slow line
+
+- `index.html` shows the top bar and the first picture before the code arrives. It shares its CSS classes (`.hero…`) with `HeroSlider.tsx`: change both together.
+- The 3D films load last. Data saver, 2G and weak phones keep the pictures in `public/media/hero/` (the last image of each film; take new ones when a film changes).
+- Each page is its own file (`PAGES` in `src/App.tsx` and in `vite.config.ts`).
+- The fonts in `src/fonts/` hold only the letters the site uses, in weights 400 to 800.
+
 ## Where things live
 
 | What | File |
