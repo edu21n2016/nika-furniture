@@ -7,12 +7,13 @@ export const site: SiteSettings & { name: string; fullName: string; url: string 
   fullName: 'ANIKA Furniture & Wood Work',
   /** TODO: the real domain once the site is live (used in shared product links). */
   url: typeof window !== 'undefined' ? window.location.origin : 'https://anikafurniture.com',
+  /** TODO: the real number. This one cannot be called. */
   phone: {
-    display: '0921 559 767',
-    tel: '+251921559767',
+    display: '000000',
+    tel: '+000000',
   },
-  /** WhatsApp number in international format, digits only. TODO: confirm. */
-  whatsapp: '251921559767',
+  /** WhatsApp number in international format, digits only. TODO: the real number. */
+  whatsapp: '000000',
   /** Telegram username without @. TODO: real username. */
   telegram: 'anikafurniture',
   /** TODO: real email address. */
