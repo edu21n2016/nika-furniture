@@ -130,6 +130,41 @@ test('a piece without a photo is not shown', async () => {
   assert.equal((await get('/products/no-photo')).status, 404)
 })
 
+test('a shared link of a piece shows its name, price and photo', async () => {
+  const page = async (path) => {
+    const answer = await fetch(`http://127.0.0.1:${PORT}${path}`)
+    return { status: answer.status, headers: answer.headers, html: await answer.text() }
+  }
+  const { slug, name, summary, photos } = mock.products[1]
+  sql(`UPDATE products SET price_birr = 40000, offer_percent = 10, name_am = 'ስም "<b>' WHERE slug = '${slug}'`)
+  const { status, headers, html } = await page(`/showroom/${slug}`)
+  assert.equal(status, 200)
+  assert.match(headers.get('content-type'), /text\/html/)
+  assert.match(headers.get('content-security-policy'), /frame-ancestors 'none'/)
+  assert.equal(headers.get('etag'), null)
+  assert.ok(html.includes(`<meta property="og:image" content="http://localhost:8787${photos[0].srcSm}"`), html)
+  assert.ok(html.includes(`<meta property="og:url" content="http://localhost:8787/showroom/${slug}"`))
+  assert.match(html, /og:description" content="36,000 Birr/)
+  assert.ok(html.includes(summary.en))
+  assert.ok(html.includes(`<title>${name.en} · ስም "&lt;b&gt; — ANIKA</title>`), html)
+  assert.match(html, /og:title" content="[^"]+ስም &quot;<b>"/)
+  assert.match(html, /<div id="root">/)
+
+  // Drafts and unknown pieces: the website opens, without a word about the piece.
+  for (const path of ['/showroom/secret-draft', '/showroom/nothing', '/showroom/%E0%A4%A', '/showroom/a/b']) {
+    const other = await page(path)
+    assert.equal(other.status, 404, path)
+    assert.match(other.html, /<div id="root">/, path)
+    assert.doesNotMatch(other.html, /secret/i, path)
+  }
+  // The other pages have the full address of the photo too.
+  for (const path of ['/', '/showroom', '/showroom/', '/showroom?room=kitchen']) {
+    const other = await page(path)
+    assert.equal(other.status, 200, path)
+    assert.match(other.html, /og:image" content="https?:\/\/[^/"]+\/og-image\.jpg"/, path)
+  }
+})
+
 // Orders. Every test sends as another visitor, because one visitor may send only 5 a minute.
 let visitor = 0
 const send = async (fields, { headers = {}, from = `10.0.0.${(visitor += 1)}` } = {}) => {

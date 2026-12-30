@@ -49,6 +49,8 @@ before(async () => {
   writeFileSync(noVars, '')
   await new Promise((done) => keyServer.listen(8789, '127.0.0.1', done))
   execFileSync('node', [join(root, 'scripts/seed-local.mjs'), place], { cwd: root, env, stdio: 'pipe' })
+  // The sample number (000000) is not real, and the admin rightly refuses it.
+  sql("UPDATE settings SET phone = '0911 000 000', phone_tel = '+251911000000', whatsapp = '251911000000'")
   await start(PORT, ['ACCESS_TEAM:anika-test', 'ACCESS_AUD:the-admin', 'ACCESS_CERTS:http://127.0.0.1:8789/certs', 'LOCAL_ADMIN:must-not-work@example.com'])
   good = await token()
 })
@@ -571,6 +573,8 @@ test('the nightly cleaning takes only old files that nothing uses', async () => 
   sql(`UPDATE files SET created_at = '2020-01-01T00:00:00Z' WHERE id IN (${[used, old, film, ...held].map(({ id }) => id)}) OR key LIKE '/%'`)
   const samples = () => sql("SELECT count(*) AS n FROM files WHERE key LIKE '/%'")[0].results[0].n
   const before = samples()
+  // Reading the database stops this program for a moment. It first has to notice that the server closed the old line meanwhile.
+  await new Promise((done) => setTimeout(done, 20))
   await fetch(`${base}/cdn-cgi/handler/scheduled?cron=${encodeURIComponent('30 23 * * *')}`)
   const status = async (photo) => [(await fetch(base + photo.src)).status, (await fetch(base + photo.srcSm)).status]
   assert.deepEqual(await status(used), [200, 200])

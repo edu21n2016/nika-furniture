@@ -39,9 +39,22 @@ npm run dev:db     # terminal 2: the site using the database, http://localhost:5
 npm test           # checks of the API and of orders that wait, with their own empty database
 ```
 
-`npm run dev` still shows the sample data of `mock.ts` without a database. A built site (`npm run build`) always uses the API, so sample furniture never goes online. The JSON shapes are in `src/data/types.ts`.
+`npm run dev` still shows the sample data of `mock.ts` without a database. A built site (`npm run build`) uses the API. Only the preview on Vercel, which has no database, is built with the furniture of `mock.ts` (`VITE_SAMPLE` in `vercel.json`). The JSON shapes are in `src/data/types.ts`.
 
 Orders from the Contact page are saved in the `inquiries` table, and their photos in a private storage. To get a Telegram message for each order, put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.dev.vars` (never in git).
+
+## Backup
+
+```bash
+npm run backup              # the online database
+npm run backup -- --local   # the one on this computer
+```
+
+Each copy is a new file in `backups/`; old ones stay. It holds names and phone numbers of customers, so keep it private (it never goes into git). Photos and films are not in it. To put a copy back, make a new empty database and run `npx wrangler d1 execute <name> --remote --file backups/<file>.sql`. Cloudflare itself can also go back up to 7 days on the free plan.
+
+## Link previews
+
+When somebody shares a piece, `worker/preview.ts` puts its name, price and photo into the page, so Telegram and WhatsApp show them. This needs the real `SITE_URL` in `wrangler.jsonc`; build again after changing it.
 
 ## Hosting
 

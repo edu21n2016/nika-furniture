@@ -1,5 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+
+// Shared links show a photo only with its full address: ours from wrangler.jsonc, or the one Vercel gives.
+const { VERCEL_PROJECT_PRODUCTION_URL: onVercel } = process.env
+process.env.VITE_SITE_URL ??= onVercel ? `https://${onVercel}` : (/"SITE_URL": "([^"]+)"/.exec(readFileSync('wrangler.jsonc', 'utf8'))?.[1] ?? '')
 
 // https://vite.dev/config/
 export default defineConfig({

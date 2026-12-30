@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Copies of the database hold names and phone numbers of customers.
+backups/
 *.tsbuildinfo
 .env
 .env.*

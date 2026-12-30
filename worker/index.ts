@@ -4,10 +4,13 @@ import { cleanFiles } from './cleaning'
 import { files } from './files'
 import { tellShop } from './notify'
 import { orders } from './orders'
+import { preview } from './preview'
 import { site } from './site'
 
 export type Env = {
   DB: D1Database
+  /** The built website (dist/). */
+  ASSETS: Fetcher
   /** Address in front of every file in the shop's storage. */
   FILES_URL: string
   /** Address of the website, for links in messages. */
@@ -50,6 +53,7 @@ app.route('/', site)
 app.route('/', orders)
 app.route('/admin', admin)
 root.route('/', files)
+root.route('/', preview)
 
 root.notFound((c) => c.json({ error: 'not found' }, 404))
 root.onError((error, c) => {

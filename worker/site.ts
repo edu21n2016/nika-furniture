@@ -112,11 +112,13 @@ site.get('/products', (c) => {
   return kept(c, `products?room=${room}`, () => pieces(c.env, 'AND r.slug = ?', room))
 })
 
-site.get('/products/:slug', (c) => {
-  const slug = c.req.param('slug')
+/** Also used for the link preview of the piece (preview.ts). */
+export async function onePiece(c: Ctx, slug: string) {
   if (!isSlug(slug)) return c.json({ error: 'not found' }, 404)
   return kept(c, `products/${slug}`, async () => (await pieces(c.env, 'AND p.slug = ?', slug))[0] ?? null)
-})
+}
+
+site.get('/products/:slug', (c) => onePiece(c, c.req.param('slug')))
 
 site.get('/videos', (c) => {
   const kind = c.req.query('kind')

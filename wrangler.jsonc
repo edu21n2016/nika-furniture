@@ -10,8 +10,10 @@
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/files/*"]
+    // Pages of pieces go through the Worker too: it adds the link preview.
+    "run_worker_first": ["/api/*", "/files/*", "/showroom/*"]
   },
   "d1_databases": [
     // The id is only a placeholder until the real database is created on Cloudflare.
@@ -27,6 +29,6 @@
   "ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   // Every 15 minutes: tell the shop about orders that Telegram missed. At night (Addis Ababa): throw away unused files.
   "triggers": { "crons": ["*/15 * * * *", "30 23 * * *"] },
-  // SITE_URL is the address of the website, for links in messages. FILES_URL is where photos and films are: https://files.<domain> online.
+  // SITE_URL is the address of the website, for links in messages and link previews. The build puts it in index.html, so build again after a change. FILES_URL is where photos and films are: https://files.<domain> online.
   "vars": { "SITE_URL": "http://localhost:8787", "FILES_URL": "/files" }
 }
