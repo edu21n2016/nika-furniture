@@ -10,7 +10,7 @@ type LanguageContext = {
   lang: Lang
   setLang: (lang: Lang) => void
   t: Dictionary
-  /** Picks the current language from a bilingual field, falling back to English. */
+  /** Picks the current language from a bilingual field, falling back to the other one when it is empty. */
   pick: (text: Localized | undefined) => string
 }
 
@@ -50,7 +50,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       lang,
       setLang,
       t: dictionaries[lang],
-      pick: (text) => (text ? text[lang] || text.en : ''),
+      pick: (text) => (text ? text[lang] || text.en || text.am : ''),
     }),
     [lang, setLang],
   )

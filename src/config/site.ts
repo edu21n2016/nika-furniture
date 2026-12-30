@@ -1,13 +1,12 @@
-// Every contact detail on the site comes from this one file.
-// Items marked TODO are placeholders: replace them with ANIKA's real details.
-import type { Localized } from '../data/types'
+// The shop's details. The database (settings) holds the live ones; these are used until they arrive.
+// Components read them with useSite(). Items marked TODO are placeholders: replace them with ANIKA's real details.
+import type { SiteSettings } from '../data/types'
 
-export const site = {
+export const site: SiteSettings & { name: string; fullName: string; url: string } = {
   name: 'ANIKA',
   fullName: 'ANIKA Furniture & Wood Work',
   /** TODO: the real domain once the site is live (used in shared product links). */
   url: typeof window !== 'undefined' ? window.location.origin : 'https://anikafurniture.com',
-  foundedYear: 2014,
   phone: {
     display: '0921 559 767',
     tel: '+251921559767',
@@ -28,14 +27,13 @@ export const site = {
   address: {
     en: 'Addis Ababa, Ethiopia',
     am: 'አዲስ አበባ፣ ኢትዮጵያ',
-  } satisfies Localized,
+  },
   hours: {
     en: 'Monday – Saturday, 8:30 AM – 6:30 PM',
     am: 'ሰኞ – ቅዳሜ፣ ከጠዋቱ 2:30 – ምሽት 12:30',
-  } satisfies Localized,
+  },
+  /** The same hours for the "open now" sign: days (0 = Sunday) and times in hours, 18.5 = 6:30 PM. */
+  openTimes: { days: [1, 2, 3, 4, 5, 6], from: 8.5, to: 18.5, fromLabel: { en: '8:30 AM', am: 'ከጠዋቱ 2:30' } },
   /** TODO: replace with the showroom's Google Maps search text or coordinates. */
   mapQuery: 'Addis Ababa, Ethiopia',
 }
-
-export const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`
-export const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&output=embed`

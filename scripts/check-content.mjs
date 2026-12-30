@@ -41,7 +41,9 @@ check('Amharic dictionary matches English', () => walk(en, am))
 // 2. Every bilingual field in the data has both languages.
 const localized = (value, path) => {
   if (value && typeof value === 'object' && 'en' in value && 'am' in value) {
-    assert.ok(value.en.trim() && value.am.trim(), `${path} is missing a language`)
+    // Facts of a piece may be unknown, then in both languages.
+    const unknown = /\.(material|dimensions|finish)$/.test(path) && !value.en && !value.am
+    assert.ok(unknown || (value.en.trim() && value.am.trim()), `${path} is missing a language`)
   } else if (value && typeof value === 'object') {
     for (const [key, child] of Object.entries(value)) localized(child, `${path}.${key}`)
   }
@@ -73,14 +75,13 @@ check('Photos exist', () => {
   for (const path of new Set(paths)) assert.ok(existsSync(join(root, 'public', JSON.parse(path))), `missing file public${JSON.parse(path)}`)
 })
 
-// 5. Wording: a showroom, not a shop (limited-time discounts are fine, prices and
-//    carts are not); one brand name.
+// 5. Wording: a showroom, not an online shop (prices are fine, carts are not); one brand name.
 const files = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? files(join(dir, name)) : [join(dir, name)]))
 const sources = [...files(src).filter((file) => /\.(ts|tsx)$/.test(file)), join(root, 'index.html')]
 check('No shop wording or misspelled brand', () => {
   for (const file of sources) {
     const text = readFileSync(file, 'utf8')
-    for (const term of [/buy now/i, /add to cart/i, /checkout/i, /\bprice\b/i]) assert.ok(!term.test(text), `${file.replace(root, '')} contains "${term.source}"`)
+    for (const term of [/buy now/i, /add to cart/i, /checkout/i]) assert.ok(!term.test(text), `${file.replace(root, '')} contains "${term.source}"`)
     assert.ok(!/(?<![A\w])NIKA\b/.test(text), `${file.replace(root, '')} spells the brand "NIKA" — use "ANIKA"`)
   }
 })

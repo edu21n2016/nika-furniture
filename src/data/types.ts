@@ -1,5 +1,5 @@
-// The data contract between this site and the (future) Python backend.
-// The backend should return JSON in exactly these shapes; see src/data/api.ts
+// The data contract between this site and the backend in worker/.
+// The backend returns JSON in exactly these shapes; see src/data/api.ts
 // for the endpoints. Every visitor-facing text field is bilingual.
 
 export type Lang = 'en' | 'am'
@@ -11,6 +11,11 @@ export type Localized = Record<Lang, string>
 export type Photo = {
   src: string
   srcSm?: string
+  /** Size in pixels, saved when the photo is uploaded. The pages use it to show photos of any shape without cutting them. */
+  width?: number
+  height?: number
+  /** The edges are one calm colour, so the background can run on beside or above the photo. */
+  plain?: boolean
   alt?: Localized
 }
 
@@ -20,6 +25,10 @@ export type Room = {
   name: Localized
   tagline: Localized
   cover: Photo
+  /** Wide photo for the top of the room's showroom page, so the cover is not shown twice. `focus` is the part to keep in view. */
+  top?: { photo: Photo; focus?: string }
+  /** Wide photo for the television of the home page, with the whole furniture on it. */
+  tv?: Photo
 }
 
 export type ProductTag = 'new' | 'limited'
@@ -34,15 +43,19 @@ export type Product = {
   material: Localized
   dimensions: Localized
   finish: Localized
+  /** More words people may search for. Never shown. */
+  otherNames?: string
   /** First photo is the cover. */
   photos: Photo[]
   /** Optional video of this piece (uploaded MP4). */
   video?: { src: string; poster?: Photo }
   tag?: ProductTag
-  /** Shown in the Signature Pieces gallery on the home page. */
+  /** Price in Birr before any offer. Leave empty to show "Ask for price". */
+  priceBirr?: number
+  /** Shown under featured pieces on the home page. */
   featured?: boolean
-  /** Shown in the New Arrivals rail on the home page. */
-  newArrival?: boolean
+  /** Its place on the home page, smallest first. */
+  homePlace?: number
   /** Limited-time discount, e.g. { percent: 15 }. */
   offer?: { percent: number }
   /** Can be made to other sizes / finishes on request. */
@@ -58,22 +71,25 @@ export type Video = {
   kind: VideoKind
   /** Uploaded MP4. Empty while the admin has not uploaded the file yet. */
   src?: string
-  poster: Photo
+  /** The film on TikTok, when it is not uploaded here. */
+  tiktokUrl?: string
+  /** Without one, the photo of the piece or a wooden panel is shown. */
+  poster?: Photo
+  /** Size of the film in pixels, saved at upload. Phone films are tall; without a size it counts as a wide one. */
+  width?: number
+  height?: number
   /** e.g. "0:48" */
   duration?: string
   /** Slug of a product shown in the video, if any. */
   productSlug?: string
 }
 
+/** One photo with its line of text in the home page slideshow. */
 export type HeroSlide = {
   id: string
   photo: Photo
-  /** Optional MP4; the photo is used as the poster and as the fallback. */
-  video?: string
-  eyebrow: Localized
   title: Localized
-  accent: Localized
-  copy: Localized
+  lead: Localized
 }
 
 export type Inquiry = {
@@ -81,6 +97,25 @@ export type Inquiry = {
   phone: string
   room?: string
   productSlug?: string
+  /** As the visitor sees it, with the unit. */
+  size?: string
   message: string
+  /** Already made small by the browser. */
+  photo?: Blob
   lang: Lang
+  /** A trap: people never see this field, robots fill it in. */
+  leave_empty?: string
+}
+
+/** The shop's own details. The same fields as in src/config/site.ts, which holds the defaults. */
+export type SiteSettings = {
+  phone: { display: string; tel: string }
+  whatsapp: string
+  telegram: string
+  email: string
+  socials: { tiktok: string; instagram: string; facebook: string }
+  address: Localized
+  hours: Localized
+  openTimes: { days: number[]; from: number; to: number; fromLabel: Localized }
+  mapQuery: string
 }

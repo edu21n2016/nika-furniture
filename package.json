@@ -5,26 +5,41 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev:api": "wrangler dev --port 8787",
+    "dev:db": "VITE_API_URL=/api vite --port 5174",
+    "db:local": "node scripts/seed-local.mjs",
+    "test": "node --test scripts/test-api.mjs scripts/test-admin.mjs scripts/test-outbox.mjs scripts/test-logic.mjs",
+    "test:api": "node --test scripts/test-api.mjs",
+    "build": "tsc -b && tsc -p worker && vite build",
     "preview": "vite preview",
     "images": "node scripts/optimize-images.mjs",
+    "wood": "node scripts/make-wood.mjs",
     "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/noto-sans-ethiopic": "^6.0.0",
+    "hono": "^5.0.6",
+    "jose": "^6.3.1",
     "lucide-react": "^1.47.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/react": "^19.2.8",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.6.1",
+    "fake-indexeddb": "^6.2.9",
     "postcss": "^8.5.28",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.17",
     "typescript": "~6.0.2",
-    "vite": "^5.4.19"
+    "vite": "^5.4.19",
+    "wrangler": "^4.177.0"
   }
 }

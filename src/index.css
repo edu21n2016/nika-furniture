@@ -2,102 +2,823 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Only the letters of the word "አማርኛ" (under 2 KB), so the language button looks right
+   without English visitors downloading the full Amharic font. */
+@font-face { font-family: 'Amharic Label'; src: url('./fonts/amharic-label.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
 /* ── Base ─────────────────────────────────────────────── */
 @layer base {
-  :root { color-scheme: light; --label-tracking: .22em; }
-  /* Ethiopic script has no capitals and reads poorly with wide letter-spacing. */
-  :lang(am) { --label-tracking: .04em; }
-  /* `clip` (not `hidden`) stops particle canvases near the edges from causing a
-     sideways scroll without breaking sticky positioning. */
+  :root {
+    color-scheme: light;
+    /* Theme colours as r g b, used through tailwind.config.js. */
+    --page: 255 255 255;
+    --card: 255 255 255;
+    --ink: 22 22 22;
+    --ink-soft: 59 59 59;
+    --ink-muted: 102 102 102;
+    --mist: 244 244 244;
+    --mist-deep: 230 230 230;
+    --accent: 169 43 44;
+    --brand-soft: 248 235 235;
+    --title-tracking: -.025em;
+    --display-leading: 1.02;
+    --title-leading: 1.2;
+    --lead-leading: 1.65;
+    /* Colour behind the content; photo captions are cut out in it. */
+    --surface: rgb(var(--page));
+    /* The logo's arch: one large rounded top-right corner. */
+    --arch: clamp(4rem, 13vw, 12rem);
+    --arch-sm: clamp(2.75rem, 6vw, 5.5rem);
+  }
+  /* Dark: a room of dark walnut. Warm espresso surfaces, cream words, and a lighter red where red is text. */
+  .dark {
+    color-scheme: dark;
+    --page: 23 17 13;
+    --card: 35 26 20;
+    --ink: 245 236 224;
+    --ink-soft: 217 204 188;
+    --ink-muted: 174 158 141;
+    --mist: 38 29 23;
+    --mist-deep: 54 42 34;
+    --accent: 240 138 128;
+    --brand-soft: 68 30 27;
+  }
+  /* Ethiopic letters are taller and need air: more line height, no tightening. */
+  :lang(am) {
+    --title-tracking: 0;
+    --display-leading: 1.28;
+    --title-leading: 1.45;
+    --lead-leading: 1.85;
+  }
   html, body { overflow-x: clip; }
+  /* Older iPhones do not know `clip`. */
+  @supports not (overflow: clip) { html, body { overflow-x: hidden; } }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     min-width: 320px;
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-page font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
   }
   ::selection { @apply bg-brand text-white; }
-  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-cream; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-page; }
   img, video { @apply block max-w-full; }
 }
 
 /* ── Shared components ────────────────────────────────── */
 @layer components {
   .container-site { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10; }
-  .section { @apply py-16 sm:py-20 lg:py-28; }
+  .section { @apply py-14 sm:py-16 lg:py-20; }
 
-  /* Small uppercase label above a heading. */
-  .kicker { @apply tracking-label text-[11px] font-semibold uppercase text-wood-dark; }
-  .tracking-label { letter-spacing: var(--label-tracking); }
+  /* Page and section headings. */
+  .h-display { @apply font-bold text-ink; text-wrap: balance; letter-spacing: var(--title-tracking); line-height: var(--display-leading); }
+  /* Looks like --surface on white, but lets the drifting dust show through. */
+  .on-mist { background: rgba(22, 22, 22, .047); --surface: #f4f4f4; }
+  .dark .on-mist { background: rgba(255, 238, 220, .04); --surface: #201a15; }
 
-  .h-display { @apply font-display font-medium leading-[.95] tracking-[-.02em] text-ink; }
-  /* Cormorant's default old-style figures make "12" read like "I2". */
-  .font-display, .h-display { font-variant-numeric: lining-nums; }
-  .lead { @apply text-[15px] leading-7 text-ink-muted sm:text-base sm:leading-8; }
-
-  /* One button family for the whole site. */
-  .btn {
-    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-ui px-6 text-[13px] font-medium tracking-wide transition duration-300 ease-soft disabled:pointer-events-none disabled:opacity-50;
+  /* Warm light from a window at the top right; the dust floats in it. It scrolls away with the top of the page,
+     so the white cut-outs on the cards further down keep their colour. */
+  .window-light {
+    @apply pointer-events-none absolute inset-x-0 top-0 h-[min(90svh,46rem)];
+    background: radial-gradient(75% 100% at 100% 0, rgba(236, 178, 104, .3), rgba(236, 178, 104, .1) 48%, transparent 76%);
   }
-  .btn-sm { @apply h-10 px-4 text-xs; }
-  .btn-primary { @apply bg-brand text-white shadow-[0_8px_20px_-8px_rgba(181,48,41,.55)] hover:bg-brand-dark hover:-translate-y-px; }
-  .btn-outline { @apply border border-ink/15 bg-white/60 text-ink hover:border-ink hover:bg-white; }
-  .btn-light { @apply bg-white text-ink hover:bg-sand; }
-  .btn-ghost-light { @apply border border-white/40 text-white backdrop-blur-sm hover:border-white hover:bg-white/10; }
+  .dark .window-light { background: radial-gradient(75% 100% at 100% 0, rgba(255, 190, 110, .17), rgba(255, 190, 110, .05) 48%, transparent 76%); }
 
-  /* Text link with an animated underline. */
-  .link-arrow { @apply inline-flex items-center gap-2 text-[13px] font-medium text-ink transition-colors hover:text-brand; }
-  .link-arrow svg { @apply transition-transform duration-300 ease-soft; }
-  .link-arrow:hover svg { transform: translateX(3px); }
+  /* ── Wood (images made by `npm run wood`) ── */
+  /* Headings cut from wood: grain inside the letters, a dark lower edge for thickness.
+     The padding keeps descenders inside the painted area. */
+  .wood-text {
+    @apply font-extrabold;
+    padding-bottom: .14em;
+    margin-bottom: -.14em;
+    color: #7a4520;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .wood-text {
+      color: transparent;
+      background: #7a4520 url('/media/wood/grain.webp') 30% 20% / 1000px auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 1px 0 #3b1f0e) drop-shadow(0 1px 0 #3b1f0e) drop-shadow(0 3px 3px rgba(59, 31, 14, .28));
+    }
+  }
+  .dark .wood-text { color: #f3d9b4; }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    /* Pale maple on dark: the brown grain alone would disappear. */
+    .dark .wood-text {
+      color: transparent;
+      background-image: linear-gradient(rgba(255, 232, 202, .72), rgba(246, 208, 160, .62)), url('/media/wood/grain.webp');
+      background-size: auto, 1000px auto;
+      filter: drop-shadow(0 2px 0 rgba(10, 5, 2, .9));
+    }
+  }
+  @media (forced-colors: active) { .wood-text { color: CanvasText; background: none; filter: none; } }
+  /* Pale maple letters, for photos. */
+  .wood-light {
+    @apply font-extrabold;
+    padding-bottom: .14em;
+    margin-bottom: -.14em;
+    color: #f3d9b4;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .wood-light {
+      color: transparent;
+      background: linear-gradient(rgba(255, 236, 210, .8), rgba(252, 220, 176, .7)), #7a4520 url('/media/wood/grain.webp') 30% 20% / 1000px auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 2px 0 rgba(40, 20, 8, .9)) drop-shadow(0 4px 10px rgba(0, 0, 0, .45));
+    }
+  }
+  @media (forced-colors: active) { .wood-light { color: CanvasText; background: none; filter: none; } }
+  /* Soft shadow behind small text on photos. */
+  .on-photo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+  /* Light letters pressed into the board. */
+  .carved { color: #fbeedd; text-shadow: 0 -1px 0 rgba(20, 8, 2, .85), 0 -2px 3px rgba(20, 8, 2, .5), 0 1px 0 rgba(255, 214, 165, .3); }
+  .wood-board {
+    background: linear-gradient(rgba(33, 15, 6, .36), rgba(33, 15, 6, .46)), #4a2912 url('/media/wood/grain.webp') center / cover;
+    box-shadow: inset 0 0 26px 6px rgba(20, 8, 2, .75);
+    filter: url(#live-edge) drop-shadow(0 14px 16px rgba(33, 15, 6, .35));
+  }
+  /* Frame around the main photos, with light on its upper edge like a planed board. */
+  .wood-frame {
+    --frame: clamp(5px, .55vw, 8px);
+    padding: var(--frame);
+    border-top-right-radius: var(--arch);
+    background: #6b3c1c url('/media/wood/grain.webp') 20% 40% / 1400px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -2px 2px rgba(30, 13, 5, .55), 0 22px 40px -22px rgba(48, 24, 10, .6);
+  }
+  .wood-frame-inner { @apply relative overflow-hidden; border-top-right-radius: calc(var(--arch) - var(--frame)); }
+  .wood-frame-inner::after { content: ''; @apply pointer-events-none absolute inset-0; border-radius: inherit; box-shadow: inset 0 2px 6px rgba(20, 8, 2, .55), inset 0 0 0 1px rgba(20, 8, 2, .4); }
+  /* Room photo in the showroom menu, its name on a dark shade. */
+  .room-tile {
+    @apply relative isolate flex h-[clamp(240px,40vh,320px)] items-end overflow-hidden rounded-ui bg-night text-white focus-visible:ring-white;
+    box-shadow: 0 0 0 1px rgba(255, 220, 175, .35), 0 12px 22px -10px rgba(10, 4, 1, .9);
+  }
+  .room-tile > span { background: linear-gradient(to top, rgba(16, 8, 3, .92) 35%, transparent); }
+  /* Showroom menu: a clear glass sheet with round corners, a bright polished edge, a curved shine and small glints. */
+  .glass-sheet {
+    @apply relative isolate rounded-[28px];
+    background: linear-gradient(rgba(255, 248, 239, .64), rgba(247, 231, 211, .58));
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: inset 0 0 22px rgba(255, 255, 255, .55), 0 34px 38px -26px rgba(15, 12, 10, .75), 0 6px 18px -8px rgba(15, 12, 10, .3);
+  }
+  .glass-sheet::before, .glass-sheet::after { content: ''; @apply pointer-events-none absolute inset-0 -z-10; border-radius: inherit; }
+  .glass-sheet::before { background: radial-gradient(ellipse 70% 150% at 82% -62%, rgba(255, 255, 255, .5) 0 70%, transparent 70.4%); }
+  .glass-sheet::after {
+    padding: 2px;
+    background:
+      radial-gradient(90px 12px at 72% 0, #fff, transparent), radial-gradient(12px 70px at 0 38%, #fff, transparent), radial-gradient(110px 12px at 64% 100%, #fff, transparent),
+      linear-gradient(135deg, #fff, rgba(120, 135, 138, .75) 28%, rgba(255, 255, 255, .9) 52%, rgba(105, 120, 124, .8) 78%, #fff);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .dark .glass-sheet {
+    background: linear-gradient(rgba(74, 53, 38, .6), rgba(44, 31, 22, .66));
+    box-shadow: inset 0 0 22px rgba(255, 226, 190, .1), 0 34px 38px -26px #000, 0 6px 18px -8px rgba(0, 0, 0, .6);
+  }
+  .dark .glass-sheet::before { opacity: .14; }
+  .dark .glass-sheet::after { opacity: .6; }
+  .glass-sheet .room-tile { @apply rounded-2xl; }
+  /* Showroom page title: smoked glass with the warmth of walnut, no grain, so the photo leads. */
+  .glass-panel {
+    background: linear-gradient(115deg, rgba(255, 214, 165, .16), transparent 38%), linear-gradient(rgba(84, 46, 22, .8), rgba(48, 26, 13, .84));
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.3);
+    box-shadow: inset 0 1px 0 rgba(255, 235, 210, .25), inset 0 -1px 0 rgba(255, 235, 210, .18), 0 26px 44px -22px rgba(20, 8, 2, .6);
+  }
+  /* Card details on a walnut shade rising from the bottom; the photo itself stays sharp. */
+  .hover-details {
+    @apply pointer-events-none absolute inset-0 flex items-end text-white opacity-0 transition-opacity duration-300;
+  }
+  /* The shade is only as tall as the words, so the rest of the photo keeps its light. */
+  .hover-details > div {
+    @apply w-full px-4 pt-20 sm:px-5;
+    /* Dark behind the words, clear at the right, so the piece itself stays in view on wide cards. */
+    background: linear-gradient(to right, rgba(28, 14, 7, .93), rgba(28, 14, 7, .88) 16rem, rgba(28, 14, 7, .12) 27rem);
+    -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 5rem), transparent);
+    mask-image: linear-gradient(to top, #000 calc(100% - 5rem), transparent);
+    transform: translateY(18px);
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+  }
+  /* Room and price share a line when the card is wide enough; on narrow cards the price is always below. */
+  .card-foot { container-type: inline-size; }
+  .card-facts { @apply flex flex-col gap-1; }
+  @container (min-width: 15.5rem) { .card-facts { @apply flex-row flex-wrap items-baseline justify-between gap-x-4; } }
+  .group:focus-visible .hover-details { opacity: 1; }
+  .group:focus-visible .hover-details > div { transform: none; }
+  @media (hover: hover) {
+    .group:hover .hover-details { opacity: 1; }
+    .group:hover .hover-details > div { transform: none; }
+    .touch-only { display: none; }
+  }
+  /* A photo that comes forward out of the screen, under one sheet of smoked glass. The photo stays sharp. */
+  .pop-out {
+    box-shadow: 0 10px 18px -10px rgba(20, 8, 2, .7);
+    transform-origin: 50% 100%;
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s ease;
+  }
+  .pop-out .hover-details {
+    background: linear-gradient(118deg, rgba(255, 240, 220, .3), rgba(255, 240, 220, .06) 32%, transparent 60%), linear-gradient(to top, rgba(30, 17, 10, .86), rgba(44, 29, 20, .6) 55%, rgba(52, 38, 29, .5));
+    box-shadow: inset 0 0 0 1px rgba(255, 238, 216, .4);
+    border-radius: inherit;
+  }
+  .pop-out .hover-details > div { @apply pt-3; background: none; -webkit-mask-image: none; mask-image: none; }
+  .group:focus-visible .pop-out { transform: scale(1.06); box-shadow: 0 34px 50px -16px rgba(20, 8, 2, .75); }
+  @media (hover: hover) {
+    .group:hover .pop-out { transform: scale(1.06); box-shadow: 0 34px 50px -16px rgba(20, 8, 2, .75); }
+  }
+  /* The rooms on a television. From tablets up it is always a wide screen, and never taller than what the
+     window leaves free beside the header and the stand. */
+  .tv {
+    @apply relative isolate mx-auto rounded-[20px] p-1.5 sm:rounded-[24px] sm:p-2;
+    background: linear-gradient(118deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04) 26%, transparent 52%, rgba(255, 255, 255, .14)), #15110f;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1.5px 0 rgba(255, 255, 255, .6), 0 26px 40px -22px rgba(12, 8, 5, .8), 0 10px 22px -12px rgba(12, 8, 5, .5);
+  }
+  .dark .tv { box-shadow: inset 0 0 0 1px rgba(255, 238, 218, .34), inset 0 1.5px 0 rgba(255, 244, 230, .7), 0 26px 40px -22px #000; }
+  @media (min-width: 640px) {
+    .tv { --free: max(290px, calc(100vh - 212px)); aspect-ratio: 2.1; width: min(100%, max(560px, calc(var(--free) * 2.5))); max-height: var(--free); }
+    @supports (height: 1svh) { .tv { --free: max(290px, calc(100svh - 212px)); } }
+  }
+  @media (min-width: 640px) and (orientation: portrait) { .tv { aspect-ratio: 1.65; } }
+  /* Room at both sides for the lamp and the plant. */
+  @media (min-width: 1280px) { .tv { max-width: calc(100% - 240px); } }
+  /* Light lying across the glass. A photo that comes forward passes in front of it. */
+  .tv::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 z-[5];
+    border-radius: inherit;
+    background: linear-gradient(114deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 24%, transparent 24.2% 30%, rgba(255, 255, 255, .08) 30.2% 34%, transparent 34.2% 82%, rgba(255, 255, 255, .08));
+  }
+  /* The screen between the photos: dark water with slow light moving in it. */
+  .tv-screen {
+    border-radius: 15px;
+    background:
+      radial-gradient(38% 60% at 28% 30%, rgba(126, 208, 222, .85), transparent),
+      radial-gradient(34% 58% at 70% 64%, rgba(255, 196, 120, .8), transparent),
+      radial-gradient(44% 70% at 50% 100%, rgba(58, 134, 160, .8), transparent),
+      #0d2129;
+    background-size: 190% 190%, 210% 210%, 170% 170%, auto;
+    animation: tv-water 16s ease-in-out infinite alternate;
+  }
+  .tv-slider { @apply flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain sm:h-full; border-radius: inherit; scrollbar-width: none; }
+  .tv-slider::-webkit-scrollbar { display: none; }
+  /* To the next rooms: half on the edge of the television, so no photo is covered. */
+  .tv-arrow {
+    @apply absolute top-1/2 z-20 -mt-6 grid h-12 w-12 place-items-center rounded-full bg-brand text-white transition-[opacity,background-color,color] duration-300 hover:bg-white hover:text-brand;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 8px 18px -4px rgba(12, 8, 5, .7);
+  }
+  .tv-arrow-off { @apply invisible opacity-0; }
+  /* The words of a room that has a screen for itself. */
+  .tv-words { @apply flex min-w-0 flex-col justify-center rounded-[10px] px-4 text-white max-sm:h-36 sm:p-6 lg:p-10; background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .62)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto; text-shadow: 0 1px 2px rgba(20, 8, 2, .7); }
+  .tv-off { @apply pointer-events-none absolute inset-0; background: #06090b; opacity: 0; }
+  /* The room's name on a small clear piece of glass, so the photo stays in view. */
+  .tv-label {
+    @apply absolute bottom-1.5 left-1.5 flex max-w-[calc(100%-.75rem)] flex-col gap-x-3 lg:flex-row lg:items-baseline rounded-[8px] px-2 py-1 text-white sm:px-3 sm:bottom-2 sm:left-2 sm:py-1.5;
+    background: linear-gradient(100deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .14)), rgba(14, 22, 26, .56);
+    -webkit-backdrop-filter: blur(9px) saturate(1.5);
+    backdrop-filter: blur(9px) saturate(1.5);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 1px 0 rgba(255, 255, 255, .5);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  }
+  /* Warm lamp light on the wall behind the screen. */
+  .tv-wall::before {
+    content: '';
+    @apply pointer-events-none absolute -inset-x-[6%] -bottom-6 -top-16 -z-10;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 190, 105, .5), rgba(255, 200, 130, .2) 60%, transparent);
+  }
+  .dark .tv-wall::before { opacity: .55; }
+  .tv-table {
+    @apply relative grid h-12 grid-cols-[1fr_1.1fr_1fr] gap-1.5 rounded-[5px] p-1.5 pt-2.5 sm:h-[3.75rem] sm:gap-2 sm:p-2 sm:pt-3.5;
+    background: linear-gradient(rgba(255, 222, 176, .5), rgba(255, 214, 160, .2) 9px, rgba(38, 18, 8, .3) 10px), #8a5429 url('/media/wood/grain.webp') 50% 62% / max(1500px, 100vw) auto;
+    box-shadow: 0 30px 34px -22px rgba(20, 8, 2, .7);
+  }
+  .tv-table > span { @apply relative rounded-[3px]; background: linear-gradient(rgba(46, 22, 9, .28), rgba(46, 22, 9, .42)), url('/media/wood/grain.webp') 20% 40% / 900px auto; box-shadow: inset 0 1px 0 rgba(255, 226, 184, .3), 0 0 0 1px rgba(26, 11, 3, .55); }
+  .tv-table > :nth-child(2) { background: linear-gradient(#150a04, #2c170b); box-shadow: inset 0 8px 14px rgba(0, 0, 0, .7), 0 0 0 1px rgba(26, 11, 3, .55); }
+  .tv-table > .tv-brand { @apply grid place-items-center text-lg font-extrabold leading-none tracking-[.35em] sm:text-2xl; padding-left: .35em; color: #e9c48a; text-shadow: 0 -1px 0 #000, 0 0 14px rgba(255, 196, 116, .55); }
+  .tv-table > :nth-child(odd)::after { content: ''; @apply absolute left-1/2 top-2 h-[3px] w-14 -translate-x-1/2 rounded-full; background: linear-gradient(#f0cf94, #a97b3c); }
+  /* The featured pieces: a lamp over the main photo lights the wall and the photo. */
+  .lamp-wall { @apply relative isolate overflow-hidden; }
+  .lamp-wall::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem];
+    background: radial-gradient(ellipse 46% 62% at 50% 38%, rgba(255, 196, 116, .42), transparent);
+  }
+  .dark .lamp-wall::before { opacity: .45; }
+  .picture-lamp { @apply absolute -top-6 left-1/2 z-10 h-2.5 w-2/5 max-w-60 -translate-x-1/2 rounded-full; background: linear-gradient(#f6dba8, #b98a47 55%, #7d5626); box-shadow: 0 5px 16px 2px rgba(255, 200, 120, .75); }
+  .picture-lamp::after { content: ''; @apply absolute left-1/2 top-2 h-5 w-1.5 -translate-x-1/2; background: linear-gradient(90deg, #8b6230, #e2bd7e, #8b6230); }
+  .lamp-light { @apply pointer-events-none absolute inset-0; background: radial-gradient(ellipse 62% 48% at 50% 0, rgba(255, 218, 156, .5), transparent); }
+  .tv-leg {
+    @apply absolute bottom-0 h-10 w-7 sm:h-12 sm:w-9;
+    clip-path: polygon(0 0, 100% 0, 48% 100%, 22% 100%);
+    background: linear-gradient(90deg, #7a4a26, #3a1d0c);
+  }
+  /* Films (Videos): they hang from a wooden workshop rail by two leather loops. */
+  /* The dark workshop wall for the first film: upright boards, with warm light on the film. */
+  .film-wall {
+    @apply relative text-ink;
+    background:
+      radial-gradient(ellipse 62% 78% at 32% 62%, rgba(255, 190, 120, .3), transparent 72%),
+      repeating-linear-gradient(90deg, rgba(8, 3, 1, .65) 0 2px, rgba(255, 220, 175, .06) 2px 3px, transparent 3px 200px),
+      linear-gradient(rgba(24, 11, 5, .86), rgba(24, 11, 5, .7) 55%, rgba(16, 7, 3, .9)),
+      #2b160c url('/media/wood/grain.webp') 50% 40% / cover;
+    box-shadow: inset 0 -1px 0 rgba(255, 214, 165, .2);
+  }
+  /* The film leaves room below the wall on purpose, so the next films are seen without scrolling. */
+  .wall-film { width: min(100%, calc((100vh - 120px) * 1.78)); }
+  @media (min-width: 1024px) {
+    .film-wall { --wall-height: clamp(20rem, 100vh - 368px, 38rem); }
+    .wall-film { width: min(60%, calc(var(--wall-height) * 1.78)); }
+  }
+  /* The button on the lower edge of the wall. */
+  .wall-down {
+    @apply absolute left-1/2 top-full z-10 flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark;
+    box-shadow: 0 0 0 3px rgba(255, 240, 220, .9), 0 12px 20px -8px rgba(20, 8, 2, .7);
+  }
+  .wall-down:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 5px; }
+  @media (prefers-reduced-motion: no-preference) { .wall-down svg { animation: wall-down 1.6s ease-in-out 6; } }
+  @keyframes wall-down { 50% { transform: translateY(4px); } }
+  /* About: the photo at the top fades out towards the words: downwards on phones, to the left on wide screens. */
+  .maker { @apply relative; }
+  .maker-photo { @apply relative overflow-hidden; border-top-right-radius: var(--arch); -webkit-mask-image: linear-gradient(#000 52%, transparent 96%); mask-image: linear-gradient(#000 52%, transparent 96%); }
+  .maker-photo img { @apply aspect-[4/3] w-full object-cover object-[50%_15%] sm:aspect-[2/1]; }
+  /* Late sun on the bright window, so the round corner stands out from a white page. */
+  .maker-photo::after { content: ''; @apply pointer-events-none absolute inset-0; background: radial-gradient(ellipse 75% 95% at 100% 0, rgba(222, 158, 88, .75), rgba(240, 200, 150, .35) 55%, transparent); mix-blend-mode: multiply; }
+  .dark .maker-photo img { filter: brightness(.86); }
+  @media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+    .maker { @apply flex items-center; height: clamp(16rem, 100vh - 13.5rem, 39rem); }
+    .maker-photo { @apply absolute inset-y-0 right-0 w-[70%]; -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 46%); mask-image: linear-gradient(90deg, transparent 1%, #000 46%); }
+    .maker-photo img { @apply aspect-auto h-full; }
+  }
+  /* About: one long workbench in three parts. Side by side they join without a gap. */
+  .workbench { @apply grid gap-y-10 sm:grid-cols-3; }
+  /* Cut at the sides only: a chair being set down may start above its part. On phones the legs are shorter. */
+  .workbench-part { @apply relative; aspect-ratio: 1000 / 790; clip-path: inset(-25% -1px 0 0); }
+  @media (min-width: 640px) { .workbench-part { aspect-ratio: 1000 / 852; } }
+  .workbench-part::before { content: ''; @apply absolute bottom-0 h-3 w-1/3 sm:hidden; background: radial-gradient(closest-side, rgba(20, 8, 2, .45), transparent); }
+  .workbench > :first-child .workbench-part::before { left: -4%; }
+  .workbench > :nth-child(2) .workbench-part::before { display: none; }
+  .workbench > :last-child .workbench-part::before { right: -4%; }
+  .workbench-stand { @apply relative; }
+  .workbench-wood { @apply absolute top-0 h-auto max-w-none; }
+  .dark .workbench-wood { filter: brightness(.88); }
+  /* Mission, vision and people on three boards, from pale to dark, each fixed with two brass screws. */
+  .value-board {
+    @apply relative grid gap-1.5 rounded-[4px] py-5 pl-9 pr-5 sm:pl-12 sm:pr-10 md:grid-cols-[13rem_1fr] md:items-center md:gap-8 lg:py-8 lg:pl-14;
+    color: #fff5e6;
+    text-shadow: 0 1px 2px rgba(20, 8, 2, .9);
+    background: linear-gradient(rgba(74, 36, 16, .5), rgba(58, 27, 11, .62)), #6b4526 url('/media/wood/grain.webp') 70% 60% / 1300px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 230, 196, .55), inset 0 -4px 3px rgba(20, 8, 2, .45), 0 16px 20px -10px rgba(20, 8, 2, .6);
+  }
+  .value-board:nth-of-type(1) { color: #2b1307; text-shadow: 0 1px 0 rgba(255, 240, 216, .7); background: linear-gradient(rgba(255, 230, 192, .74), rgba(244, 206, 154, .66)), #b47a45 url('/media/wood/grain.webp') 10% 20% / 1300px auto; }
+  .value-board:nth-of-type(3) { background: linear-gradient(rgba(32, 14, 6, .66), rgba(24, 10, 4, .76)), #3a1d0e url('/media/wood/grain.webp') 40% 85% / 1300px auto; }
+  .value-board::before, .value-board::after { content: ''; @apply absolute left-3.5 h-3 w-3 rounded-full sm:left-5; background: linear-gradient(40deg, transparent 43%, rgba(60, 32, 8, .85) 44% 56%, transparent 57%), radial-gradient(circle at 36% 30%, #fff0cc, #d9a95f 45%, #8d5a26); box-shadow: 0 1px 2px rgba(20, 8, 2, .7); }
+  .value-board::before { top: 14px; }
+  .value-board::after { bottom: 14px; }
+  .dark .value-board { box-shadow: inset 0 0 0 1px rgba(255, 220, 175, .16), inset 0 1px 0 rgba(255, 230, 196, .5), 0 16px 20px -10px #000; }
+  .dark .value-board:nth-of-type(1) { filter: brightness(.88); }
+  @media (min-width: 1280px) { .value-board:nth-of-type(2) { margin-left: 2.5rem; } .value-board:nth-of-type(1), .value-board:nth-of-type(3) { margin-right: 2.5rem; } }
+  /* End of About: a pale desk with a customer's drawing on it. */
+  .desk {
+    @apply relative grid items-center gap-10 overflow-hidden rounded-[6px] px-4 pb-8 pt-9 sm:px-10 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-16 lg:px-16 lg:py-10;
+    border-top-right-radius: var(--arch-sm);
+    color: #2b1307;
+    background: linear-gradient(rgba(255, 233, 200, .7), rgba(240, 200, 148, .62)), #b47a45 url('/media/wood/grain.webp') 30% 30% / max(1500px, 100vw) auto;
+    box-shadow: inset 0 1px 0 rgba(255, 246, 230, .9), inset 0 -6px 4px rgba(90, 48, 18, .4), 0 24px 34px -20px rgba(48, 24, 10, .6);
+  }
+  .dark .desk { background-image: linear-gradient(rgba(226, 186, 134, .66), rgba(196, 146, 92, .6)), url('/media/wood/grain.webp'); box-shadow: inset 0 1px 0 rgba(255, 240, 214, .7), inset 0 -6px 4px rgba(60, 28, 8, .5), 0 24px 34px -20px #000; }
+  .sketch { @apply relative mx-auto w-[94%] max-w-[33rem] p-4 sm:p-6; transform: rotate(2.5deg); background: linear-gradient(125deg, #fffdf8, #f4eee2); box-shadow: 0 1px 1px rgba(60, 30, 10, .3), 0 14px 22px -8px rgba(60, 30, 10, .5); }
+  /* The pencil lies over the lower edge of the paper. */
+  .pencil {
+    @apply absolute -bottom-2 left-[8%] h-[13px] w-[56%];
+    transform: rotate(-7deg);
+    background: linear-gradient(90deg, #35302d 0 3.5%, #e5bd86 3.5% 11%, transparent 11% 93%, #cfd1d3 93% 96%, transparent 96%), linear-gradient(90deg, transparent 90%, #e5a49b 96%), linear-gradient(#d5564f, #a92b2c 40%, #7c1b1d);
+    clip-path: polygon(0 50%, 11% 0, 100% 0, 100% 100%, 11% 100%);
+  }
+  /* The TikTok shelf: its sign carved from walnut and one phone, standing on a thick board. */
+  .tiktok-stage { @apply relative grid gap-x-8 gap-y-10 flat:!grid-cols-2 flat:!items-center; }
+  .tiktok-shelf { @apply relative mx-auto flex w-full max-w-[38rem] items-end justify-center gap-[7%] px-[6%] pb-7; }
+  .tiktok-shelf::before, .tiktok-stage::before { content: ''; @apply absolute inset-x-[4%] -bottom-3 h-8; background: radial-gradient(closest-side, rgba(20, 8, 2, .5), transparent); }
+  .dark .tiktok-shelf::before, .dark .tiktok-stage::before { background: radial-gradient(closest-side, #000, transparent); }
+  .tiktok-shelf::after, .tiktok-stage::after { content: ''; @apply absolute inset-x-0 bottom-0 h-7 rounded-[4px]; background: linear-gradient(rgba(255, 222, 178, .5), rgba(120, 66, 32, .2) 30%, rgba(40, 18, 7, .45)), #8a5429 url('/media/wood/grain.webp') 30% 40% / 1000px auto; box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), 0 6px 8px -2px rgba(33, 15, 6, .45); }
+  @media (max-width: 1023px) { .tiktok-stage::before, .tiktok-stage::after { display: none; } }
+  .tiktok-note { @apply relative w-[52%] shrink-0 transition-transform duration-500; filter: drop-shadow(10px 5px 7px rgba(33, 15, 6, .4)); }
+  .tiktok-phone { @apply relative block aspect-[9/16] w-[34%] shrink-0 overflow-hidden rounded-[18px] border-[5px] border-black bg-black sm:rounded-[24px] sm:border-[7px]; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3), 12px 4px 16px -4px rgba(33, 15, 6, .5); }
+  .tiktok-badge { @apply absolute bottom-2 left-2 grid h-6 w-6 place-items-center rounded-full bg-black/75 p-1 text-white lg:bottom-3 lg:left-3 lg:h-8 lg:w-8; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+  /* Wide screens: one long board in the middle of the page carries the words, a larger sign and the phone. */
+  @media (min-width: 1024px) {
+    .tiktok-stage { --h: min(clamp(18rem, 100vh - 17rem, 30rem), 30vw); @apply mx-auto flex max-w-[84rem] items-end justify-between gap-8 px-8 pb-7 xl:px-14; }
+    .tiktok-shelf { @apply mx-0 w-auto max-w-none shrink-0 gap-8 px-0 pb-0 xl:gap-12; }
+    .tiktok-shelf::before, .tiktok-shelf::after { display: none; }
+    .tiktok-note { width: auto; height: calc(var(--h) * .94); }
+    .tiktok-phone { width: auto; height: var(--h); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiktok-shelf:hover .tiktok-note { transform: translateY(-6px); } }
+  /* Groups: one line that slides sideways when it does not fit. */
+  .film-tags { @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-4 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:shrink-0 lg:overflow-visible lg:px-0 lg:pb-1 min-[1400px]:gap-3; scrollbar-width: none; }
+  .film-tags::-webkit-scrollbar { display: none; }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px) { .wall-film { width: 54%; } }
+  .film-row { @apply relative pt-11 sm:pt-12; }
+  .film-rail {
+    @apply absolute inset-x-0 top-0 h-3.5 rounded-[3px];
+    background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .1) 5px, rgba(38, 18, 8, .4)), #8a5429 url('/media/wood/grain.webp') 40% 60% / 1300px auto;
+    box-shadow: 0 7px 9px -4px rgba(33, 15, 6, .45);
+  }
+  /* Upright phone films: rows on wide screens, one long sliding rail on phones. */
+  .upright-rail { @apply flex justify-center gap-5 lg:gap-7; }
+  .upright-film { flex: 0 1 calc((100% - (var(--most) - 1) * 1.25rem) / var(--most)); max-width: max(210px, 40vh); }
+  @media (max-width: 639px) {
+    .upright-row { @apply -mx-4 snap-x overflow-x-auto px-4 pb-2; scroll-padding-left: 1rem; scrollbar-width: none; }
+    .upright-row::-webkit-scrollbar { display: none; }
+    .upright-rail { @apply w-max justify-start gap-4; }
+    .upright-film { @apply w-[43vw] shrink-0 snap-start; flex-basis: auto; max-width: none; }
+  }
+  .film-hang { @apply relative block text-left; transform-origin: 50% -40px; }
+  /* A very narrow film has no room for its time beside the play button. */
+  @container (max-width: 135px) { .film-time { display: none; } }
+  /* A tall film in a wide frame shows the part a little under its middle: there stands the furniture, above it is mostly ceiling. */
+  .film-picture { @apply absolute inset-0 h-full w-full object-cover; object-position: 50% 58%; }
+  .film-face { @apply absolute inset-0 overflow-hidden bg-mist-deep; container-type: inline-size; box-shadow: 0 20px 26px -16px rgba(28, 12, 4, .7), 0 3px 8px rgba(28, 12, 4, .25); }
+  .film-panel { @apply absolute inset-0 grid place-items-center p-5 pb-16 text-center; background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .55)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 900px auto; }
+  /* A loop goes from the peg on the rail over the upper edge of the film. */
+  .film-loop { @apply absolute z-10 h-[52px] w-3 rounded-b-[3px]; top: -42px; background: linear-gradient(90deg, #24120a, #5a3520 45%, #2b160c); box-shadow: 0 3px 4px rgba(20, 8, 2, .45); }
+  .film-loop::before { content: ''; @apply absolute -left-1 -top-1 h-5 w-5 rounded-full; background: radial-gradient(circle at 38% 32%, #f4d6a4, #b57f49 55%, #6b3c1c); box-shadow: 0 2px 3px rgba(20, 8, 2, .55); }
+  .film-loop::after { content: ''; @apply absolute bottom-1 left-1 h-1 w-1 rounded-full; background: #d9b27a; }
+  .dark .film-loop { box-shadow: 0 0 0 1px rgba(255, 220, 175, .22), 0 3px 4px #000; }
+  .film-button { @apply absolute bottom-3 left-3 grid h-12 w-12 place-items-center rounded-full bg-brand text-white sm:h-14 sm:w-14; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 8px 16px -4px rgba(0, 0, 0, .6); transition: transform .25s; }
+  .film-hang:active .film-button { transform: scale(.93); }
+  .film-hang:focus-visible { @apply ring-offset-4; }
+  @media (hover: hover) {
+    button.film-hang:hover { animation: film-swing 1s ease-in-out; }
+    .film-hang:hover .film-button { transform: scale(1.1); }
+  }
+  @keyframes film-swing { 20% { transform: rotate(.9deg); } 50% { transform: rotate(-.6deg); } 78% { transform: rotate(.25deg); } }
+  /* Wooden tags to choose a group; the chosen one is painted and hangs lower. */
+  .film-tag {
+    @apply relative flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-[4px] py-2 pl-9 pr-3.5 text-[15px] font-bold transition-transform duration-300 sm:max-lg:gap-2 sm:max-lg:pl-8 sm:max-lg:pr-2.5 sm:max-lg:text-sm flat:!pl-7 flat:!pr-2.5 flat:!text-sm;
+    border-top-right-radius: 16px;
+    color: #2b1307;
+    background: linear-gradient(rgba(255, 230, 194, .7), rgba(255, 216, 164, .52)), #b47a45 url('/media/wood/grain.webp') 20% 30% / 700px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 218, .8), inset 0 -3px 2px rgba(70, 34, 12, .4), 0 6px 9px -5px rgba(33, 15, 6, .6);
+  }
+  .film-tag::before { content: ''; @apply absolute left-3.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full sm:max-lg:left-3 flat:!left-2; background: #1d0e06; box-shadow: 0 0 0 2px #b98a47, inset 0 2px 2px #000; }
+  .film-tag:nth-child(even) { background-position: 0 0, 70% 80%; }
+  .film-tag[aria-current='page'] { transform: translateY(6px); color: #fff; background: linear-gradient(rgba(190, 52, 54, .9), rgba(150, 34, 36, .94)), url('/media/wood/grain.webp') 20% 30% / 700px auto; box-shadow: inset 0 1px 0 rgba(255, 200, 190, .55), inset 0 -3px 2px rgba(60, 8, 10, .5), 0 12px 14px -7px rgba(60, 8, 10, .7); }
+  .film-tag-tiktok { @apply gap-2 pl-3.5; color: #fff; background: linear-gradient(rgba(12, 10, 10, .9), rgba(0, 0, 0, .94)), url('/media/wood/grain.webp') 20% 30% / 700px auto; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 9px -5px #000; }
+  .film-tag-tiktok::before { display: none; }
+  /* On phones and tablets the line slides, so TikTok stands right after "All videos", where it is seen. */
+  @media (max-width: 1023px) { .film-tag:first-child { order: -2; } .film-tag-tiktok { order: -1; } }
+  .film-tag:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
+  @media (hover: hover) { .film-tag:not([aria-current='page']):hover { transform: translateY(3px); } }
+  /* The player. Upright screens: the film above, its words below. The film takes the height that is left. */
+  .player { --vh: 1vh; @apply grid w-[min(100vw-2rem,44rem)] justify-items-center gap-3; }
+  @supports (height: 1svh) { .player { --vh: 1svh; } }
+  .player-film { @apply bg-black object-contain; aspect-ratio: var(--ratio); width: min(100%, (100 * var(--vh) - 316px) * var(--ratio)); }
+  .player-words { @apply grid w-full content-center gap-3; }
+  /* Wide screens and sideways phones: the words stand at the right, under the close button. */
+  @media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+    .player { --side: 17rem; --edge: 32px; grid-template-columns: auto var(--side); width: auto; @apply items-center gap-5; }
+    .player-film { width: min(100vw - 2rem - var(--side) - 1.25rem, 1150px, (100 * var(--vh) - var(--edge)) * var(--ratio)); }
+    .player-words { @apply self-stretch; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) { .player-words a svg { display: none; } }
+  @media (min-width: 1024px) { .player { --side: 21rem; --edge: 72px; @apply gap-8; } }
+  /* The timber stack (Showroom): thick boards lying on each other, one for each room. */
+  .stack { --board: 48px; @apply grid content-start gap-1; }
+  @media (min-width: 1024px) { .stack { --board: clamp(48px, 7vh, 66px); } }
+  .stack > li { width: calc(100% - 26px); }
+  .stack > li:nth-child(2) { margin-left: 9px; }
+  .stack > li:nth-child(3n) { margin-left: 3px; }
+  .stack > li:nth-child(4) { margin-left: 11px; }
+  .timber {
+    @apply relative flex w-full items-center justify-between gap-3 rounded-[3px] pl-4 pr-9 text-left sm:pl-5 sm:pr-11;
+    height: var(--board, 48px);
+    color: #2b1307;
+    text-shadow: 0 1px 0 rgba(255, 232, 200, .5);
+    background: linear-gradient(rgba(255, 226, 184, .68), rgba(255, 214, 160, .5) 60%, rgba(226, 172, 112, .5)), #b47a45 url('/media/wood/grain.webp') var(--cut, 10%) 20% / 1100px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 218, .8), inset 0 -3px 2px rgba(70, 34, 12, .45), 0 7px 10px -6px rgba(33, 15, 6, .6);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .2s;
+  }
+  .dark .timber { filter: brightness(.86); }
+  /* No pieces for this search or filter. */
+  .timber-empty:not([aria-current='page']) { opacity: .6; }
+  .stack > li:nth-child(even) .timber { --cut: 65%; }
+  .stack > li:nth-child(3n) .timber { --cut: 90%; }
+  /* The sawn end of the board, with its year rings. */
+  .timber::after {
+    content: '';
+    @apply absolute inset-y-0 right-0 w-5 rounded-r-[3px] sm:w-6;
+    background: linear-gradient(90deg, rgba(50, 22, 8, .55), transparent 25%), repeating-radial-gradient(ellipse 130% 60% at 30% 125%, #e2b67e 0 3px, #b57f49 4px 5px);
+  }
+  /* The chosen board slides out: dark walnut, its end painted red. */
+  .timber[aria-current='page'], .timber-dark {
+    color: #fbeedd;
+    text-shadow: 0 -1px 0 rgba(20, 8, 2, .85);
+    background: linear-gradient(rgba(33, 15, 6, .4), rgba(33, 15, 6, .56)), #4a2912 url('/media/wood/grain.webp') var(--cut, 30%) 60% / 1100px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -3px 2px rgba(20, 8, 2, .6), 0 12px 16px -8px rgba(20, 8, 2, .75);
+  }
+  .timber[aria-current='page'] { @apply z-10; transform: translateX(15px); }
+  .dark .timber[aria-current='page'], .dark .timber-dark { filter: none; box-shadow: inset 0 0 0 1px rgba(255, 220, 175, .28), inset 0 1px 0 rgba(255, 220, 175, .55), 0 12px 16px -8px #000; }
+  .timber[aria-current='page']::after, .timber-dark::after { background: linear-gradient(90deg, rgba(20, 8, 2, .5), transparent 25%), repeating-radial-gradient(ellipse 130% 60% at 30% 125%, #a92b2c 0 3px, #861f21 4px 5px); }
+  @media (hover: hover) { .timber:not([aria-current='page']):not(.timber-dark):hover { transform: translateX(7px); } }
+  /* Sawdust that falls when a board is pulled out. */
+  .timber-dust {
+    @apply pointer-events-none absolute left-0 top-full h-10 w-2/3 opacity-0;
+    background:
+      radial-gradient(circle, #8e562c 1.5px, transparent 2px) 0 0 / 37px 23px, radial-gradient(circle, #c9966a 1.2px, transparent 1.7px) 11px 7px / 29px 31px,
+      radial-gradient(circle, #60361b 1px, transparent 1.5px) 5px 14px / 43px 19px;
+    -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent);
+    animation: timber-dust .9s ease-out .1s;
+  }
+  @keyframes timber-dust { from { opacity: .95; transform: translate(0, -14px); } to { opacity: 0; transform: translate(-18px, 24px); } }
+  /* The facts on the product page: wooden drawers in the wood of the piece, one fact on each.
+     No legs, so it is not taken for another piece for sale. */
+  .chest {
+    --ink: #fff5e6;
+    --cut: 0 1px 2px rgba(20, 8, 2, .95), 0 0 10px rgba(20, 8, 2, .55);
+    --front: linear-gradient(rgba(92, 54, 30, .6), rgba(66, 36, 18, .7)), #6b4526;
+    --body: linear-gradient(rgba(38, 18, 8, .62), rgba(38, 18, 8, .72)), #4a2912;
+    --top: linear-gradient(rgba(255, 222, 178, .5), rgba(120, 66, 32, .3)); --edge: #8a5429;
+    @apply relative pt-3 sm:pt-4;
+    color: var(--ink);
+  }
+  .chest-dark { --front: linear-gradient(rgba(40, 19, 9, .56), rgba(28, 12, 5, .7)), #4a2912; --body: linear-gradient(rgba(20, 9, 3, .74), rgba(20, 9, 3, .8)), #2b160c; --top: linear-gradient(rgba(255, 214, 165, .26), rgba(40, 18, 8, .4)); --edge: #5a3520; }
+  .chest-pale { --ink: #2b1307; --cut: 0 1px 0 rgba(255, 240, 216, .75); --front: linear-gradient(rgba(255, 232, 196, .74), rgba(246, 212, 164, .64)), #b47a45; --body: linear-gradient(rgba(222, 176, 122, .6), rgba(200, 150, 96, .6)), #a56d3c; --top: linear-gradient(rgba(255, 240, 214, .8), rgba(236, 196, 144, .6)); --edge: #b47a45; }
+  /* The board on top reaches a little over the sides; one picture covers it, so the grain has no seam. */
+  .chest::before { content: ''; @apply absolute inset-x-0 top-0 z-10 h-4 rounded-[3px] sm:h-5; background: var(--top), var(--edge) url('/media/wood/grain.webp') 30% 40% / cover; box-shadow: inset 0 1px 0 rgba(255, 236, 206, .7), 0 6px 8px -3px rgba(20, 8, 2, .6); }
+  .chest-body {
+    @apply relative z-[1] mx-1.5 rounded-b-[4px] p-2 pt-3 sm:mx-2.5 sm:p-3 sm:pt-4;
+    background: var(--body);
+    text-shadow: var(--cut);
+    box-shadow: inset 0 0 0 1px rgba(255, 220, 175, .14), inset 0 -4px 3px rgba(20, 8, 2, .35), 0 18px 22px -12px rgba(20, 8, 2, .55);
+  }
+  .drawer {
+    @apply relative flex min-h-[92px] flex-col justify-center rounded-[3px] py-4 pl-5 pr-16 sm:min-h-[132px] lg:min-h-[176px] lg:items-center lg:justify-start lg:px-5 lg:pb-6 lg:pt-16 lg:text-center;
+    background: var(--front);
+    box-shadow: inset 0 1px 0 rgba(255, 230, 196, .5), inset 0 -3px 2px rgba(20, 8, 2, .35), inset 0 0 0 1px rgba(20, 8, 2, .25), 0 0 0 2px rgba(20, 8, 2, .45), 0 4px 5px rgba(20, 8, 2, .4);
+  }
+  /* A soft wood grain under the letters, quiet enough to read them at once. */
+  .drawer::after { content: ''; @apply pointer-events-none absolute inset-0 rounded-[3px]; background: url('/media/wood/grain.webp') 20% 30% / 900px auto; mix-blend-mode: soft-light; filter: grayscale(.75); opacity: .8; }
+  .drawer:nth-child(2)::after { background-position: 70% 60%; }
+  .drawer:nth-child(3)::after { background-position: 45% 85%; }
+  .drawer:nth-child(4)::after { background-position: 90% 15%; }
+  .drawer > * { @apply relative z-[1]; }
+  /* The brass knob: at the right on phones, above the words on wide screens. */
+  .drawer::before { content: ''; @apply absolute right-5 top-1/2 z-[1] h-6 w-6 -translate-y-1/2 rounded-full lg:left-1/2 lg:right-auto lg:top-5 lg:-translate-x-1/2 lg:translate-y-0; background: radial-gradient(circle at 36% 30%, #fff0cc, #d9a95f 38%, #8d5a26 78%, #5c3714); box-shadow: 0 4px 5px rgba(20, 8, 2, .6), 0 0 0 2px rgba(20, 8, 2, .28); }
+  /* The sofa at the end of the Showroom and Videos: burgundy fabric on walnut, the right arm with the logo's arch.
+     Its three seat cushions are the contact buttons. */
+  .sofa { --light: radial-gradient(ellipse 75% 60% at 42% 12%, rgba(255, 190, 180, .22), transparent); --arm: 26px; --legs: 34px; @apply relative; padding-bottom: calc(var(--legs) + 18px); }
+  @media (min-width: 640px) { .sofa { --arm: 58px; } }
+  /* The lamp stands at the left here, so the light comes from there. */
+  @media (min-width: 1024px) { .sofa { --light: radial-gradient(ellipse 62% 95% at 0% 22%, rgba(255, 205, 150, .34), transparent); } }
+  .sofa::before { content: ''; @apply absolute -bottom-2 left-[3%] right-[3%] h-6 rounded-[50%]; background: rgba(20, 8, 2, .45); filter: blur(10px); }
+  .dark .sofa::before { background: rgba(0, 0, 0, .85); }
+  /* Small dark shadows where the feet, the lamp and the plant touch the floor. */
+  .sofa::after {
+    content: '';
+    @apply absolute -bottom-1 h-2;
+    left: calc(7% - 12px); right: calc(7% - 12px);
+    background: radial-gradient(closest-side, rgba(20, 8, 2, .7), transparent) 0 0 / 44px 8px no-repeat, radial-gradient(closest-side, rgba(20, 8, 2, .7), transparent) 100% 0 / 44px 8px no-repeat;
+  }
+  .on-floor { @apply relative; }
+  .on-floor::before { content: ''; @apply absolute -bottom-2 left-1/2 h-4 w-32 -translate-x-1/2; background: radial-gradient(closest-side, rgba(20, 8, 2, .6), transparent); }
+  .dark .on-floor::before { background: radial-gradient(closest-side, #000, transparent); }
+  .floating-contact { transition: opacity .25s, visibility .25s; }
+  .floating-away, .chat-aside .floating-contact { @apply invisible opacity-0; }
+  .sofa-back {
+    @apply relative flex min-h-[13.5rem] flex-col justify-center rounded-tl-[26px] px-5 pb-9 pt-7 text-white sm:min-h-[15.5rem] sm:pl-11 sm:pr-48;
+    margin: 0 calc(var(--arm) * .55);
+    border-top-right-radius: var(--arch-sm);
+    text-shadow: 0 1px 2px rgba(50, 6, 8, .6);
+    background: var(--light), linear-gradient(transparent 62%, rgba(45, 5, 8, .6)), repeating-linear-gradient(45deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), #8d2427;
+    box-shadow: inset 0 3px 3px rgba(255, 196, 186, .35), inset 0 -10px 22px rgba(45, 5, 8, .5), inset 12px 0 20px -12px rgba(45, 5, 8, .7), inset -12px 0 20px -12px rgba(45, 5, 8, .7);
+  }
+  /* Stitching just inside the edge. */
+  .sofa-back::after { content: ''; @apply pointer-events-none absolute inset-2.5 bottom-0 rounded-tl-[18px] border border-b-0 border-dashed border-white/25; border-top-right-radius: calc(var(--arch-sm) - 10px); }
+  .sofa-pillow {
+    @apply absolute bottom-2 right-12 hidden h-32 w-32 rotate-[9deg] place-items-center sm:grid;
+    border-radius: 30% 24% 31% 22% / 24% 31% 23% 29%;
+    background: radial-gradient(ellipse at 38% 28%, #fffaf0, #eadbc4 70%, #cdb897);
+    box-shadow: inset 0 0 0 3px rgba(169, 43, 44, .6), inset -6px -8px 16px rgba(120, 80, 45, .35), 0 12px 16px -6px rgba(30, 3, 5, .7);
+  }
+  /* Dark fabric behind the cushions, so no light comes through between them. */
+  .sofa-seats { @apply relative z-10 -mt-5 rounded-t-[16px]; background: linear-gradient(#4a0d10, #2a0608); margin-left: var(--arm); margin-right: var(--arm); }
+  .sofa-seat {
+    @apply flex h-20 flex-col items-center justify-center gap-1.5 rounded-t-[16px] rounded-b-[9px] px-1 text-center text-sm font-bold sm:h-[5.5rem] sm:flex-row sm:gap-3 sm:text-lg;
+    color: #3a1410;
+    background: linear-gradient(#fff8ec, #f0e2cb 34%, #e2cfb1 74%, #c9b08b);
+    box-shadow: inset 0 2px 1px #fff, inset 0 -4px 7px rgba(110, 70, 35, .4), inset 0 0 0 1px rgba(130, 90, 50, .22), 0 -5px 10px -4px rgba(40, 4, 6, .6);
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s;
+  }
+  .sofa-seat:active { transform: translateY(4px) scaleY(.95); }
+  /* These have their own shadows, which would replace the usual ring. */
+  .sofa-seat:focus-visible, .timber:focus-visible { outline: 3px solid #a92b2c; outline-offset: -6px; }
+  .timber[aria-current='page']:focus-visible, .timber-dark:focus-visible { outline-color: #fbeedd; }
+  .sofa-note { @apply absolute inset-x-0 mx-auto w-fit max-w-full animate-fade-up rounded-lg px-4 py-2 text-center text-sm font-semibold; bottom: calc(100% + 8px); color: #3a1410; background: #fff8ec; box-shadow: 0 8px 18px -4px rgba(30, 3, 5, .7); }
+  /* Under the mouse a cushion turns red and sinks a little, as if someone sat down. */
+  @media (hover: hover) { .sofa-seat:hover { transform: translateY(4px) scaleY(.95); color: #fff; background: linear-gradient(#c94647, #a92b2c 40%, #7d1c1e); } }
+  .sofa-seat svg { @apply shrink-0; }
+  .sofa-arm {
+    @apply absolute z-20 h-[8.6rem] rounded-b-[6px] sm:h-[10rem];
+    bottom: calc(var(--legs) + 16px);
+    width: var(--arm);
+    border-radius: 14px 10px 6px 6px;
+    background: linear-gradient(90deg, rgba(255, 190, 180, .2), transparent 35%, rgba(45, 5, 8, .5)), #8d2427;
+    box-shadow: inset 0 4px 4px rgba(255, 200, 190, .4), inset 0 -3px 3px rgba(30, 3, 5, .6), inset 0 -8px 14px rgba(45, 5, 8, .5), 0 6px 12px -2px rgba(40, 4, 6, .55);
+  }
+  .sofa-arm-right { border-radius: 10px calc(var(--arm) * .8) 6px 6px; }
+  .sofa-base { @apply absolute -inset-x-1 z-20 h-[18px] rounded-[4px]; bottom: var(--legs); background: linear-gradient(rgba(255, 220, 175, .35), rgba(40, 18, 7, .35)), #6b3c1c url('/media/wood/grain.webp') 20% 40% / 1000px auto; box-shadow: 0 4px 6px rgba(33, 15, 6, .4); }
+  .sofa-leg { @apply absolute bottom-0 w-7; height: var(--legs); clip-path: polygon(0 0, 100% 0, 52% 100%, 22% 100%); background: linear-gradient(90deg, #8a5429, #43220f); }
+  /* Contact: one walnut board, a brass plate for each way to reach the shop, a cut groove between them. */
+  .brass-board {
+    @apply grid grid-cols-2 overflow-hidden rounded-[6px] lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none flat:!auto-cols-fr flat:!grid-flow-col flat:!grid-cols-none;
+    border-top-right-radius: var(--arch-sm);
+    background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 50% 62% / max(1500px, 100vw) auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -4px 3px rgba(20, 8, 2, .55), 0 26px 34px -20px rgba(33, 15, 6, .65);
+  }
+  /* With three ways to reach the shop, the last one fills its line on phones. */
+  .brass-link:last-child:nth-child(odd) { @apply col-span-2 lg:col-span-1 flat:!col-span-1; }
+  .dark .brass-board { box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -4px 3px rgba(20, 8, 2, .55), 0 26px 34px -20px #000; }
+  .brass-link {
+    @apply flex flex-col items-center gap-3 px-3 py-6 text-center text-white transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0 sm:flex-row sm:gap-4 sm:px-7 sm:text-left lg:max-xl:flex-col lg:max-xl:px-3 lg:max-xl:text-center xl:py-8 flat:!flex-col flat:!gap-2.5 flat:!px-2 flat:!py-4 flat:!text-center;
+    text-shadow: 0 1px 2px rgba(20, 8, 2, .85);
+    box-shadow: -1px 0 0 rgba(16, 6, 2, .75), inset 1px 0 0 rgba(255, 220, 175, .22), 0 -1px 0 rgba(16, 6, 2, .75), inset 0 1px 0 rgba(255, 220, 175, .22);
+  }
+  .brass-plate {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-full text-[#35190a] transition-transform duration-300 ease-soft sm:h-14 sm:w-14 flat:!h-11 flat:!w-11;
+    background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(74, 42, 12, .55) 62%, transparent 66%), linear-gradient(140deg, #f3dcaa, #cda163 38%, #a87a3e 62%, #dfba7c);
+    box-shadow: 0 0 0 1px rgba(40, 18, 6, .8), 0 3px 5px rgba(12, 4, 1, .65), inset 0 1px 0 rgba(255, 250, 232, .8);
+  }
+  .brass-plate svg { @apply h-5 w-5 sm:h-6 sm:w-6; filter: drop-shadow(0 1px 0 rgba(255, 240, 208, .65)); }
+  .brass-link:active { background: #a92b2c; }
+  @media (hover: hover) {
+    .brass-link:hover { background: #a92b2c; }
+    .brass-link:hover .brass-plate { transform: scale(1.08); }
+  }
+  /* The form: an order paper held on a wooden clipboard. The paper stays pale in the dark theme too. */
+  .clipboard {
+    @apply relative rounded-[10px] px-3 pb-3 pt-12 sm:px-5 sm:pb-5 sm:pt-14;
+    background: linear-gradient(rgba(255, 224, 180, .3), rgba(120, 66, 32, .12)), #8a5429 url('/media/wood/grain.webp') 20% 70% / 1300px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 206, .8), inset 0 -4px 3px rgba(40, 18, 7, .5), 0 26px 36px -22px rgba(33, 15, 6, .7);
+  }
+  .clipboard-clip { @apply absolute left-1/2 top-3 z-10 h-12 w-44 -translate-x-1/2 rounded-[8px] sm:h-14 sm:w-52; background: linear-gradient(#f7e2b4, #cfa05a 30%, #a97b3c 62%, #7d5626 90%, #c99a55); box-shadow: 0 5px 7px rgba(33, 15, 6, .45), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .clipboard-clip::before { content: ''; @apply absolute -top-5 left-1/2 h-8 w-16 -translate-x-1/2 rounded-t-full; background: radial-gradient(circle at 50% 46%, #6b3c1c 0 6px, #7d5626 6.5px 8px, transparent 8.5px), linear-gradient(#f3dba8, #c0914c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .order-paper {
+    --page: 255 253 247; --card: 255 255 255; --ink: 43 19 7; --ink-soft: 74 46 28; --ink-muted: 110 84 66; --mist: 244 236 222; --mist-deep: 236 226 208; --accent: 169 43 44; --brand-soft: 248 235 235;
+    color-scheme: light;
+    @apply px-4 pb-7 pt-12 text-ink sm:px-9 sm:pb-9 sm:pt-14;
+    background: linear-gradient(125deg, #fffdf7, #f8f1e3);
+    box-shadow: 0 1px 1px rgba(33, 15, 6, .4), 3px 4px 0 -1px #f3ead8, 4px 5px 1px -1px rgba(33, 15, 6, .4), 0 12px 16px -8px rgba(33, 15, 6, .55);
+  }
+  .order-paper .field { @apply border-ink/20; border-bottom: 2px solid rgb(var(--ink) / .55); }
+  /* The admin: its two buttons always stay in reach of the thumb. */
+  .save-bar { @apply fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-3 border-t border-ink/10 bg-card px-4 py-3; }
+  .save-bar > p { @apply m-0 w-full justify-center; }
+  .save-bar > .btn { @apply max-sm:min-w-0 max-sm:flex-1 max-sm:px-3 sm:min-w-48; }
+  .btn:disabled { @apply pointer-events-none opacity-50; }
+  .photo-slot { @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-ui border border-dashed border-ink/35 px-4 font-semibold text-ink transition-colors hover:border-accent hover:text-accent; }
+  .peer:focus-visible ~ .photo-slot { box-shadow: 0 0 0 3px #4a2912; }
+  .order-paper .field:focus { border-color: #6b3c1c; box-shadow: 0 0 0 4px rgba(214, 164, 94, .38); }
+  .order-paper .field[aria-invalid='true'] { border-color: #a92b2c; }
+  /* Drawings to choose from. The red pencil circles the chosen one. */
+  .order-pick { @apply relative block cursor-pointer rounded-ui px-3 pb-4 pt-3 text-center text-ink-soft transition-colors; }
+  .order-pick:has(:checked) { @apply text-ink; }
+  .order-pick:has(:focus-visible) { box-shadow: 0 0 0 3px #4a2912; }
+  /* The chosen drawing also gets its measuring lines, in the same red pencil. */
+  .order-measure { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; opacity: 0; }
+  .peer:checked ~ svg .order-measure { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .7s .35s ease-in-out; }
+  .red-pencil { @apply pointer-events-none absolute -inset-x-1 -inset-y-1.5 h-[calc(100%+.75rem)] w-[calc(100%+.5rem)]; stroke: #a92b2c; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  .red-pencil path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+  .peer:checked ~ .red-pencil { opacity: .85; }
+  .peer:checked ~ .red-pencil path { stroke-dashoffset: 0; transition: stroke-dashoffset .6s ease-in-out; }
+  @media (hover: hover) { .order-pick:not(:has(:checked)):hover { background: rgba(214, 164, 94, .16); } }
+  /* A room drawing on its own piece of paper (page not found). */
+  .room-paper { @apply block h-full px-3 pb-4 pt-4 text-center text-[#2b1307] transition-colors; background: linear-gradient(125deg, #fffdf7, #f8f1e3); box-shadow: 0 1px 2px rgba(33, 15, 6, .4), 0 10px 16px -10px rgba(33, 15, 6, .5); }
+  .room-paper:focus-visible { outline: 3px solid #a92b2c; outline-offset: 2px; }
+  @media (hover: hover) { .room-paper:hover { color: #a92b2c; } .room-paper:hover .order-measure { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .7s ease-in-out; } }
+  .order-stamp {
+    @apply inline-block shrink-0 rounded-[6px] border-[3px] px-4 py-1.5 text-2xl font-black tracking-[.14em] sm:text-3xl;
+    border-color: #a92b2c; color: #a92b2c; outline: 1px solid #a92b2c; outline-offset: 2px; opacity: .82; transform: rotate(-7deg); mix-blend-mode: multiply;
+    animation: stamp .45s .35s cubic-bezier(.5, 0, .8, .4) backwards;
+  }
+  @keyframes stamp { 0% { opacity: 0; transform: rotate(-12deg) scale(1.9); } 70% { opacity: 1; transform: rotate(-7deg) scale(.96); } }
+  /* The address waits here until the map is loaded. */
+  .map-place { @apply relative grid place-items-center overflow-hidden bg-mist-deep; }
+  /* Board on the shop door (Contact), with a brass ring for each rope. */
+  .sign-hang { container-type: inline-size; }
+  /* From the nail to its ring: 35% of the board to the side, 48px down. */
+  .sign-rope { @apply absolute left-1/2 top-2 z-10 h-2; transform-origin: 0 50%; width: hypot(35cqw, 48px); transform: rotate(atan2(48px, 35cqw)); }
+  .sign-rope-left { transform: scaleX(-1) rotate(atan2(48px, 35cqw)); }
+  .sign-ring { @apply absolute top-[52px] z-20 h-4 w-4 -translate-x-1/2 rounded-full; background: radial-gradient(circle, #3a1d0e 0 3px, #8d5a26 3.5px, #f0cf94 5px, #a97b3c 8px); box-shadow: 0 2px 3px rgba(20, 8, 2, .6); }
+  .door-sign {
+    @apply rounded-[6px];
+    background: linear-gradient(rgba(33, 15, 6, .34), rgba(33, 15, 6, .5)), #4a2912 url('/media/wood/grain.webp') 60% 40% / 1100px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -3px 2px rgba(30, 13, 5, .6), inset 0 0 26px rgba(20, 8, 2, .55), 0 26px 36px -20px rgba(33, 15, 6, .65);
+  }
+  /* The wooden search bar of the Showroom. It stretches open (Showroom.tsx) when the visitor comes from a Search button. */
+  .search-bar {
+    @apply flex h-11 items-center overflow-hidden rounded-ui text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent;
+    background: linear-gradient(rgba(33, 15, 6, .42), rgba(33, 15, 6, .58)), #6b3c1c url('/media/wood/grain.webp') 72% 32% / 640px auto;
+    text-shadow: 0 1px 2px rgba(20, 8, 2, .7);
+    border-top-right-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -2px 1px rgba(30, 13, 5, .5), 0 10px 24px -12px rgba(48, 24, 10, .6);
+  }
+  .search-bar-button { @apply grid h-full w-11 shrink-0 place-items-center rounded-ui rounded-tr-[13px] bg-brand transition-colors hover:bg-brand-dark focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0; }
+  /* Dim workshop wall with one warm lamp, behind the opening block. */
+  .workshop-dark { background: radial-gradient(60% 75% at 68% 45%, #6d5341 0, #3a2a20 55%, #211711 100%); }
+  /* Search button cut from the same wood. */
+  .btn-wood {
+    @apply inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-ui px-3 text-sm font-semibold text-white transition-[filter] duration-200 hover:brightness-125;
+    border-top-right-radius: 16px;
+    background: linear-gradient(rgba(33, 15, 6, .2), rgba(33, 15, 6, .42)), #6b3c1c url('/media/wood/grain.webp') 72% 32% / 420px auto;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 175, .5), inset 0 -2px 1px rgba(30, 13, 5, .5);
+    text-shadow: 0 -1px 0 rgba(20, 8, 2, .7);
+  }
+  /* On dark, brown shadows would glow: use black, and a thin light edge instead of dark ones. */
+  .dark .wood-board { box-shadow: inset 0 2px 1px rgba(255, 214, 165, .28), inset 0 0 16px 2px rgba(20, 8, 2, .5); filter: url(#live-edge) drop-shadow(0 16px 18px #000); }
+  .dark .wood-frame { box-shadow: inset 0 1px 0 rgba(255, 220, 175, .55), inset 0 -2px 2px rgba(30, 13, 5, .55), 0 22px 40px -22px #000; }
+  .wood-rail { @apply rounded-full; background: linear-gradient(rgba(255, 225, 185, .25), rgba(20, 8, 2, .6)), url('/media/wood/grain.webp') center / 900px; }
+  .rope {
+    @apply rounded-full;
+    background: linear-gradient(90deg, rgba(60, 35, 12, .6), transparent 35% 60%, rgba(60, 35, 12, .65)), repeating-linear-gradient(-32deg, #c9a26b 0 4px, #8a6335 4px 6px);
+    box-shadow: 3px 4px 5px rgba(33, 15, 6, .3);
+  }
 
-  /* Image frame used by every card: one radius, one placeholder tone. */
-  .media-frame { @apply relative overflow-hidden rounded-md bg-sand-deep; }
+  /* Footer: one dark board, with a clear glass sheet lying on it. */
+  .footer-wood { background: linear-gradient(rgba(33, 15, 6, .42), rgba(33, 15, 6, .62)), #4a2912 url('/media/wood/grain.webp') 50% 20% / max(1500px, 100vw) auto; }
+  .dark .footer-wood { background-image: linear-gradient(rgba(20, 9, 4, .58), rgba(16, 7, 3, .74)), url('/media/wood/grain.webp'); }
+  .footer-glass {
+    border-top-right-radius: var(--arch-sm);
+    background: linear-gradient(118deg, rgba(255, 236, 212, .17), rgba(255, 236, 212, .05) 36%, rgba(255, 236, 212, .03) 64%, rgba(255, 236, 212, .1)), rgba(40, 19, 8, .3);
+    -webkit-backdrop-filter: blur(9px) saturate(1.2);
+    backdrop-filter: blur(9px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px rgba(255, 232, 204, .2), inset 0 1px 0 rgba(255, 240, 220, .5), 0 26px 40px -24px rgba(12, 5, 1, .9);
+  }
+  /* Pale lit edge of a board: the top of the footer, and the shelf the letters stand on. */
+  .shelf { background: linear-gradient(rgba(255, 226, 184, .5), rgba(255, 214, 160, .22)), #a86a37 url('/media/wood/grain.webp') 50% 60% / max(1500px, 100vw) 420px; box-shadow: 0 3px 5px rgba(12, 5, 1, .5); }
+
+  /* Card and panel titles. */
+  .h-title { @apply font-semibold; letter-spacing: calc(var(--title-tracking) / 2); line-height: var(--title-leading); }
+  .label { @apply text-sm font-semibold text-ink; }
+  .lead { @apply text-base text-ink-muted sm:text-[17px]; line-height: var(--lead-leading); }
+
+  /* One button family, two heights: 48px (.btn) and 44px (.btn-sm, .btn-icon, .chip). */
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-ui px-6 text-[15px] font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn svg { @apply shrink-0; }
+  .btn-sm { @apply h-11 px-5 text-sm; }
+  .btn-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-ui transition-colors duration-200; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-dark; }
+  .btn-outline { @apply border border-ink/25 bg-card text-ink hover:border-brand hover:bg-brand hover:text-white; }
+  /* Second button on photos. Dark glass keeps the label readable on any picture. */
+  .btn-glass { @apply border border-white/60 bg-night/45 text-white backdrop-blur-sm hover:border-white hover:bg-white hover:text-night; }
+  /* On photos and dark areas. */
+  .btn-light { @apply bg-white text-night hover:bg-white/85; }
+
+  .link-arrow { @apply inline-flex items-center gap-2 text-[15px] font-semibold text-ink underline-offset-4 transition-colors hover:text-accent hover:underline; }
+
+  /* Photo frame. Furniture stays in a plain rectangle; add .arch for rooms and brand photos. */
+  .media-frame { @apply relative overflow-hidden bg-mist-deep; }
   .media-frame img, .media-frame video { @apply h-full w-full object-cover; }
-  .media-zoom img { @apply transition-transform duration-[900ms] ease-soft; }
-  .group:hover .media-zoom img { transform: scale(1.045); }
+  .media-zoom img { @apply transition-transform duration-700 ease-soft; }
+  .group:hover .media-zoom img { transform: scale(1.03); }
+  .arch { border-top-right-radius: var(--arch); }
+  .arch-sm { border-top-right-radius: var(--arch-sm); }
 
   .chip {
-    @apply inline-flex h-10 items-center rounded-ui border border-ink/10 bg-white/70 px-4 text-[13px] text-ink-soft transition hover:border-ink/40 hover:text-ink;
+    @apply inline-flex h-11 items-center rounded-ui border border-ink/15 bg-card px-4 text-sm font-medium text-ink-soft transition-colors hover:border-brand hover:text-accent;
   }
-  .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-white; }
+  .chip[aria-pressed='true'], .chip[aria-current='page'] { @apply border-ink bg-ink text-page; }
+  .chip-brand[aria-current='page'] { @apply border-brand bg-brand text-white; }
 
-  .tag { @apply tracking-label inline-flex items-center rounded-ui bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase text-ink backdrop-blur; }
+  .tag { @apply inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-night; }
+  .tag-brand { @apply bg-brand text-white; }
 
-  .field-label { @apply mb-2 block text-xs font-medium text-ink-soft; }
+  .field-label { @apply mb-2 block text-sm font-medium text-ink-soft; }
   .field {
-    @apply w-full rounded-ui border border-ink/15 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/70 transition focus:border-ink focus:outline-none focus:ring-0;
+    @apply min-h-12 w-full rounded-ui border border-ink/25 bg-card px-4 py-3 text-base text-ink placeholder:text-ink-muted transition focus:border-ink focus:outline-none focus:ring-0;
   }
-  .field[aria-invalid='true'] { @apply border-brand; }
-  .field-select {
-    @apply appearance-none bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-position: right 1rem center;
-  }
+  .field[aria-invalid='true'] { @apply border-accent; }
 
-  .skeleton { @apply relative overflow-hidden rounded-md bg-sand-deep; }
-  .skeleton::after {
-    content: '';
-    @apply absolute inset-0 -translate-x-full;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
-    animation: shimmer 1.4s infinite;
-  }
+  /* The logo picture has a thin white edge around its arch; cut it off for dark backgrounds. */
+  .logo-mark { clip-path: inset(3.3% 3% 3.1% 3% round 0 24% 0 0 / 0 27% 0 0); }
+  .map { filter: grayscale(1); }
+  /* The light background turns dark with the map, so there is no bright box while it loads. */
+  .dark .map { background: #e6e6e6; filter: grayscale(1) invert(.9) sepia(.25) contrast(.9); }
+
+  .skeleton { @apply animate-pulse bg-mist-deep; }
 }
 
-@keyframes shimmer { 100% { transform: translateX(100%); } }
-
-/* Hero slide progress bar. */
-.hero-progress { transform-origin: left; animation: progress var(--duration, 7s) linear both; }
-@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-/* Elements revealed as they scroll into view (see useReveal). */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-.reveal.is-visible { opacity: 1; transform: none; }
 
 /* Visually hidden but available to screen readers. */
 .sr-only-focusable:not(:focus) { @apply sr-only; }
 
+@keyframes tv-water {
+  from { background-position: 0 0, 100% 100%, 30% 100%, 0 0; }
+  to { background-position: 100% 70%, 0 20%, 80% 60%, 0 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .reveal { opacity: 1; transform: none; }
 }

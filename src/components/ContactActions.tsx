@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
-import { ArrowUpRight, Mail, Phone } from 'lucide-react'
-import { site } from '../config/site'
+import { Fragment, useEffect, useState } from 'react'
+import { Mail, Phone } from 'lucide-react'
+import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
-import { copyText, emailLink, telegramLink, telLink, whatsappLink, type Channel } from '../lib/contact'
+import { copyText, emailLink, openChannels, telegramLink, telLink, whatsappLink, type Channel } from '../lib/contact'
+import { readableNumber } from '../lib/phone'
 import { TelegramIcon, WhatsAppIcon } from './Icons'
 
 type Props = {
@@ -10,11 +11,11 @@ type Props = {
   message?: string
   /** Product name, used in the email subject. */
   subject?: string
-  /** `buttons`: a row of pills. `cards`: large tiles for the contact page. */
-  variant?: 'buttons' | 'cards'
-  /** Use light-on-dark styling. */
-  dark?: boolean
+  /** `buttons`: a row. `seats`: the seats of the sofa (AskSofa). `board`: one walnut board with four brass plates, for the contact page. `bar`: equal widths, for the fixed bar on phones. */
+  variant?: 'buttons' | 'board' | 'bar' | 'seats'
   channels?: Channel[]
+  /** Called when the visitor opens one of the apps. */
+  onOpen?: () => void
 }
 
 const icons = {
@@ -25,8 +26,10 @@ const icons = {
 }
 
 /** Call / Telegram / WhatsApp / Email, with the message pre-filled where the app allows it. */
-export function ContactActions({ message, subject, variant = 'buttons', dark = false, channels = ['call', 'telegram', 'whatsapp', 'email'] }: Props) {
+export function ContactActions({ message, subject, variant = 'buttons', channels: wanted = ['call', 'telegram', 'whatsapp', 'email'], onOpen }: Props) {
   const { t } = useLanguage()
+  const site = useSite()
+  const channels = openChannels(site, wanted)
   const [copied, setCopied] = useState(false)
   const text = message ?? t.contact.generalMessage
 
@@ -36,49 +39,51 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
     return () => window.clearTimeout(timer)
   }, [copied])
 
-  const items: Record<Channel, { href: string; label: string; detail: string; title: string; external: boolean; onClick?: () => void }> = {
-    call: { href: telLink(), label: t.contact.call, title: t.contactPage.channels.call, detail: site.phone.display, external: false },
+  const items: Record<Channel, { href: string; label: string; detail: string; external: boolean; onClick?: () => void }> = {
+    call: { href: telLink(site), label: t.contact.call, detail: site.phone.display, external: false },
     telegram: {
-      href: telegramLink(),
+      href: telegramLink(site, text),
       label: t.contact.telegram,
-      title: t.contactPage.channels.telegram,
       detail: `@${site.telegram}`,
       external: true,
       onClick: () => void copyText(text).then((ok) => ok && setCopied(true)),
     },
-    whatsapp: { href: whatsappLink(text), label: t.contact.whatsapp, title: t.contactPage.channels.whatsapp, detail: site.phone.display, external: true },
-    email: { href: emailLink(t.contact.emailSubject(subject), text), label: t.contact.email, title: t.contactPage.channels.email, detail: site.email, external: false },
+    whatsapp: { href: whatsappLink(site, text), label: t.contact.whatsapp, detail: `+${site.whatsapp}` === site.phone.tel ? site.phone.display : readableNumber(`+${site.whatsapp}`), external: true },
+    email: { href: emailLink(site, t.contact.emailSubject(subject), text), label: t.contact.email, detail: site.email, external: false },
+  }
+
+  const open = (item: { onClick?: () => void }) => {
+    item.onClick?.()
+    onOpen?.()
   }
 
   const toast = copied && (
-    <p role="status" className={`mt-4 text-sm ${dark ? 'text-white/80' : 'text-ink-soft'}`}>
+    <p role="status" className={`text-sm text-ink-soft ${variant === 'bar' ? 'pb-2' : 'mt-4'}`}>
       {t.contact.copied}
     </p>
   )
 
-  if (variant === 'cards') {
+  if (variant === 'board') {
     return (
       <div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="brass-board">
           {channels.map((channel) => {
             const item = items[channel]
             return (
-              <a
-                key={channel}
-                href={item.href}
-                onClick={item.onClick}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noreferrer' : undefined}
-                className="group flex items-center gap-4 rounded-md border border-ink/10 bg-white p-5 transition duration-300 ease-soft hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-card"
-              >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-ui bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
-                  {icons[channel]}
+              <a key={channel} href={item.href} onClick={() => open(item)} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="brass-link">
+                <span className="brass-plate">{icons[channel]}</span>
+                <span className="min-w-0">
+                  <span className="block text-lg font-extrabold leading-tight sm:text-xl">{item.label}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-white/85 sm:text-[15px] flat:!text-[13px]">
+                    {/* A long email address may break after the @. */}
+                    {item.detail.split(/(?<=.@)/).map((piece) => (
+                      <Fragment key={piece}>
+                        {piece}
+                        <wbr />
+                      </Fragment>
+                    ))}
+                  </span>
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium text-ink">{item.title}</span>
-                  <span className="mt-0.5 block truncate text-sm text-ink-muted">{item.detail}</span>
-                </span>
-                <ArrowUpRight size={18} className="text-ink-muted transition group-hover:text-brand" />
               </a>
             )
           })}
@@ -88,21 +93,46 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
     )
   }
 
+  if (variant === 'seats') {
+    return (
+      <>
+        <div className="grid auto-cols-fr grid-flow-col gap-[3px]">
+          {channels.map((channel) => {
+            const item = items[channel]
+            return (
+              <a key={channel} href={item.href} onClick={() => open(item)} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="sofa-seat">
+                {icons[channel]}
+                {item.label}
+              </a>
+            )
+          })}
+        </div>
+        {copied && (
+          <p role="status" className="sofa-note">
+            {t.contact.copied}
+          </p>
+        )}
+      </>
+    )
+  }
+
+  const bar = variant === 'bar'
+  // Three buttons share one line on phones.
+  const oneLine = channels.length <= 3
   return (
     <div>
-      <div className="flex flex-wrap gap-2.5">
+      {bar && toast}
+      <div className={bar ? 'grid auto-cols-fr grid-flow-col gap-2' : oneLine ? 'grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap sm:gap-3' : 'flex flex-wrap gap-3'}>
         {channels.map((channel, index) => {
           const item = items[channel]
-          const primary = index === 0
-          const style = dark ? (primary ? 'btn-light' : 'btn-ghost-light') : primary ? 'btn-primary' : 'btn-outline'
           return (
             <a
               key={channel}
               href={item.href}
-              onClick={item.onClick}
+              onClick={() => open(item)}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noreferrer' : undefined}
-              className={`btn ${style}`}
+              className={`btn ${index === 0 ? 'btn-primary' : 'btn-outline'} ${bar ? 'gap-1.5 px-1 text-sm' : oneLine ? 'max-sm:gap-1.5 max-sm:px-1 max-sm:text-sm' : ''}`}
             >
               {icons[channel]}
               {item.label}
@@ -110,7 +140,7 @@ export function ContactActions({ message, subject, variant = 'buttons', dark = f
           )
         })}
       </div>
-      {toast}
+      {!bar && toast}
     </div>
   )
 }

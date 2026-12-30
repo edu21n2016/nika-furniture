@@ -5,7 +5,7 @@
 // Run with: npm run images
 //
 // Originals stay out of public/ so the 1.5 MB PNGs are never deployed.
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -16,13 +16,8 @@ const output = join(root, 'public', 'media')
 
 // source file → clean public name
 const photos = {
-  'close_up_architectural_furniture_photography_of_a_modern_minimalist_solid_wood.png': 'walnut-bed',
-  'editorial_architectural_photography_of_a_bespoke_handcrafted_solid_wood_dining.png': 'oak-dining',
-  'screen.png': 'live-edge-dining',
-  'funture2.png': 'walnut-sideboard',
   'master_woodworking_workshop_editorial_photography_showing_handcrafted_custom.png': 'fluted-cabinet',
   'funture3.png': 'dovetail-joinery',
-  'funture4.png': 'wood-grain',
 }
 
 mkdirSync(output, { recursive: true })
@@ -34,6 +29,18 @@ for (const [file, name] of Object.entries(photos)) {
   console.log(`✓ ${name}`)
 }
 
+// The shop's own work: photos in media-src/work/, and the first pictures of its films in work/posters/.
+const work = join(source, 'work')
+mkdirSync(join(output, 'work', 'posters'), { recursive: true })
+const pictures = (folder) => readdirSync(folder).filter((file) => file.endsWith('.jpg'))
+for (const file of pictures(work)) {
+  const name = file.replace('.jpg', '')
+  await sharp(join(work, file)).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 74 }).toFile(join(output, 'work', `${name}-sm.webp`))
+  await sharp(join(work, file)).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(join(output, 'work', `${name}-lg.webp`))
+}
+for (const file of pictures(join(work, 'posters'))) await sharp(join(work, 'posters', file)).webp({ quality: 74 }).toFile(join(output, 'work', 'posters', file.replace('.jpg', '.webp')))
+console.log('✓ the shop’s own work')
+
 // Logo: header/footer mark, favicon and social preview.
 const logo = join(source, 'logow-removebg-preview.png')
 // Header/footer mark: the "A" block and NIKA wordmark only — the tagline and phone
@@ -44,5 +51,5 @@ const markOnWhite = await sharp(await sharp(mark).trim().toBuffer()).extend({ to
 await sharp(markOnWhite).resize({ height: 160 }).webp({ quality: 90 }).toFile(join(output, 'logo-mark.webp'))
 await sharp(markOnWhite).resize(64, 64, { fit: 'contain', background: '#ffffff' }).png().toFile(join(root, 'public', 'favicon.png'))
 await sharp(markOnWhite).resize(180, 180, { fit: 'contain', background: '#ffffff' }).png().toFile(join(root, 'public', 'apple-touch-icon.png'))
-await sharp(join(source, 'screen.png')).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(join(root, 'public', 'og-image.jpg'))
+await sharp(join(work, 'hero-living.jpg')).extract({ left: 0, top: 710, width: 1080, height: 567 }).resize(1200, 630).jpeg({ quality: 80 }).toFile(join(root, 'public', 'og-image.jpg'))
 console.log('✓ logo, favicon, og-image')

@@ -1,395 +1,194 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react'
+import { ArrowRight, Clock, MapPin } from 'lucide-react'
 import { ContactActions } from '../components/ContactActions'
+import { HeroSlider } from '../components/HeroSlider'
 import { Img } from '../components/Img'
+import { PhotoCaption } from '../components/PhotoCaption'
+import { Price } from '../components/Price'
 import { ProductBadges } from '../components/ProductBadges'
 import { ProductCard } from '../components/ProductCard'
-import { ParticleText } from '../components/particles/ParticleText'
-import { isIntroPlaying, onIntroDone, prefersReducedMotion } from '../components/particles/shared'
-import { SectionHeading } from '../components/SectionHeading'
+import { ProductDetails, ProductDetailsLine } from '../components/ProductDetails'
+import { RoomTv } from '../components/RoomTv'
+import { ShopMap } from '../components/ShopMap'
 import { CardSkeletons, ErrorState } from '../components/States'
-import { brandMedia } from '../config/media'
-import { mapLink, site } from '../config/site'
+import { WoodFrame } from '../components/wood/WoodFrame'
+import { WoodSign } from '../components/wood/WoodSign'
 import { getHeroSlides, getProducts, getRooms } from '../data/api'
-import type { HeroSlide, Product, Room } from '../data/types'
+import type { Product, Room } from '../data/types'
 import { useApi } from '../hooks/useApi'
+import { useChatAside } from '../hooks/useChatAside'
+import { useOpenNow } from '../hooks/useOpenNow'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useSite } from '../hooks/useSite'
+import { mapLink } from '../lib/contact'
+import { homePieces } from '../lib/homePlaces'
 import { useReveal } from '../hooks/useReveal'
 import { useLanguage } from '../i18n'
 
-/** How long a photo slide stays up. Video slides last as long as the video. */
-const PHOTO_MS = 7000
-
-function Hero({ slides }: { slides: HeroSlide[] }) {
-  const { t, pick } = useLanguage()
-  const [index, setIndex] = useState(0)
-  const [failedVideo, setFailedVideo] = useState<string | null>(null)
-  const [videoProgress, setVideoProgress] = useState(0)
-  // Hold the slideshow while the intro plays, so the first video starts from frame one.
-  const [ready, setReady] = useState(() => !isIntroPlaying())
-  const slide = slides[index]
-  const playsVideo = Boolean(slide.video) && failedVideo !== slide.id
-
-  useEffect(() => (ready ? undefined : onIntroDone(() => setReady(true))), [ready])
-
-  const go = useCallback(
-    (step: number) => {
-      setVideoProgress(0)
-      setIndex((current) => (current + step + slides.length) % slides.length)
-    },
-    [slides.length],
-  )
-
-  // Photos advance on a timer; a video advances when it ends.
-  useEffect(() => {
-    if (!ready || playsVideo || slides.length < 2) return undefined
-    const timer = window.setTimeout(() => go(1), PHOTO_MS)
-    return () => window.clearTimeout(timer)
-  }, [index, ready, playsVideo, go, slides.length])
-
-  const buttonClass = 'grid h-11 w-11 place-items-center rounded-ui border border-white/30 transition hover:border-brand hover:bg-brand'
-
-  return (
-    <section className="relative isolate flex h-[100svh] max-h-[980px] min-h-[640px] items-end overflow-hidden bg-ink text-white">
-      {slides.map((item, i) => (
-        <div key={item.id} aria-hidden={i !== index} className={`absolute inset-0 -z-10 transition-opacity duration-1000 ${i === index ? 'opacity-100' : 'opacity-0'}`}>
-          {i === index && ready && item.video && failedVideo !== item.id ? (
-            <video
-              src={item.video}
-              poster={item.photo.src}
-              autoPlay
-              muted
-              playsInline
-              onTimeUpdate={(event) => {
-                const video = event.currentTarget
-                if (video.duration) setVideoProgress(video.currentTime / video.duration)
-              }}
-              onEnded={() => go(1)}
-              onError={() => setFailedVideo(item.id)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <Img photo={item.photo} alt="" eager={i === 0} className={`h-full w-full object-cover ${i === index ? 'animate-slow-zoom' : ''}`} />
-          )}
-        </div>
-      ))}
-      {/* Readability wash, strongest behind the text at bottom-left. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/80 via-ink/20 to-ink/35" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/45 to-transparent" />
-
-      <div className="container-site pb-14 sm:pb-20">
-        <div key={slide.id} className="max-w-3xl animate-fade-up">
-          <p className="tracking-label text-[11px] font-semibold uppercase text-white/75">{pick(slide.eyebrow)}</p>
-          {/* Brand colours in the headline: white first line, warm red second line —
-              hovering either line swaps it to the other colour. */}
-          <h1 className="mt-5 font-display text-[3.4rem] font-medium leading-[.92] tracking-[-.02em] sm:text-7xl lg:text-[6.5rem]">
-            <span className="inline-block text-white transition-colors duration-300 hover:text-brand-light">{pick(slide.title)}</span>
-            <br />
-            <em className="inline-block font-normal text-brand-light transition-colors duration-300 hover:text-white">{pick(slide.accent)}</em>
-          </h1>
-          <p className="mt-6 max-w-lg text-[15px] leading-7 text-white/80 sm:text-base sm:leading-8">{pick(slide.copy)}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/showroom" className="btn btn-light group hover:bg-brand hover:text-white">
-              {t.home.heroShowroom} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link to="/videos" className="btn btn-ghost-light hover:border-brand-light hover:bg-brand-light hover:text-white">
-              {t.home.heroVideos}
-            </Link>
-          </div>
-        </div>
-
-        {slides.length > 1 && (
-          <div className="mt-12 flex items-center gap-5 sm:absolute sm:bottom-20 sm:right-10 sm:mt-0">
-            <button type="button" onClick={() => go(-1)} aria-label={t.common.previous} className={buttonClass}>
-              <ArrowLeft size={18} />
-            </button>
-            <div className="w-28">
-              <p className="text-xs tabular-nums text-white/80" aria-live="polite">
-                <span className="sr-only">{t.home.slide(index + 1, slides.length)}</span>
-                <span aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
-                </span>
-              </p>
-              <div className="mt-2 h-px overflow-hidden bg-white/25">
-                {ready &&
-                  (playsVideo ? (
-                    <div className="h-full origin-left bg-brand-light" style={{ transform: `scaleX(${videoProgress})` }} />
-                  ) : (
-                    <div key={index} className="hero-progress h-full bg-white" style={{ ['--duration' as string]: `${PHOTO_MS}ms` }} />
-                  ))}
-              </div>
-            </div>
-            <button type="button" onClick={() => go(1)} aria-label={t.common.next} className={buttonClass}>
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
+/** The rooms on one television. */
 function Rooms({ rooms, products }: { rooms: Room[]; products: Product[] }) {
-  const { t, pick } = useLanguage()
+  const { t } = useLanguage()
+  if (!rooms.length) return null
   return (
-    <section className="section">
+    <section className="section overflow-x-clip">
       <div className="container-site">
-        <SectionHeading kicker={t.home.roomsKicker} title={t.home.roomsTitle} />
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {rooms.map((room) => (
-            <Link key={room.slug} to={`/showroom?room=${room.slug}`} className="group relative block">
-              <div className="media-frame media-zoom aspect-[3/4]">
-                <Img photo={room.cover} alt="" sizes="(min-width: 1024px) 25vw, 50vw" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent" />
-              </div>
-              <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6">
-                <p className="text-xs text-white/70">{t.common.pieces(products.filter((product) => product.room === room.slug).length)}</p>
-                <h3 className="mt-1 flex items-center justify-between gap-2 font-display text-2xl leading-tight sm:text-3xl">
-                  {pick(room.name)}
-                  <ArrowRight size={18} className="shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                </h3>
-                <p className="mt-1 hidden text-sm text-white/75 sm:block">{pick(room.tagline)}</p>
-              </div>
-            </Link>
-          ))}
+        <div className="mx-auto mb-8 max-w-3xl text-center lg:mb-10">
+          <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.home.roomsTitle}</h2>
+          <p className="lead mx-auto mt-4 max-w-2xl">{t.showroom.lead}</p>
         </div>
+        <RoomTv rooms={rooms} products={products} />
       </div>
     </section>
   )
 }
 
-function Signature({ products, rooms }: { products: Product[]; rooms: Room[] }) {
-  const { t, pick } = useLanguage()
-  const featured = products.filter((product) => product.featured).slice(0, 5)
-  const [lead, ...rest] = featured
-  if (!lead) return null
-  return (
-    <section className="section bg-sand/40">
-      <div className="container-site">
-        <SectionHeading
-          kicker={t.home.signatureKicker}
-          title={t.home.signatureTitle}
-          lead={t.home.signatureLead}
-          action={
-            <Link to="/showroom" className="btn btn-outline">
-              {t.home.viewAll} <ArrowRight size={16} />
-            </Link>
-          }
-        />
-        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-          {/* Lead piece: one large photograph with its name over it. */}
-          <Link to={`/showroom/${lead.slug}`} className="group relative block">
-            <div className="media-frame media-zoom aspect-[4/5] lg:aspect-auto lg:h-full">
-              <Img photo={lead.photos[0]} alt={pick(lead.name)} sizes="(min-width: 1024px) 50vw, 100vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
-              <ProductBadges product={lead} className="absolute left-5 top-5" />
-            </div>
-            <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-              <p className="tracking-label text-[10px] font-semibold uppercase text-white/70">{pick(rooms.find((room) => room.slug === lead.room)?.name)}</p>
-              <h3 className="mt-2 font-display text-3xl sm:text-4xl">{pick(lead.name)}</h3>
-              <p className="mt-2 max-w-md text-sm text-white/80">{pick(lead.summary)}</p>
-              <span className="link-arrow mt-5 text-white hover:text-white">
-                {t.common.viewPiece} <ArrowRight size={14} />
-              </span>
-            </div>
-          </Link>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6">
-            {rest.map((product) => (
-              <ProductCard key={product.slug} product={product} room={rooms.find((room) => room.slug === product.room)} sizes="(min-width: 1024px) 25vw, 50vw" />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
+/** Places beside the main piece on wide screens, by how many other pieces there are. */
+const BOTH_ROWS = 'lg:row-span-2 lg:row-start-1'
+const SIDE_PLACES: Record<number, string[]> = {
+  1: [`lg:col-start-3 ${BOTH_ROWS}`],
+  2: [`lg:col-start-1 ${BOTH_ROWS}`, `lg:col-start-3 ${BOTH_ROWS}`],
+  3: ['lg:col-start-1 lg:row-start-1', `lg:col-start-3 ${BOTH_ROWS}`, 'lg:col-start-1 lg:row-start-2'],
+  4: ['lg:col-start-1 lg:row-start-1', 'lg:col-start-3 lg:row-start-1', 'lg:col-start-1 lg:row-start-2', 'lg:col-start-3 lg:row-start-2'],
 }
+const LEAD_PLACES: Record<number, string> = { 0: 'lg:col-span-3', 1: 'lg:col-span-2 lg:col-start-1' }
 
 /**
- * New Arrivals: a rail that glides on its own. It is a real scroll container, so
- * visitors can also swipe or drag it; the auto-glide pauses while they do (and while
- * the pointer or keyboard focus is on it) and picks up again afterwards. The list is
- * rendered twice so the loop never shows an end.
+ * The main piece under a picture lamp in the middle, with up to four at both sides. When the shop
+ * allows more places (HOME_PLACES), the rest stand in a row below, never one alone. Any number from 1 to 9 fills the section.
  */
-function NewArrivals({ products, rooms }: { products: Product[]; rooms: Room[] }) {
+function Featured({ products, rooms }: { products: Product[]; rooms: Room[] }) {
   const { t, pick } = useLanguage()
-  const railRef = useRef<HTMLDivElement>(null)
-  const arrivals = products.filter((product) => product.newArrival)
-
-  useEffect(() => {
-    const rail = railRef.current
-    if (!rail || prefersReducedMotion()) return undefined
-    const SPEED = 38 // px per second
-    let position = rail.scrollLeft
-    let paused = false
-    let last = 0
-    let frame = 0
-    let resume = 0
-
-    const tick = (time: number) => {
-      frame = requestAnimationFrame(tick)
-      const delta = last ? Math.min(time - last, 50) : 16
-      last = time
-      if (paused || document.hidden) return
-      const half = rail.scrollWidth / 2
-      position += (SPEED * delta) / 1000
-      if (position >= half) position -= half
-      rail.scrollLeft = position
-    }
-    const pause = () => {
-      window.clearTimeout(resume)
-      paused = true
-    }
-    const resumeSoon = (delay = 1800) => {
-      window.clearTimeout(resume)
-      resume = window.setTimeout(() => {
-        position = rail.scrollLeft
-        paused = false
-      }, delay)
-    }
-    // When the visitor scrolls by hand, keep the loop seamless in both directions.
-    const onScroll = () => {
-      if (!paused) return
-      const half = rail.scrollWidth / 2
-      if (rail.scrollLeft <= 0) rail.scrollLeft += half
-      else if (rail.scrollLeft >= half * 1.5) rail.scrollLeft -= half
-      position = rail.scrollLeft
-    }
-    const onLeave = () => resumeSoon(400)
-    const onTouchEnd = () => resumeSoon()
-    const onFocusOut = () => resumeSoon()
-
-    rail.addEventListener('pointerenter', pause)
-    rail.addEventListener('pointerleave', onLeave)
-    rail.addEventListener('touchstart', pause, { passive: true })
-    rail.addEventListener('touchend', onTouchEnd)
-    rail.addEventListener('focusin', pause)
-    rail.addEventListener('focusout', onFocusOut)
-    rail.addEventListener('scroll', onScroll, { passive: true })
-    frame = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(resume)
-      rail.removeEventListener('pointerenter', pause)
-      rail.removeEventListener('pointerleave', onLeave)
-      rail.removeEventListener('touchstart', pause)
-      rail.removeEventListener('touchend', onTouchEnd)
-      rail.removeEventListener('focusin', pause)
-      rail.removeEventListener('focusout', onFocusOut)
-      rail.removeEventListener('scroll', onScroll)
-    }
-  }, [arrivals.length])
-
-  if (!arrivals.length) return null
+  const ref = useReveal<HTMLDivElement>()
+  const [lead, ...rest] = homePieces(products)
+  if (!lead) return null
+  const sideCount = rest.length <= 4 ? rest.length : rest.length === 5 ? 2 : 4
+  const side = rest.slice(0, sideCount)
+  const below = rest.slice(sideCount)
+  // On phones and tablets the others stand two by two; an odd last one takes the full line.
+  const lastAlone = (index: number) => rest.length % 2 === 1 && index === rest.length - 1
+  const roomOf = (product: Product) => rooms.find((room) => room.slug === product.room)
   return (
-    <section className="section overflow-hidden">
+    <section className="section on-mist lamp-wall">
       <div className="container-site">
-        <SectionHeading
-          kicker={t.home.arrivalsKicker}
-          title={t.home.arrivalsTitle}
-          lead={t.home.arrivalsLead}
-          action={
-            <Link to="/showroom" className="btn btn-outline">
-              {t.home.viewAll} <ArrowRight size={16} />
-            </Link>
-          }
-        />
-      </div>
-      <div ref={railRef} className="flex overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {[0, 1].map((copy) => (
-          <div key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 gap-5 pl-5">
-            {arrivals.map((product) => (
-              <Link key={product.slug} to={`/showroom/${product.slug}`} tabIndex={copy === 1 ? -1 : undefined} className="group block w-[72vw] shrink-0 sm:w-[300px] lg:w-[340px]">
-                <div className="media-frame media-zoom aspect-[4/5]">
-                  <Img photo={product.photos[0]} alt={copy === 1 ? '' : pick(product.name)} sizes="340px" />
-                  <ProductBadges product={product} />
+        <div className="mx-auto mb-14 max-w-3xl text-center lg:mb-20">
+          <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{t.home.signatureTitle}</h2>
+          <p className="lead mt-4">{t.home.signatureLead}</p>
+        </div>
+        <div ref={ref} className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-[1fr_1.4fr_1fr] lg:grid-rows-[repeat(2,minmax(22rem,auto))] lg:gap-x-8">
+          <Link to={`/showroom/${lead.slug}`} className={`group relative col-span-2 flex flex-col lg:row-span-2 lg:row-start-1 ${LEAD_PLACES[side.length] ?? 'lg:col-span-1 lg:col-start-2'}`}>
+            <span aria-hidden="true" className="picture-lamp" />
+            <div className="relative lg:flex lg:flex-1">
+              <div className="media-frame media-zoom aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:flex-1">
+                <Img photo={lead.photos[0]} alt={pick(lead.name)} sizes="(min-width: 1024px) 42vw, 100vw" className="lg:absolute lg:inset-0" />
+                <span aria-hidden="true" className="lamp-light" />
+                <ProductDetails product={lead} large />
+                <ProductBadges product={lead} />
+              </div>
+              <PhotoCaption large>
+                <h3 className="h-title text-2xl transition-colors group-hover:text-accent sm:text-3xl">{pick(lead.name)}</h3>
+              </PhotoCaption>
+            </div>
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <p className="text-ink-muted">{pick(lead.summary)}</p>
+              <Price product={lead} className="text-lg" />
+            </div>
+            <ProductDetailsLine product={lead} />
+          </Link>
+          {side.map((product, index) => (
+            <div key={product.slug} className={`${SIDE_PLACES[side.length][index]} ${lastAlone(index) ? 'max-lg:col-span-2' : ''}`}>
+              <ProductCard product={product} room={roomOf(product)} fill whole="plain" shape={lastAlone(index) ? 'aspect-[4/3]' : undefined} sizes="(min-width: 1024px) 30vw, 50vw" />
+            </div>
+          ))}
+          {below.length > 0 && (
+            <div className="contents lg:col-span-3 lg:row-start-3 lg:mt-4 lg:flex lg:gap-8">
+              {below.map((product, index) => (
+                <div key={product.slug} className={`min-w-0 lg:flex-1 ${lastAlone(sideCount + index) ? 'max-lg:col-span-2' : ''}`}>
+                  <ProductCard product={product} room={roomOf(product)} whole="plain" shape={`${lastAlone(sideCount + index) ? 'aspect-[4/3]' : 'aspect-[4/5]'} lg:aspect-auto lg:h-[22rem]`} sizes="(min-width: 1024px) 33vw, 50vw" />
                 </div>
-                <p className="kicker mt-4 text-[10px]">{pick(rooms.find((room) => room.slug === product.room)?.name)}</p>
-                <h3 className="mt-1.5 font-display text-2xl leading-tight text-ink transition-colors group-hover:text-brand">{pick(product.name)}</h3>
-                <p className="mt-1 line-clamp-1 text-sm text-ink-muted">{pick(product.summary)}</p>
-              </Link>
-            ))}
-          </div>
-        ))}
+              ))}
+            </div>
+          )}
+        </div>
+        <p className="mt-12 text-center">
+          <Link to="/showroom" className="btn btn-outline">
+            {t.home.viewAll} <ArrowRight size={18} />
+          </Link>
+        </p>
       </div>
     </section>
   )
 }
 
-/** About ANIKA as a bento grid: workshop film, story card, years, solid-wood detail. */
-function Story() {
+function CustomOrder() {
   const { t } = useLanguage()
-  const ref = useReveal<HTMLDivElement>()
-  const years = new Date().getFullYear() - site.foundedYear
-  const reduced = typeof window !== 'undefined' && prefersReducedMotion()
   return (
-    <section className="section">
-      <div ref={ref} className="container-site reveal grid gap-4 lg:grid-cols-12 lg:gap-5">
-        <div className="media-frame relative min-h-[380px] lg:col-span-7 lg:row-span-2 lg:min-h-[640px]">
-          {reduced ? (
-            <Img photo={brandMedia.story} alt="" sizes="(min-width: 1024px) 58vw, 100vw" />
-          ) : (
-            <video src={brandMedia.storyVideo} poster={brandMedia.story.src} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
-          <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-ui bg-white/90 px-3.5 py-2 text-xs font-medium text-ink backdrop-blur">
-            <MapPin size={14} className="text-brand" /> {t.home.since(site.foundedYear)}
-          </span>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-lg border border-ink/[.07] bg-white/85 p-8 shadow-card backdrop-blur sm:p-10 lg:col-span-5">
+    <section className="container-site pb-2 pt-14 sm:pt-16 lg:pt-20">
+      <WoodSign>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="kicker">{t.home.storyKicker}</p>
-            <div className="mt-4">
-              <ParticleText text={t.home.storyTitle} className="h-display text-4xl sm:text-5xl" />
-            </div>
-            <p className="lead mt-6">{t.home.storyBody}</p>
+            <h2 className="h-display carved text-3xl sm:text-4xl lg:text-6xl">{t.home.customTitle}</h2>
+            <p className="lead mt-4 max-w-xl text-white/90">{t.home.customLead}</p>
           </div>
-          <Link to="/about" className="btn btn-primary mt-8 self-start">
-            {t.home.storyCta} <ArrowRight size={16} />
+          <Link to="/contact?room=custom#order" className="btn btn-primary shrink-0 self-start lg:self-auto">
+            {t.home.customCta} <ArrowRight size={18} />
           </Link>
         </div>
-
-        <div className="grid grid-cols-2 gap-4 lg:col-span-5 lg:gap-5">
-          <div className="flex min-h-[200px] flex-col justify-between rounded-lg bg-brand p-6 text-white">
-            <span className="font-display text-6xl font-medium leading-none">{years}+</span>
-            <span className="text-sm text-white/85">{t.home.stats.years}</span>
-          </div>
-          <div className="media-frame relative min-h-[200px]">
-            <Img photo={brandMedia.aboutDetail} alt="" sizes="(min-width: 1024px) 20vw, 50vw" />
-            <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-ink/75 to-ink/10 p-6 text-white">
-              <span className="font-display text-6xl font-medium leading-none">100%</span>
-              <span className="text-sm text-white/90">{t.home.stats.solid}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+        <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {t.about.process.map((step, index) => (
+            <li key={step.title}>
+              <span className="carved text-5xl font-extrabold tabular-nums">{index + 1}</span>
+              <h3 className="h-title mt-3 text-xl">{step.title}</h3>
+              <p className="mt-2 leading-relaxed text-white/90">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </WoodSign>
     </section>
   )
 }
 
-export function VisitBand({ title, lead }: { title: string; lead: string }) {
+/** Address, hours (and if the shop is open now), contact buttons, and the map in a thin wooden frame. */
+function VisitSection({ title, lead }: { title: string; lead: string }) {
   const { t, pick } = useLanguage()
-  const ref = useReveal<HTMLDivElement>()
+  const site = useSite()
+  const { open } = useOpenNow()
+  const partRef = useChatAside<HTMLElement>()
   return (
-    <section className="section">
-      <div className="container-site">
-        <div ref={ref} className="reveal relative isolate flex min-h-[460px] items-center overflow-hidden rounded-lg bg-ink px-6 py-14 text-white sm:px-12 sm:py-20 lg:min-h-[540px] lg:px-20">
-          <Img photo={brandMedia.visit} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          {/* Dark only where the text sits, so the room in the photograph stays visible. */}
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/55 to-ink/15 lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/45 lg:to-transparent" />
-          <div className="max-w-2xl">
-            <p className="kicker text-wood-light">{t.home.visitKicker}</p>
-            <h2 className="h-display mt-4 text-4xl text-white sm:text-5xl lg:text-6xl">{title}</h2>
-            <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/85 sm:text-base sm:leading-8">{lead}</p>
-            <div className="mt-10">
-              <ContactActions dark channels={['call', 'telegram', 'whatsapp']} />
-            </div>
-            <a href={mapLink} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm text-white/80 underline-offset-4 transition hover:text-white hover:underline">
-              <MapPin size={15} /> {pick(site.address)} · {pick(site.hours)}
-            </a>
+    <section ref={partRef} className="section">
+      <div className="container-site grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
+          <h2 className="h-display wood-text text-3xl sm:text-4xl lg:text-5xl">{title}</h2>
+          <p className="lead mt-4 max-w-xl">{lead}</p>
+          {/* Address and hours on one wooden board, like the sign at the shop door. */}
+          <ul className="door-sign mt-8 max-w-xl divide-y divide-white/15 px-5 text-white sm:px-6">
+            <li className="flex items-center gap-4 py-4">
+              <span className="brass-plate !h-11 !w-11">
+                <MapPin size={20} />
+              </span>
+              <a href={mapLink(site)} target="_blank" rel="noreferrer" className="py-2.5 font-bold leading-snug underline-offset-4 sm:text-lg hover:underline">
+                {pick(site.address)}
+              </a>
+            </li>
+            <li className="flex items-center gap-4 py-4">
+              <span className="brass-plate !h-11 !w-11">
+                <Clock size={20} />
+              </span>
+              <div>
+                <p className="font-bold leading-snug [text-wrap:balance] sm:text-lg">{pick(site.hours)}</p>
+                <p className="mt-1 flex items-center gap-2 text-[15px] text-white/90">
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${open ? 'bg-[#7ddc8e]' : 'bg-[#ef8a80]'}`} />
+                  {open ? t.contactPage.openNow : t.contactPage.closedNow}
+                </p>
+              </div>
+            </li>
+          </ul>
+          <div className="mt-8">
+            <ContactActions channels={['call', 'telegram', 'whatsapp']} />
           </div>
         </div>
+        <WoodFrame className="[--arch:var(--arch-sm)]">
+          <ShopMap className="h-80 lg:h-[440px]" />
+        </WoodFrame>
       </div>
     </section>
   )
@@ -404,7 +203,10 @@ export function Home() {
 
   return (
     <>
-      {hero.data?.length ? <Hero slides={hero.data} /> : <div className="h-[100svh] max-h-[980px] min-h-[640px] bg-ink" />}
+      <div className="mx-auto w-full max-w-[1800px] px-3 pt-[96px] sm:px-5 lg:px-8 lg:pt-28">
+        {/* The films need no data, so Home still opens well when the slides cannot be loaded. */}
+        {hero.data || hero.error ? <HeroSlider photos={hero.data ?? []} /> : <div className="arch h-[calc(100svh-118px)] max-h-[654px] min-h-[554px] bg-mist-deep lg:aspect-video lg:h-auto lg:max-h-[calc(100svh-142px)]" />}
+      </div>
       {rooms.error || products.error ? (
         <div className="container-site section">
           <ErrorState />
@@ -412,16 +214,15 @@ export function Home() {
       ) : rooms.data && products.data ? (
         <>
           <Rooms rooms={rooms.data} products={products.data} />
-          <Signature products={products.data} rooms={rooms.data} />
-          <NewArrivals products={products.data} rooms={rooms.data} />
+          <Featured products={products.data} rooms={rooms.data} />
         </>
       ) : (
         <div className="container-site section">
           <CardSkeletons count={4} className="grid grid-cols-2 gap-5 lg:grid-cols-4" />
         </div>
       )}
-      <Story />
-      <VisitBand title={t.home.visitTitle} lead={t.home.visitLead} />
+      <CustomOrder />
+      <VisitSection title={t.home.visitTitle} lead={t.home.visitLead} />
     </>
   )
 }
