@@ -283,7 +283,7 @@ export const products: Product[] = [
 export const videos: Video[] = [
   {
     id: 'kitchen-cream',
-    title: { en: 'A cream kitchen, door by door', am: 'ክሬም ኩሽና፣ እያንዳንዱ በር ሲከፈት' },
+    title: { en: 'A cream kitchen, with every door open', am: 'ክሬም ኩሽና፣ እያንዳንዱ በር ሲከፈት' },
     caption: { en: 'See how each cabinet opens.', am: 'የካቢኔቶቹን አከፋፈትና ውስጣቸውን ይመልከቱ።' },
     kind: 'delivery',
     ...film('kitchen-cream', '0:45'),

@@ -84,7 +84,7 @@ export const en = {
     customCta: 'Start an order',
     films: {
       block: { title: 'Every tree has a story.', lead: 'We listen to the wood, then shape it for your home.', alt: 'A wooden block shaped like the ANIKA logo opens into a desk and a chair with room for books and makeup.' },
-      chair: { title: 'Leave the day at the door.', lead: 'A chair of your own, for a book, a coffee or a quiet hour.', alt: 'The parts of a wooden reading chair come together, with a side table and a plant beside it.' },
+      chair: { title: 'Long day? Sit down.', lead: 'A chair of your own, for a book, a coffee or a quiet hour.', alt: 'The parts of a wooden reading chair come together, with a side table and a plant beside it.' },
       table: { title: 'One table. One family.', lead: 'It grows when guests come, so there is room for everyone.', alt: 'A wooden table opens and grows longer, and four stools slide out.' },
       sofa: { title: 'Made for good company.', lead: 'A wooden sofa with room for family and guests.', alt: 'A living room comes together: a wooden sofa, a round glass table, a lamp and a plant.' },
       bed: { title: 'Good mornings start here.', lead: 'A warm wooden bed with a place for your books, clothes and shoes.', alt: 'A wooden bed opens to show books behind the headboard, clothes in drawers and shoes at the foot.' },
