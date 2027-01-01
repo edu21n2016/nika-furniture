@@ -1,6 +1,6 @@
 import type { Lang, Localized } from '../data/types'
 import { shrinkPhoto } from '../lib/shrinkPhoto'
-import type { HomePage, HomeRoom, Me, Order, OrderNews, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, RoomLine, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
+import type { HomePage, HomeRoom, Me, Order, OrderGroup, OrderNews, OrderPage, OrderStatus, Overview, Piece, PieceInput, PieceLine, Refusal, RoomLine, ShopInput, Status, StoredFilm, StoredPhoto, StoredVideo, VideoInput } from './types'
 
 /** `out`: not logged in any more. `offline`: no answer. `server`: a fault on our side. The rest are the server's own reasons. */
 export type Trouble = Refusal | 'out' | 'offline' | 'server'
@@ -55,8 +55,8 @@ export const setVideoStatus = (id: string, status: Status) => call('PUT', `/vide
 export const deleteVideo = (id: string) => call('DELETE', `/videos/${encodeURIComponent(id)}`)
 export const saveVideoOrder = (ids: string[]) => call('PUT', '/videos/order', { ids })
 
-export const getOrders = (status: OrderStatus | undefined, query: string, before?: number) => call<OrderPage>('GET', `/orders?${new URLSearchParams({ ...(status && { status }), ...(query && { q: query }), ...(before && { before: String(before) }) })}`)
-export const changeOrder = (id: number, change: { status?: OrderStatus; note?: string; seenNote?: string }) => call('PUT', `/orders/${id}`, change)
+export const getOrders = (status: OrderGroup | undefined, query: string, before?: number) => call<OrderPage>('GET', `/orders?${new URLSearchParams({ ...(status && { status }), ...(query && { q: query }), ...(before && { before: String(before) }) })}`)
+export const changeOrder = (id: number, change: { status?: OrderStatus; note?: string; seenNote?: string; spam?: boolean }) => call('PUT', `/orders/${id}`, change)
 export const getOrder = (id: number) => call<Order>('GET', `/orders/${id}`)
 export const getOrderNews = () => call<OrderNews>('GET', '/orders/news')
 export const deleteOrder = (id: number) => call('DELETE', `/orders/${id}`)

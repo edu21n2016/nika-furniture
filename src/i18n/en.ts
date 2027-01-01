@@ -190,6 +190,7 @@ export const en = {
     invalidPhone: 'Please enter a valid phone number.',
     submit: 'Send inquiry',
     sending: 'Sending…',
+    tickBox: 'Please tick this box, so we know you are not a robot.',
     sentTitle: 'Thank you. Your message is on its way.',
     sentLead: 'We will call or message you soon.',
     handoffTitle: 'One last step: send it.',

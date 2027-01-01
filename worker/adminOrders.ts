@@ -1,6 +1,6 @@
 // The orders that visitors send from the Contact page. Only read here, behind the login (admin.ts).
 import { Hono } from 'hono'
-import type { Order, OrderNews, OrderPage, OrderStatus } from '../src/admin/types'
+import type { Order, OrderGroup, OrderNews, OrderPage, OrderStatus } from '../src/admin/types'
 import { no, sent, type Setup } from './adminInput'
 import { textOf, type Row } from './shapes'
 import { dropOrderPhoto } from './storage'
@@ -25,11 +25,12 @@ const orderOf = (row: Row): Order => ({
   hasPhoto: Boolean(row.photo_key),
   lang: row.lang,
   status: row.status,
+  spam: Boolean(row.spam),
   note: row.note,
   writtenAt: row.written_at ?? row.created_at,
 })
 
-/** The newest first, one page at a time. `before` is the last order of the page before. */
+/** The newest first, one page at a time. `before` is the last order of the page before. Spam has its own group, but a search through all orders finds it too. */
 adminOrders.get('/', async (c) => {
   const status = c.req.query('status')
   const before = Number(c.req.query('before')) || Number.MAX_SAFE_INTEGER
@@ -40,24 +41,25 @@ adminOrders.get('/', async (c) => {
   const isNumber = digits.length >= 3 && /^[+\d\s()-]+$/.test(words)
   const PLAIN_PHONE = "replace(replace(replace(replace(replace(i.phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '')"
   const find = !words ? '' : isNumber ? `AND instr(${PLAIN_PHONE}, ?) > 0` : 'AND (instr(lower(i.name), ?) > 0 OR instr(lower(i.message), ?) > 0)'
+  const group = status === 'spam' ? 'AND i.spam = 1' : only ? 'AND i.spam = 0 AND i.status = ?' : words ? '' : 'AND i.spam = 0'
   const values = [...(only ? [only] : []), ...(!words ? [] : isNumber ? [digits] : [words, words])]
   const [orders, counts] = await c.env.DB.batch<Row>([
     c.env.DB.prepare(
-      `${SELECT} WHERE i.id < ? ${only ? 'AND i.status = ?' : ''} ${find} ORDER BY i.id DESC LIMIT ${PAGE + 1}`,
+      `${SELECT} WHERE i.id < ? ${group} ${find} ORDER BY i.id DESC LIMIT ${PAGE + 1}`,
     ).bind(before, ...values),
-    c.env.DB.prepare('SELECT status, count(*) AS count FROM inquiries GROUP BY status'),
+    c.env.DB.prepare("SELECT iif(spam, 'spam', status) AS status, count(*) AS count FROM inquiries GROUP BY 1"),
   ])
-  const count = (wanted: OrderStatus) => Number(counts.results.find((row) => row.status === wanted)?.count ?? 0)
+  const count = (wanted: OrderGroup) => Number(counts.results.find((row) => row.status === wanted)?.count ?? 0)
   return c.json({
     orders: orders.results.slice(0, PAGE).map(orderOf),
     more: orders.results.length > PAGE,
-    counts: { new: count('new'), contacted: count('contacted'), closed: count('closed') },
+    counts: { new: count('new'), contacted: count('contacted'), closed: count('closed'), spam: count('spam') },
   } satisfies OrderPage)
 })
 
 /** Asked every minute by an open admin, so it reads as little as possible. */
 adminOrders.get('/news', async (c) => {
-  const row = await c.env.DB.prepare("SELECT (SELECT count(*) FROM inquiries WHERE status = 'new') AS count, (SELECT max(id) FROM inquiries) AS latest").first<Row>()
+  const row = await c.env.DB.prepare("SELECT (SELECT count(*) FROM inquiries WHERE status = 'new' AND spam = 0) AS count, (SELECT max(id) FROM inquiries WHERE spam = 0) AS latest").first<Row>()
   return c.json({ count: row!.count, latest: row!.latest ?? 0 } satisfies OrderNews)
 })
 
@@ -79,11 +81,12 @@ adminOrders.get('/:id{[0-9]+}/photo', async (c) => {
 /** With a new note comes `seenNote`, the one that was on the screen, so two people do not wipe each other's words. The same note sent again after a lost answer is fine. */
 adminOrders.put('/:id{[0-9]+}', async (c) => {
   const id = Number(c.req.param('id'))
-  const { status, note, seenNote } = await sent(c)
+  const { status, note, seenNote, spam } = await sent(c)
   if (status !== undefined && !isOrderStatus(status)) return no(c, 'text')
+  if (spam !== undefined && typeof spam !== 'boolean') return no(c, 'text')
   if (note !== undefined && (typeof note !== 'string' || note.length > 1000 || typeof seenNote !== 'string')) return no(c, 'text')
-  const { meta } = await c.env.DB.prepare('UPDATE inquiries SET status = coalesce(?1, status), note = coalesce(?2, note) WHERE id = ?3 AND (?2 IS NULL OR note = ?4 OR note = ?2)')
-    .bind(status ?? null, note?.trim() ?? null, id, (seenNote as string | undefined) ?? null)
+  const { meta } = await c.env.DB.prepare('UPDATE inquiries SET status = coalesce(?1, status), note = coalesce(?2, note), spam = coalesce(?5, spam) WHERE id = ?3 AND (?2 IS NULL OR note = ?4 OR note = ?2)')
+    .bind(status ?? null, note?.trim() ?? null, id, (seenNote as string | undefined) ?? null, spam === undefined ? null : Number(spam))
     .run()
   if (meta.changes) return c.json({ ok: true })
   const there = await c.env.DB.prepare('SELECT id FROM inquiries WHERE id = ?').bind(id).first()

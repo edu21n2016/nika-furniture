@@ -10,6 +10,7 @@ import { ShopMap } from '../components/ShopMap'
 import { getProduct, getRooms, hasBackend } from '../data/api'
 import { forgetOrders, onOrderNews, sendOrder, waitingOrders } from '../data/outbox'
 import { useApi } from '../hooks/useApi'
+import { useRobotCheck } from '../hooks/useRobotCheck'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useSite } from '../hooks/useSite'
 import { useLanguage } from '../i18n'
@@ -156,6 +157,7 @@ function InquiryForm() {
   const [errors, setErrors] = useState<Errors>({})
   const [photo, setPhoto] = useState<Blob>()
   const trapRef = useRef<HTMLInputElement>(null)
+  const robotCheck = useRobotCheck()
   // idle → sending → sent | waiting: no internet, it goes out later | (no backend, or it could not be sent) handoff: choose an app → opened
   const [status, setStatus] = useState<'idle' | 'handoff' | 'opened' | 'sending' | 'sent' | 'waiting'>('idle')
   const [failed, setFailed] = useState(false)
@@ -218,7 +220,7 @@ function InquiryForm() {
     }
     setFailed(false)
     setStatus('sending')
-    const result = await sendOrder({ name: text.name, phone: text.phone, room: piece ? undefined : room?.slug, productSlug: piece?.slug, size: size && `${size} ${t.contactPage.cm}`, message: text.message, photo, lang, leave_empty: trapRef.current?.value }, () => void wakeForOrders())
+    const result = await sendOrder({ name: text.name, phone: text.phone, room: piece ? undefined : room?.slug, productSlug: piece?.slug, size: size && `${size} ${t.contactPage.cm}`, message: text.message, photo, lang, leave_empty: trapRef.current?.value }, () => void wakeForOrders(), robotCheck.answer)
     setFailed(result === 'failed')
     setStatus(result === 'failed' ? 'handoff' : result)
   }
@@ -306,7 +308,7 @@ function InquiryForm() {
     )
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} onFocus={hasBackend ? () => void robotCheck.prepare() : undefined} noValidate className="space-y-5">
       <div className="pb-2">
         <PaperTitle title={t.contactPage.formTitle} lead={t.contactPage.formLead} />
       </div>
@@ -366,6 +368,13 @@ function InquiryForm() {
       }} />}
       {/* A trap for robots, hidden from people. */}
       <input ref={trapRef} type="text" name="leave_empty" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-px w-px" />
+      {/* Empty for most people. Some are asked to tick a box here. */}
+      {hasBackend && (
+        <div className={robotCheck.boxShown ? '' : '!mt-0'}>
+          <p role="status" className={robotCheck.boxShown ? 'mb-2 font-semibold' : ''}>{robotCheck.boxShown && t.contactPage.tickBox}</p>
+          <div ref={robotCheck.place} />
+        </div>
+      )}
       <button type="submit" disabled={status === 'sending'} className="btn btn-primary w-full sm:w-auto">
         <Send size={16} /> {status === 'sending' ? t.contactPage.sending : hasBackend ? t.contactPage.submit : t.contactPage.prepare}
       </button>

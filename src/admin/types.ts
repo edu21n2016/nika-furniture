@@ -66,6 +66,8 @@ export type StoredVideo = {
 export type VideoInput = Omit<StoredVideo, 'id' | 'film' | 'poster' | 'updatedAt'> & { filmId: number | null; posterId: number | null }
 
 export type OrderStatus = 'new' | 'contacted' | 'closed'
+/** What the list can show: orders that look like spam are kept apart from the others. */
+export type OrderGroup = OrderStatus | 'spam'
 
 /** An order from the Contact page. */
 export type Order = {
@@ -81,13 +83,14 @@ export type Order = {
   /** The language the customer used on the site. */
   lang: Lang
   status: OrderStatus
+  spam: boolean
   /** Only the shop reads this. */
   note: string
   writtenAt: string
 }
 /** Every new order gets a higher number, so `latest` tells whether something came in. */
 export type OrderNews = { count: number; latest: number }
-export type OrderPage = { orders: Order[]; more: boolean; counts: Record<OrderStatus, number> }
+export type OrderPage = { orders: Order[]; more: boolean; counts: Record<OrderGroup, number> }
 
 /** A category in the list. `pieces` counts hidden ones too. `shown`: visitors see it. `onHome`: it stands on the TV of the home page. */
 export type RoomLine = { id: number; slug: string; name: Localized; tagline: Localized; cover: Photo; pieces: number; shown: boolean; onHome: boolean }

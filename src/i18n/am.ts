@@ -188,6 +188,7 @@ export const am: Dictionary = {
     invalidPhone: 'እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ።',
     submit: 'ጥያቄውን ላክ',
     sending: 'በመላክ ላይ…',
+    tickBox: 'ሮቦት አለመሆንዎን ለማረጋገጥ እባክዎ ይህን ሳጥን ይጫኑ።',
     sentTitle: 'እናመሰግናለን። መልዕክትዎ ደርሶናል።',
     sentLead: 'በቅርቡ እንደውልልዎታለን ወይም እንጽፍልዎታለን።',
     handoffTitle: 'አንድ እርምጃ ቀርቷል፤ ይላኩት።',

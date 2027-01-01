@@ -121,3 +121,15 @@ test('pressing send again after a failure uses the same number, a changed order 
   assert.equal(ids[0], ids[1])
   assert.equal(new Set(ids).size, 3)
 })
+
+test('the answer of the robot check goes along, but is not kept with a waiting order', async () => {
+  assert.equal(await sendOrder(order, undefined, async () => 'person'), 'sent')
+  assert.equal(sent[0].check, 'person')
+  internet = 'offline'
+  assert.equal(await sendOrder(order, undefined, async () => 'person'), 'waiting')
+  assert.equal((await waitingOrders())[0].check, undefined)
+  internet = 201
+  sent = []
+  assert.equal(await sendWaiting(), 0)
+  assert.equal(sent[0].check, undefined)
+})

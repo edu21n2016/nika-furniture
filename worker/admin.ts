@@ -34,13 +34,13 @@ admin.get('/overview', async (c) => {
   const half = (table: string, fields: readonly string[]) => `(SELECT count(*) FROM ${table} WHERE ${fields.map((field) => `(${field}_en = '') <> (${field}_am = '')`).join(' OR ')})`
   const [counts, latest] = await c.env.DB.batch<Row>([
     c.env.DB.prepare(
-      `SELECT (SELECT count(*) FROM inquiries WHERE status = 'new') AS newOrders,
+      `SELECT (SELECT count(*) FROM inquiries WHERE status = 'new' AND spam = 0) AS newOrders,
               (SELECT count(*) FROM products WHERE status = 'published') AS published,
               (SELECT count(*) FROM products WHERE status = 'draft') AS drafts,
               (SELECT count(*) FROM videos WHERE status = 'published') AS videos,
               ${half('products', TEXTS)} AS halfPieces, ${half('videos', ['title', 'caption'])} AS halfVideos`,
     ),
-    c.env.DB.prepare("SELECT i.id, i.name, coalesce(i.written_at, i.created_at) AS written, p.name_en, p.name_am FROM inquiries i LEFT JOIN products p ON p.slug = i.product WHERE i.status = 'new' ORDER BY i.id DESC LIMIT 3"),
+    c.env.DB.prepare("SELECT i.id, i.name, coalesce(i.written_at, i.created_at) AS written, p.name_en, p.name_am FROM inquiries i LEFT JOIN products p ON p.slug = i.product WHERE i.status = 'new' AND i.spam = 0 ORDER BY i.id DESC LIMIT 3"),
   ])
   return c.json({
     ...(counts.results[0] as Pick<Overview, 'newOrders' | 'published' | 'drafts' | 'videos' | 'halfPieces' | 'halfVideos'>),

@@ -5,6 +5,7 @@ import { isPhone } from '../src/lib/phone'
 import type { Env } from './index'
 import { tellFull, tellShop } from './notify'
 import { fromOurSite } from './origin'
+import { isPerson, looksLikeSpam } from './spam'
 import { dropOrderPhoto, hasRoomForOrder, keepOrderPhoto, photoType } from './storage'
 import { scramble, visitorOf } from './visitor'
 
@@ -12,6 +13,8 @@ import { scramble, visitorOf } from './visitor'
 const MOST_BYTES = 2.5 * 1024 * 1024
 /** More orders than this in one day is an attack, not business. */
 const MOST_A_DAY = 200
+/** Orders without the robot check have their own, smaller limit, so robots cannot close the form for everybody else. */
+const MOST_UNCHECKED_A_DAY = 60
 /** Many phones can share one address, so this is more than one person needs. */
 const MOST_A_DAY_EACH = 20
 const DAYS_30 = 30 * 24 * 60 * 60 * 1000
@@ -65,12 +68,18 @@ orders.post(
       DB.prepare('SELECT slug AS value FROM rooms WHERE slug = ?').bind(text('room')),
       DB.prepare("SELECT slug AS value FROM products WHERE slug = ? AND status = 'published'").bind(text('productSlug')),
       DB.prepare('SELECT id AS value FROM inquiries WHERE client_id = ?').bind(clientId),
-      DB.prepare('SELECT count(*) AS value FROM inquiries WHERE created_at >= ?').bind(day),
+      DB.prepare('SELECT count(*) AS value FROM inquiries WHERE created_at >= ? AND checked = 1').bind(day),
+      DB.prepare('SELECT count(*) AS value FROM inquiries WHERE created_at >= ? AND checked = 0').bind(day),
+      DB.prepare("SELECT count(*) AS value FROM inquiries WHERE created_at >= ? AND message = ? AND length(message) > 15").bind(day, message),
       DB.prepare('SELECT count AS value FROM order_counts WHERE day = ? AND visitor = ?').bind(day, visitor),
     ])
-    const [room, product, known, today, mine] = found.map(({ results }) => results[0]?.value ?? null)
+    const [room, product, known, today, unchecked, repeats, mine] = found.map(({ results }) => results[0]?.value ?? null)
     if (known) return c.json({ ok: true }, 201)
-    if (Number(today) >= MOST_A_DAY || Number(mine) >= MOST_A_DAY_EACH) return c.json({ error: 'too many' }, 429)
+    if (Number(mine) >= MOST_A_DAY_EACH) return c.json({ error: 'too many' }, 429)
+    const person = await isPerson(c.env, text('check'), c.req.header('CF-Connecting-IP'))
+    const checked = person !== false
+    if (checked ? Number(today) >= MOST_A_DAY : Number(unchecked) >= MOST_UNCHECKED_A_DAY) return c.json({ error: 'too many' }, 429)
+    const spam = looksLikeSpam({ name, message }, person, Number(repeats), c.env.SITE_URL)
 
     const file = form.get('photo')
     const photo = file && typeof file !== 'string' && file.size ? new Uint8Array(await file.arrayBuffer()) : null
@@ -95,10 +104,10 @@ orders.post(
     let isNew: boolean
     try {
       const saved = await DB.prepare(
-        `INSERT INTO inquiries (name, phone, room, product, size, message, photo_key, photo_bytes, lang, note, client_id, written_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (client_id) DO NOTHING RETURNING id`,
+        `INSERT INTO inquiries (name, phone, room, product, size, message, photo_key, photo_bytes, lang, note, client_id, written_at, checked, spam, told_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (client_id) DO NOTHING RETURNING id`,
       )
-        .bind(name, phone, room, product, size || null, message, photoKey, photoKey ? photo!.length : 0, text('lang') === 'am' ? 'am' : 'en', notes.join('\n'), clientId, writtenAt(text('written_at')))
+        .bind(name, phone, room, product, size || null, message, photoKey, photoKey ? photo!.length : 0, text('lang') === 'am' ? 'am' : 'en', notes.join('\n'), clientId, writtenAt(text('written_at')), Number(checked), Number(spam), spam ? 'spam, not told' : null)
         .first()
       isNew = saved !== null
     } catch (error) {
@@ -117,7 +126,7 @@ orders.post(
           DB.prepare('DELETE FROM order_counts WHERE day < ?').bind(day),
         ]),
         tellShop(c.env),
-        Number(today) + 1 === MOST_A_DAY && tellFull(c.env, MOST_A_DAY),
+        checked && Number(today) + 1 === MOST_A_DAY && tellFull(c.env, MOST_A_DAY),
       ]),
     )
     return c.json({ ok: true }, 201)

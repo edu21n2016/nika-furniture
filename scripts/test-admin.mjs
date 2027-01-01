@@ -354,7 +354,7 @@ test('an order from the website is read, marked and deleted', async () => {
   await send({ name: 'አበበ', phone: '0911 22 33 44', room: 'kitchen', productSlug: product.slug, size: '200 cm', message: '<b>Hello</b>\nTwo lines' }, image())
   await send({ name: 'Sara', phone: '+251 912 000 000', message: 'Only words' })
   const { body } = await call('GET', '/orders')
-  assert.deepEqual(body.counts, { new: 2, contacted: 0, closed: 0 })
+  assert.deepEqual(body.counts, { new: 2, contacted: 0, closed: 0, spam: 0 })
   const [second, first] = body.orders
   assert.deepEqual([second.name, second.room, second.piece, second.hasPhoto], ['Sara', null, null, false])
   assert.deepEqual([first.name, first.phone, first.size, first.message, first.lang, first.status], ['አበበ', '0911 22 33 44', '200 cm', '<b>Hello</b>\r\nTwo lines', 'am', 'new'])
@@ -392,6 +392,24 @@ test('an order from the website is read, marked and deleted', async () => {
   const [later] = (await call('GET', '/orders')).body.orders
   assert.ok(later.id > second.id)
   await call('DELETE', `/orders/${later.id}`)
+})
+
+test('orders that look like spam have their own group, and come back with one tap', async () => {
+  sql("INSERT INTO inquiries (name, phone, lang, message, told_at, spam) VALUES ('Robot', '0911000000', 'en', 'Cheap pills', 'x', 1), ('Hana', '0911000001', 'am', 'A bed', 'x', 0)")
+  const list = async (query = '') => (await call('GET', `/orders${query}`)).body
+  const names = async (query) => (await list(query)).orders.map(({ name }) => name)
+  assert.deepEqual([await names(), await names('?status=new'), await names('?status=spam')], [['Hana'], ['Hana'], ['Robot']])
+  assert.deepEqual(await names('?q=pills'), ['Robot']) // somebody who looks for an order finds it
+  assert.deepEqual((await list()).counts, { new: 1, contacted: 0, closed: 0, spam: 1 })
+  const [robot] = (await list('?status=spam')).orders
+  assert.deepEqual([(await call('GET', '/orders/news')).body.count, (await call('GET', '/overview')).body.newOrders], [1, 1])
+  assert.equal((await call('PUT', `/orders/${robot.id}`, { spam: 'no' })).status, 400)
+  assert.equal((await call('PUT', `/orders/${robot.id}`, { spam: false })).status, 200)
+  assert.deepEqual(await names(), ['Hana', 'Robot'])
+  assert.equal((await call('PUT', `/orders/${robot.id}`, { spam: true })).status, 200)
+  assert.equal((await call('PUT', `/orders/${robot.id}`, { status: 'closed' })).status, 200)
+  assert.deepEqual((await list()).counts, { new: 1, contacted: 0, closed: 0, spam: 1 })
+  sql("DELETE FROM inquiries WHERE name IN ('Robot', 'Hana')")
 })
 
 test('long order lists come a page at a time', async () => {

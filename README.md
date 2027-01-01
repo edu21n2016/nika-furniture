@@ -56,6 +56,10 @@ npm test           # checks of the API and of orders that wait, with their own e
 
 Orders from the Contact page are saved in the `inquiries` table, and their photos in a private storage. To get a Telegram message for each order, put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.dev.vars` (never in git).
 
+### Spam
+
+`worker/spam.ts` sets strange orders aside; it never refuses one. They wait in the admin under "Maybe spam", without a Telegram message, and one tap brings them back. The robot check is Cloudflare Turnstile (free). To turn it on, make a widget for the domain in the Cloudflare dashboard (mode: Managed), put its site key in `TURNSTILE_KEY` in `wrangler.jsonc`, build again, and set the secret with `npx wrangler secret put TURNSTILE_SECRET`. Without the keys there is no check, and everything else works. An order without the check (bad line, or it waited on the phone) is still taken, but such orders have their own daily limit, so robots cannot close the form for real customers.
+
 ## First fill of the online database
 
 ```bash

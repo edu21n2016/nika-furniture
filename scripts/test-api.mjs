@@ -18,14 +18,18 @@ const api = `http://127.0.0.1:${PORT}/api`
 const place = mkdtempSync(join(tmpdir(), 'anika-api-'))
 const env = { ...process.env, CI: '1' }
 const sql = (command) => JSON.parse(execFileSync(wrangler, ['d1', 'execute', 'anika', '--local', '--json', '--persist-to', place, '--command', command], { cwd: root, env, stdio: 'pipe' }))
-// Stands in for Telegram, so no real message is sent.
+// Stands in for Telegram and for the robot check, so nothing real is asked.
 const telegram = { got: [], answer: 200 }
 const telegramServer = createServer((request, response) => {
   let body = ''
   request.on('data', (part) => (body += part))
   request.on('end', () => {
+    if (request.url === '/turnstile/v0/siteverify') {
+      const { secret, response: answer } = JSON.parse(body)
+      return response.writeHead(answer === 'broken' ? 500 : 200).end(answer === 'broken' ? 'x' : JSON.stringify({ success: secret === 'robot-secret' && answer === 'person' }))
+    }
     telegram.got.push({ path: request.url, body: JSON.parse(body) })
-    response.writeHead(telegram.answer).end('{}')
+    return response.writeHead(telegram.answer).end('{}')
   })
 })
 const get = async (path) => {
@@ -50,7 +54,7 @@ before(async () => {
     INSERT INTO videos (id, title_en, kind, status, product_id, tiktok_url, sort) SELECT 'film-of-draft', 'Film', 'workshop', 'published', id, 'https://www.tiktok.com/@x/video/1', 99 FROM products WHERE slug = 'secret-draft';
     INSERT INTO inquiries (name, phone, lang, told_at) VALUES ('Private Person', '0911000000', 'en', 'before');`)
   await new Promise((done) => telegramServer.listen(8798, '127.0.0.1', done))
-  const secrets = ['TELEGRAM_BOT_TOKEN:test-token', 'TELEGRAM_CHAT_ID:42', 'TELEGRAM_API:http://127.0.0.1:8798'].flatMap((item) => ['--var', item])
+  const secrets = ['TELEGRAM_BOT_TOKEN:test-token', 'TELEGRAM_CHAT_ID:42', 'TELEGRAM_API:http://127.0.0.1:8798', 'TURNSTILE_SECRET:robot-secret', 'TURNSTILE_API:http://127.0.0.1:8798'].flatMap((item) => ['--var', item])
   // The empty file keeps your own .dev.vars out of the tests.
   writeFileSync(join(place, 'empty.vars'), '')
   server = spawn(wrangler, ['dev', '--port', String(PORT), '--persist-to', place, '--test-scheduled', '--env-file', join(place, 'empty.vars'), ...secrets], { cwd: root, env, stdio: 'pipe', detached: true })
@@ -174,7 +178,7 @@ const send = async (fields, { headers = {}, from = `10.0.0.${(visitor += 1)}` } 
   await new Promise((done) => setTimeout(done, 20))
   return (await fetch(`${api}/inquiries`, { method: 'POST', body: form, headers: { 'CF-Connecting-IP': from, ...headers } })).status
 }
-const order = { name: 'Abebe', phone: '0911 22 33 44', message: 'A table', lang: 'am' }
+const order = { name: 'Abebe', phone: '0911 22 33 44', message: 'A table', lang: 'am', check: 'person' }
 const wait = (time) => new Promise((done) => setTimeout(done, time))
 /** Telegram is told in the background, after the answer. */
 const told = async (count) => {
@@ -303,6 +307,50 @@ test('one visitor is stopped after 20 orders in a day, others are not', async ()
   assert.equal(await send(order, { from: '10.7.7.7' }), 429)
   assert.equal(await send(order), 201)
   assert.doesNotMatch(JSON.stringify(sql('SELECT * FROM order_counts')), /10\.7\.7\.7/)
+})
+
+test('without the robot check an order is still kept, and the shop is told', async () => {
+  telegram.got.length = 0
+  const { check, ...unchecked } = order
+  for (const fields of [unchecked, { ...order, check: 'robot' }, { ...order, check: 'broken' }, { ...order, check: 'x'.repeat(3000) }]) {
+    assert.equal(await send(fields), 201)
+  }
+  assert.equal(await send({ ...unchecked, message: 'Like this one https://www.pinterest.com/pin/1/ or https://pin.it/abc' }), 201)
+  assert.equal(await send(order), 201)
+  assert.deepEqual(rows().slice(-6).map(({ checked, spam }) => [checked, spam]), [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 0]])
+  await wait(500)
+  assert.ok(telegram.got.length)
+})
+
+test('what looks like spam is kept apart, without a message to the shop', async () => {
+  await wait(500)
+  telegram.got.length = 0
+  const { check, ...unchecked } = order
+  const spam = {
+    'a link without the check': { ...unchecked, message: 'Buy now at cheap-pills.example.com/now' },
+    'a link as name': { ...order, name: 'www.win-money.xyz' },
+    'code for a link': { ...order, message: '<a href="x">SEO</a>' },
+    'many links': { ...order, message: 'https://a.com '.repeat(6) },
+  }
+  for (const [what, fields] of Object.entries(spam)) {
+    assert.equal(await send(fields), 201, what)
+  }
+  // The same words again and again, without the check.
+  for (let i = 0; i < 3; i += 1) assert.equal(await send({ ...unchecked, message: 'We rank your website first' }), 201)
+  // A checked person may send a link.
+  assert.equal(await send({ ...order, message: 'A sofa like https://some-shop.example.com/sofa' }), 201)
+  await wait(500)
+  const saved = rows()
+  assert.deepEqual(saved.slice(-8).map(({ spam }) => spam), [1, 1, 1, 1, 0, 0, 1, 0])
+  assert.ok(saved.filter((row) => row.spam).every((row) => row.told_at === 'spam, not told'))
+})
+
+test('robots without the check cannot close the form for real customers', async () => {
+  sql(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 60) INSERT INTO inquiries (name, phone, lang, checked) SELECT 'x', '0911000000', 'en', 0 FROM n`)
+  const { check, ...unchecked } = order
+  assert.equal(await send(unchecked), 429)
+  assert.equal(await send(order), 201)
+  sql("DELETE FROM inquiries WHERE name = 'x'")
 })
 
 test('a flood of orders in one day stops at the limit', async () => {

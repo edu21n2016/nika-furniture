@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { ExternalLink, Phone, Search } from 'lucide-react'
+import { ExternalLink, Phone, Search, ShieldAlert } from 'lucide-react'
 import { TelegramIcon, WhatsAppIcon } from '../components/Icons'
 import { useLanguage } from '../i18n'
 import { timeInWords } from '../lib/openHours'
@@ -14,9 +14,11 @@ import { withNew } from './newOrders'
 import { useNews } from './news'
 import { useAdminText, Wrong } from './parts'
 import type { Lang } from '../data/types'
-import type { Order, OrderPage, OrderStatus } from './types'
+import type { Order, OrderGroup, OrderPage, OrderStatus } from './types'
 
 const STATUSES: OrderStatus[] = ['new', 'contacted', 'closed']
+const GROUPS: OrderGroup[] = [...STATUSES, 'spam']
+const groupOf = (order: Order): OrderGroup => (order.spam ? 'spam' : order.status)
 /** Not a fault: the note waits for a second look. */
 class NotSaved extends Error {}
 
@@ -74,13 +76,24 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (cha
       },
     )
   }
+  const markSpam = (spam: boolean) => void attempt(() => changeOrder(order.id, { spam }), () => onChange({ spam }))
   const number = dialNumber(order.phone)
   const facts: [string, string][] = [
     [a.room, order.room ? pick(order.room) : ''],
     [a.dimensions, order.size],
   ]
   return (
-    <li id={`order-${order.id}`} className={`scroll-mt-4 rounded-[6px] border bg-card p-4 sm:p-6 ${order.status === 'new' ? 'border-brand/60' : 'border-ink/10'}`}>
+    <li id={`order-${order.id}`} className={`scroll-mt-4 rounded-[6px] border bg-card p-4 sm:p-6 ${order.status === 'new' && !order.spam ? 'border-brand/60' : 'border-ink/10'}`}>
+      {order.spam && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-ui bg-mist p-3 pl-4">
+          <p className="flex items-center gap-2 font-semibold">
+            <ShieldAlert size={19} aria-hidden="true" className="shrink-0 text-accent" /> {a.spamNote}
+          </p>
+          <button type="button" disabled={busy} onClick={() => markSpam(false)} className="btn btn-outline btn-sm">
+            {a.notSpam}
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 className="h-title min-w-0 break-words text-xl">{order.name}</h2>
         <p className="text-[15px] text-ink-muted">{whenWritten(order.writtenAt, lang)}</p>
@@ -167,8 +180,13 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (cha
         </div>
       </div>
       <Wrong>{trouble && a.trouble[trouble]}</Wrong>
-      <div className="-mb-3 mt-2">
+      <div className="-mb-3 mt-2 flex flex-wrap items-center justify-between gap-x-6">
         <DeleteButton label={a.deleteOrder} question={a.deleteOrderSure} busy={busy} onDelete={() => void attempt(() => deleteOrder(order.id), onDelete)} />
+        {!order.spam && (
+          <button type="button" disabled={busy} onClick={() => markSpam(true)} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-ink-muted hover:text-accent">
+            <ShieldAlert size={17} aria-hidden="true" /> {a.isSpam}
+          </button>
+        )}
       </div>
     </li>
   )
@@ -180,7 +198,7 @@ export function OrdersPage() {
   const { news, refresh } = useNews()
   const { hash } = useLocation()
   const [params, setParams] = useSearchParams()
-  const show = STATUSES.find((status) => status === params.get('show'))
+  const show = GROUPS.find((group) => group === params.get('show'))
   const [typed, setTyped] = useState('')
   const [query, setQuery] = useState('')
   const [data, setData] = useState<OrderPage | null>(null)
@@ -270,13 +288,11 @@ export function OrdersPage() {
     setData((now) => {
       if (!now) return now
       const counts = { ...now.counts }
-      if (part.status) {
-        counts[order.status] -= 1
-        counts[part.status] += 1
-      }
+      counts[groupOf(order)] -= 1
+      counts[groupOf({ ...order, ...part })] += 1
       return { ...now, counts, orders: now.orders.map((entry) => (entry.id === order.id ? { ...entry, ...part } : entry)) }
     })
-    if (part.status) refresh()
+    if (part.status || part.spam !== undefined) refresh()
   }
 
   if (trouble === 'out') return <LogInAgain />
@@ -296,6 +312,15 @@ export function OrdersPage() {
           ))}
         </div>
       </div>
+      {/* Its own line, and only when there is something: most days nobody needs it. */}
+      {data && (data.counts.spam > 0 || show === 'spam') && (
+        <div className="mt-3">
+          <button type="button" aria-pressed={show === 'spam'} onClick={() => setParams(show === 'spam' ? {} : { show: 'spam' }, { replace: true })} className={`inline-flex min-h-11 items-center gap-2 rounded-ui border px-4 text-sm font-semibold transition-colors ${show === 'spam' ? 'border-ink bg-ink text-page' : 'border-ink/20 bg-card text-ink-soft hover:text-accent'}`}>
+            <ShieldAlert size={17} aria-hidden="true" /> {a.spam} <span className="tabular-nums opacity-70">{data.counts.spam}</span>
+          </button>
+          {show === 'spam' && <p className="mt-3 max-w-2xl leading-relaxed text-ink-muted">{a.spamLead}</p>}
+        </div>
+      )}
       {arrived && (
         <p role="status" className="sticky top-3 z-20 mt-5 text-center">
           <button
@@ -321,7 +346,7 @@ export function OrdersPage() {
               onChange={(part) => change(order, part)}
               onDelete={() => {
                 keepNote(order.id, null)
-                setData((now) => now && { ...now, counts: { ...now.counts, [order.status]: now.counts[order.status] - 1 }, orders: now.orders.filter(({ id }) => id !== order.id) })
+                setData((now) => now && { ...now, counts: { ...now.counts, [groupOf(order)]: now.counts[groupOf(order)] - 1 }, orders: now.orders.filter(({ id }) => id !== order.id) })
                 refresh()
               }}
             />

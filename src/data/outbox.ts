@@ -54,9 +54,10 @@ export async function forgetRefused() {
 }
 
 /** `offline`: it never got an answer. `busy`: something is wrong now, but it may work later. `refused`: sending it again will not help. */
-async function post(order: Order): Promise<'sent' | 'offline' | 'busy' | 'refused'> {
+async function post(order: Order, check = ''): Promise<'sent' | 'offline' | 'busy' | 'refused'> {
   const form = new FormData()
   for (const [field, value] of Object.entries(order)) if (value) form.append(field, value)
+  if (check) form.append('check', check)
   // On a slow line a photo takes a while, but nobody should wait for ever. (AbortSignal.timeout is missing on older phones.)
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), 60_000)
@@ -82,9 +83,9 @@ const isSame = (one: Inquiry, other: Inquiry) => [...new Set([...Object.keys(one
 
 /**
  * Sends an order. It is kept on the phone first, so it is safe when the line breaks or the page is closed;
- * `onKept` is called at that moment. `waiting`: it goes out by itself later. `failed`: it could not be sent or kept.
+ * `onKept` is called at that moment. `check` gives the answer of the robot check; an order that waits goes out without one. `waiting`: it goes out by itself later. `failed`: it could not be sent or kept.
  */
-export async function sendOrder(inquiry: Inquiry, onKept?: () => void): Promise<'sent' | 'waiting' | 'failed'> {
+export async function sendOrder(inquiry: Inquiry, onKept?: () => void, check?: () => Promise<string>): Promise<'sent' | 'waiting' | 'failed'> {
   const order: Order = { ...inquiry, client_id: failed && isSame(failed.inquiry, inquiry) ? failed.id : newId(), written_at: new Date().toISOString() }
   const kept = await keep(order).then(() => true, () => false)
   if (kept) onKept?.()
@@ -94,7 +95,7 @@ export async function sendOrder(inquiry: Inquiry, onKept?: () => void): Promise<
       const now = (await all()).find((entry) => entry.client_id === order.client_id)
       if (!now) return 'sent'
     }
-    const result = navigator.onLine === false && kept ? 'offline' : await post(order)
+    const result = navigator.onLine === false && kept ? 'offline' : await post(order, await check?.())
     if (result === 'offline' && kept) return 'waiting'
     if (kept) await drop(order.client_id)
     failed = result === 'sent' ? null : { inquiry, id: order.client_id }

@@ -6,8 +6,11 @@ import { am } from './src/i18n/am'
 import { en } from './src/i18n/en'
 
 // Shared links show a photo only with its full address: ours from wrangler.jsonc, or the one Vercel gives.
+const settings = readFileSync('wrangler.jsonc', 'utf8')
 const { VERCEL_PROJECT_PRODUCTION_URL: onVercel } = process.env
-process.env.VITE_SITE_URL ??= onVercel ? `https://${onVercel}` : (/"SITE_URL": "([^"]+)"/.exec(readFileSync('wrangler.jsonc', 'utf8'))?.[1] ?? '')
+process.env.VITE_SITE_URL ??= onVercel ? `https://${onVercel}` : (/"SITE_URL": "([^"]+)"/.exec(settings)?.[1] ?? '')
+// The public key of the robot check on the order form.
+process.env.VITE_TURNSTILE_KEY ??= /"TURNSTILE_KEY": "([^"]*)"/.exec(settings)?.[1] ?? ''
 
 /** The addresses of each page that is downloaded only when it is opened (App.tsx). */
 const PAGES: Record<string, string> = { Showroom: '^/showroom/?$', Product: '^/showroom/.', Videos: '^/videos', About: '^/about', Contact: '^/contact' }

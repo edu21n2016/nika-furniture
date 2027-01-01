@@ -129,6 +129,11 @@ const en = {
   deleteVideoSure: 'Delete this video for ever?',
 
   noOrders: 'No orders yet. They come here from the Contact page.',
+  spam: 'Maybe spam',
+  spamLead: 'These look like spam, so you got no Telegram message for them. Look from time to time: a real customer can be among them.',
+  spamNote: 'This looks like spam.',
+  notSpam: 'It is a real order',
+  isSpam: 'This is spam',
   orderStatus: { new: 'New', contacted: 'Contacted', closed: 'Closed' },
   searchOrders: 'Search by name or phone',
   newArrived: 'New order. Show it',
@@ -371,6 +376,11 @@ const am: typeof en = {
   deleteVideoSure: 'ይህ ቪዲዮ ለዘለቄታው ይሰረዝ?',
 
   noOrders: 'ገና ምንም ትዕዛዝ የለም። ከድረ ገጹ «ያግኙን» ገጽ ወደዚህ ይመጣሉ።',
+  spam: 'አጠራጣሪ',
+  spamLead: 'እነዚህ የማስታወቂያ ወይም የሐሰት መልዕክት ይመስላሉ፤ ስለዚህ በቴሌግራም አልተነገረዎትም። አልፎ አልፎ ይመልከቷቸው፤ እውነተኛ ደንበኛ ሊኖር ይችላል።',
+  spamNote: 'ይህ የሐሰት መልዕክት ይመስላል።',
+  notSpam: 'እውነተኛ ትዕዛዝ ነው',
+  isSpam: 'ይህ የሐሰት ነው',
   orderStatus: { new: 'አዲስ', contacted: 'ተገናኝተናል', closed: 'የተዘጋ' },
   searchOrders: 'በስም ወይም በስልክ ይፈልጉ',
   newArrived: 'አዲስ ትዕዛዝ መጥቷል። አሳይ',

@@ -24,6 +24,8 @@ export type Env = {
   /** Secrets, set with `wrangler secret put` online and in .dev.vars on this computer. */
   TELEGRAM_BOT_TOKEN?: string
   TELEGRAM_CHAT_ID?: string
+  /** The secret of Cloudflare Turnstile, the robot check of the order form. Its public key is TURNSTILE_KEY in wrangler.jsonc. Without both, there is no check. */
+  TURNSTILE_SECRET?: string
   /** Cloudflare Access, the login of the admin: the team name and the tag of the application. Without them nobody gets in. */
   ACCESS_TEAM?: string
   ACCESS_AUD?: string
@@ -34,7 +36,8 @@ export type Env = {
   AI_TOKEN?: string
   /** Another address for the AI, used by `npm run dev` and the tests. */
   AI_API?: string
-  /** Other addresses for Telegram and for the login keys, used by the tests. */
+  /** Other addresses for Telegram, the robot check and the login keys, used by the tests. */
+  TURNSTILE_API?: string
   TELEGRAM_API?: string
   ACCESS_CERTS?: string
 }

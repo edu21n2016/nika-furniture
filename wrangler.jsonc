@@ -29,6 +29,6 @@
   "ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   // Every 15 minutes: tell the shop about orders that Telegram missed. At night (Addis Ababa): throw away unused files.
   "triggers": { "crons": ["*/15 * * * *", "30 23 * * *"] },
-  // SITE_URL is the address of the website, for links in messages and link previews. The build puts it in index.html, so build again after a change. FILES_URL is where photos and films are: https://files.<domain> online.
-  "vars": { "SITE_URL": "http://localhost:8787", "FILES_URL": "/files" }
+  // SITE_URL is the address of the website, for links in messages and link previews. The build puts it in index.html, so build again after a change. FILES_URL is where photos and films are: https://files.<domain> online. TURNSTILE_KEY is the public key of the robot check (Cloudflare Turnstile); it goes together with the secret TURNSTILE_SECRET, and empty means no check.
+  "vars": { "SITE_URL": "http://localhost:8787", "FILES_URL": "/files", "TURNSTILE_KEY": "" }
 }
