@@ -56,7 +56,7 @@ test('migration 0008 keeps every order and gives old home pieces their places', 
   const [before, had] = [orders(), indexes()]
   files.filter((name) => name >= '0008').forEach(run)
   // Later migrations added columns; an old order is never spam.
-  assert.deepEqual(orders().map((row) => ({ ...row })), before.map((row) => ({ ...row, spam: 0, checked: 1 })))
+  assert.deepEqual(orders().map((row) => ({ ...row })), before.map((row) => ({ ...row, spam: 0, checked: 1, item: '' })))
   assert.deepEqual(indexes(), had)
   assert.deepEqual(db.prepare('SELECT slug, home_place, shown_at IS NOT NULL AS shown FROM products ORDER BY id').all().map((row) => ({ ...row })), [{ slug: 'a', home_place: 1, shown: 1 }, { slug: 'b', home_place: 0, shown: 1 }, { slug: 'c', home_place: null, shown: 0 }])
   db.exec("DELETE FROM inquiries WHERE id = 7; INSERT INTO inquiries (name, phone, lang) VALUES ('Eight', '3', 'en')")

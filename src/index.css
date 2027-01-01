@@ -699,9 +699,11 @@ html.intro-soon body::before { content: ''; position: fixed; inset: 0; z-index: 
   .peer:focus-visible ~ .photo-slot { box-shadow: 0 0 0 3px #4a2912; }
   .order-paper .field:focus { border-color: #6b3c1c; box-shadow: 0 0 0 4px rgba(214, 164, 94, .38); }
   .order-paper .field[aria-invalid='true'] { border-color: #a92b2c; }
-  /* Drawings to choose from. The red pencil circles the chosen one. */
-  .order-pick { @apply relative block cursor-pointer rounded-ui px-3 pb-4 pt-3 text-center text-ink-soft transition-colors; }
-  .order-pick:has(:checked) { @apply text-ink; }
+  /* Drawings to choose from: white cards like the fields, each with an empty circle. The chosen one gets a tick and the red pencil. */
+  .order-pick { @apply relative block cursor-pointer rounded-ui border border-ink/20 bg-card px-3 pb-4 pt-9 text-center text-ink transition-colors active:bg-mist; border-bottom: 2px solid rgb(var(--ink) / .55); }
+  .order-pick:has(:checked) { border-color: transparent; background: #fbeeea; }
+  .order-tick { @apply absolute right-2.5 top-2.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink/50 bg-card text-transparent transition-colors; }
+  .peer:checked ~ .order-tick { @apply border-accent bg-accent text-white; }
   .order-pick:has(:focus-visible) { box-shadow: 0 0 0 3px #4a2912; }
   /* The chosen drawing also gets its measuring lines, in the same red pencil. */
   .order-measure { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; opacity: 0; }
@@ -710,7 +712,7 @@ html.intro-soon body::before { content: ''; position: fixed; inset: 0; z-index: 
   .red-pencil path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
   .peer:checked ~ .red-pencil { opacity: .85; }
   .peer:checked ~ .red-pencil path { stroke-dashoffset: 0; transition: stroke-dashoffset .6s ease-in-out; }
-  @media (hover: hover) { .order-pick:not(:has(:checked)):hover { background: rgba(214, 164, 94, .16); } }
+  @media (hover: hover) { .order-pick:not(:has(:checked)):hover { border-color: #a92b2c; } .order-pick:not(:has(:checked)):hover .order-tick { border-color: #a92b2c; } }
   /* A room drawing on its own piece of paper (page not found). */
   .room-paper { @apply block h-full px-3 pb-4 pt-4 text-center text-[#2b1307] transition-colors; background: linear-gradient(125deg, #fffdf7, #f8f1e3); box-shadow: 0 1px 2px rgba(33, 15, 6, .4), 0 10px 16px -10px rgba(33, 15, 6, .5); }
   .room-paper:focus-visible { outline: 3px solid #a92b2c; outline-offset: 2px; }

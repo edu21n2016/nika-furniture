@@ -352,7 +352,7 @@ test('an order from the website is read, marked and deleted', async () => {
   }
   const [product] = await get('/products')
   await send({ name: 'አበበ', phone: '0911 22 33 44', room: 'kitchen', productSlug: product.slug, size: '200 cm', message: '<b>Hello</b>\nTwo lines' }, image())
-  await send({ name: 'Sara', phone: '+251 912 000 000', message: 'Only words' })
+  await send({ name: 'Sara', phone: '+251 912 000 000', item: 'Wardrobe', message: 'Only words' })
   const { body } = await call('GET', '/orders')
   assert.deepEqual(body.counts, { new: 2, contacted: 0, closed: 0, spam: 0 })
   const [second, first] = body.orders
@@ -374,7 +374,8 @@ test('an order from the website is read, marked and deleted', async () => {
   assert.equal((await call('GET', '/orders/news')).body.latest, second.id)
   const found = async (q) => (await call('GET', `/orders?q=${encodeURIComponent(q)}`)).body.orders.map(({ name }) => name)
   for (const q of ['0911223344', '+251 911 22', '911-22', 'አበ', 'two LINES']) assert.deepEqual(await found(q), ['አበበ'], q)
-  assert.deepEqual(await found('sara'), ['Sara'])
+  assert.equal(second.item, 'Wardrobe')
+  for (const q of ['sara', 'wardrobe']) assert.deepEqual(await found(q), ['Sara'], q)
   assert.equal((await call('GET', '/orders?q=sara&status=contacted')).body.orders.length, 0)
   const overview = (await call('GET', '/overview')).body
   assert.deepEqual([overview.newOrders, overview.latest.map(({ id }) => id)], [1, [second.id]])

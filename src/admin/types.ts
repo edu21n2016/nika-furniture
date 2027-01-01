@@ -77,6 +77,8 @@ export type Order = {
   room: Localized | null
   /** `slug` only while visitors can see the piece. */
   piece: { slug: string | null; name: Localized } | null
+  /** What the customer needs, in their own words. */
+  item: string
   size: string
   message: string
   hasPhoto: boolean

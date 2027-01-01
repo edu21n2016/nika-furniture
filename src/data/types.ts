@@ -104,6 +104,8 @@ export type Inquiry = {
   phone: string
   room?: string
   productSlug?: string
+  /** What they need, in their own words: "a bed". */
+  item?: string
   /** As the visitor sees it, with the unit. */
   size?: string
   message: string

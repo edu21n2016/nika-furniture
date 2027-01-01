@@ -192,12 +192,13 @@ const photo = () => new Blob([readFileSync(join(root, 'public/media/mini-sofa.we
 test('an order is saved with its photo, and the shop is told without the customer details', async () => {
   const before = rows().length
   telegram.got.length = 0
-  assert.equal(await send({ ...order, name: "O'Neil ሀበሻ", size: '200 × 90 cm', productSlug: 'black-tv-unit', photo: photo(), written_at: new Date(Date.now() - 86_400_000).toISOString() }), 201)
+  assert.equal(await send({ ...order, name: "O'Neil ሀበሻ", item: ' አልጋ ', size: '200 × 90 cm', productSlug: 'black-tv-unit', photo: photo(), written_at: new Date(Date.now() - 86_400_000).toISOString() }), 201)
   const saved = rows()
   assert.equal(saved.length, before + 1)
   const last = saved.at(-1)
   assert.equal(last.name, "O'Neil ሀበሻ")
   assert.equal(last.product, 'black-tv-unit')
+  assert.equal(last.item, 'አልጋ')
   assert.equal(last.size, '200 × 90 cm')
   assert.equal(last.status, 'new')
   assert.equal(last.lang, 'am')
@@ -246,6 +247,12 @@ test('photos of orders have their own limit, far below the storage of the shop',
   assert.match(rows().at(-1).note, /could not be saved/)
 })
 
+test('what the customer needs is enough, and a link in it is looked at too', async () => {
+  assert.equal(await send({ ...order, message: '', item: 'A bed' }), 201)
+  assert.equal(await send({ ...order, message: '', item: '[url=x.example]pills[/url]' }), 201)
+  assert.deepEqual(rows().slice(-2).map(({ item, spam }) => [item, spam]), [['A bed', 0], ['[url=x.example]pills[/url]', 1]])
+})
+
 test('wrong orders are refused and not saved', async () => {
   const before = rows().length
   const wrong = {
@@ -254,6 +261,7 @@ test('wrong orders are refused and not saved', async () => {
     'bad phone': { ...order, phone: 'call me' },
     'nothing asked': { ...order, message: '' },
     'long message': { ...order, message: 'a'.repeat(2001) },
+    'long need': { ...order, item: 'a'.repeat(121) },
     'page as photo': { ...order, photo: new Blob(['<script>alert(1)</script>'], { type: 'image/webp' }) },
     'drawing with code': { ...order, photo: new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }) },
   }

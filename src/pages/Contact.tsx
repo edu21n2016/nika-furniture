@@ -21,9 +21,9 @@ import { prepareHelper, wakeForOrders } from '../lib/wakeForOrders'
 
 type Size = 'length' | 'width' | 'height'
 const SIZES: Size[] = ['length', 'width', 'height']
-type Form = { name: string; phone: string; room: string; message: string } & Record<Size, string>
+type Form = { name: string; phone: string; room: string; item: string; message: string } & Record<Size, string>
 type Errors = Partial<Record<keyof Form, string>>
-const EMPTY: Form = { name: '', phone: '', room: '', message: '', length: '', width: '', height: '' }
+const EMPTY: Form = { name: '', phone: '', room: '', item: '', message: '', length: '', width: '', height: '' }
 
 /** What was filled in so far, kept until the message goes out or the tab is closed. */
 const DRAFT_KEY = 'anika-order'
@@ -190,15 +190,18 @@ function InquiryForm() {
   }, [status])
 
   const room = rooms?.find((entry) => entry.slug === form.room)
-  const topic = piece ? `${pick(piece.name)} (${site.url}/showroom/${piece.slug})` : pick(room?.name)
+  // A piece from the showroom already says what they need.
+  const item = piece ? '' : form.item.trim()
+  const kind = pick(room?.name)
+  const topic = piece ? `${pick(piece.name)} (${site.url}/showroom/${piece.slug})` : item && kind ? `${item} (${kind})` : item || kind
   const size = SIZES.filter((key) => Number(form[key])).map((key) => `${t.contactPage.size[key]} ${Number(form[key])}`).join(' × ')
   const text = { name: form.name.trim(), phone: form.phone.trim(), topic, size, message: form.message.trim() }
   const composed = t.contactPage.inquiryMessage(text)
 
   const change = (field: keyof Form, value: string) => {
     setForm((current) => ({ ...current, [field]: value }))
-    // Choosing a drawing also answers "what do you need?", so the message may stay empty.
-    const answered = field === 'room' ? 'message' : field
+    // A drawing or a message also answers "what do you need?".
+    const answered = field === 'room' || field === 'message' ? 'item' : field
     if (errors[answered]) setErrors((current) => ({ ...current, [answered]: undefined }))
   }
 
@@ -208,7 +211,7 @@ function InquiryForm() {
     if (!text.name) next.name = t.contactPage.required
     if (!text.phone) next.phone = t.contactPage.required
     else if (!isPhone(text.phone)) next.phone = t.contactPage.invalidPhone
-    if (!text.message && !topic && !photo) next.message = t.contactPage.required
+    if (!text.message && !topic && !photo) next.item = t.contactPage.required
     setErrors(next)
     if (Object.keys(next).length) {
       document.getElementById(`inquiry-${Object.keys(next)[0]}`)?.focus()
@@ -220,7 +223,7 @@ function InquiryForm() {
     }
     setFailed(false)
     setStatus('sending')
-    const result = await sendOrder({ name: text.name, phone: text.phone, room: piece ? undefined : room?.slug, productSlug: piece?.slug, size: size && `${size} ${t.contactPage.cm}`, message: text.message, photo, lang, leave_empty: trapRef.current?.value }, () => void wakeForOrders(), robotCheck.answer)
+    const result = await sendOrder({ name: text.name, phone: text.phone, room: piece ? undefined : room?.slug, productSlug: piece?.slug, item: item || undefined, size: size && `${size} ${t.contactPage.cm}`, message: text.message, photo, lang, leave_empty: trapRef.current?.value }, () => void wakeForOrders(), robotCheck.answer)
     setFailed(result === 'failed')
     setStatus(result === 'failed' ? 'handoff' : result)
   }
@@ -340,9 +343,18 @@ function InquiryForm() {
           </button>
         </div>
       ) : (
-        rooms && !(pieceSlug && pieceLoading) && <OrderSketches rooms={rooms} legend={t.contactPage.room} value={form.room} onChange={(slug) => change('room', slug)} />
+        rooms && !(pieceSlug && pieceLoading) && <OrderSketches rooms={rooms} legend={t.contactPage.room} hint={t.contactPage.roomHint} value={form.room} onChange={(slug) => change('room', slug)} />
       )}
-      {(piece || room) && (
+      {!piece && !(pieceSlug && pieceLoading) && (
+        <div>
+          <label htmlFor="inquiry-item" className="field-label">
+            {t.contactPage.item}
+          </label>
+          <input {...field('item')} type="text" maxLength={120} placeholder={t.contactPage.itemPlaceholder} className="field" />
+          {error('item')}
+        </div>
+      )}
+      {(piece || room || item) && (
         <fieldset className="animate-fade-up">
           <legend className="field-label">{t.contactPage.sizeTitle}</legend>
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -360,11 +372,10 @@ function InquiryForm() {
           {t.contactPage.message}
         </label>
         <textarea {...field('message')} rows={5} maxLength={2000} placeholder={t.contactPage.messagePlaceholder} className="field resize-y" />
-        {error('message')}
       </div>
       {hasBackend && <PhotoField photo={photo} onChange={(next) => {
         setPhoto(next)
-        setErrors((current) => ({ ...current, message: undefined }))
+        setErrors((current) => ({ ...current, item: undefined }))
       }} />}
       {/* A trap for robots, hidden from people. */}
       <input ref={trapRef} type="text" name="leave_empty" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-px w-px" />

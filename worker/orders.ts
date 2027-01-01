@@ -49,11 +49,13 @@ orders.post(
     }
     const name = text('name')
     const phone = text('phone')
+    const item = text('item')
     const size = text('size')
     const message = text('message')
     const wrong =
       (!name || name.length > 80) ? 'name'
       : !isPhone(phone) ? 'phone'
+      : item.length > 120 ? 'item'
       : size.length > 120 ? 'size'
       : message.length > 2000 ? 'message'
       : null
@@ -79,7 +81,7 @@ orders.post(
     const person = await isPerson(c.env, text('check'), c.req.header('CF-Connecting-IP'))
     const checked = person !== false
     if (checked ? Number(today) >= MOST_A_DAY : Number(unchecked) >= MOST_UNCHECKED_A_DAY) return c.json({ error: 'too many' }, 429)
-    const spam = looksLikeSpam({ name, message }, person, Number(repeats), c.env.SITE_URL)
+    const spam = looksLikeSpam({ name, message: `${item}\n${message}` }, person, Number(repeats), c.env.SITE_URL)
 
     const file = form.get('photo')
     const photo = file && typeof file !== 'string' && file.size ? new Uint8Array(await file.arrayBuffer()) : null
@@ -87,7 +89,7 @@ orders.post(
     if (photo && !kind) return c.json({ error: 'photo' }, 400)
     // What the customer chose may be hidden or deleted by now, when the order waited on their phone. The shop still gets it, with the name from the address.
     const gone = [!product && text('productSlug'), !room && text('room')].filter((slug): slug is string => Boolean(slug) && /^[a-z0-9-]{1,80}$/.test(slug || ''))
-    if (!message && !room && !product && !photo && !gone.length) return c.json({ error: 'message' }, 400)
+    if (!message && !item && !room && !product && !photo && !gone.length) return c.json({ error: 'message' }, 400)
 
     // The order matters more than its photo: when the photo cannot be stored, the shop still gets the rest.
     let photoKey: string | null = null
@@ -104,10 +106,10 @@ orders.post(
     let isNew: boolean
     try {
       const saved = await DB.prepare(
-        `INSERT INTO inquiries (name, phone, room, product, size, message, photo_key, photo_bytes, lang, note, client_id, written_at, checked, spam, told_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (client_id) DO NOTHING RETURNING id`,
+        `INSERT INTO inquiries (name, phone, room, product, item, size, message, photo_key, photo_bytes, lang, note, client_id, written_at, checked, spam, told_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (client_id) DO NOTHING RETURNING id`,
       )
-        .bind(name, phone, room, product, size || null, message, photoKey, photoKey ? photo!.length : 0, text('lang') === 'am' ? 'am' : 'en', notes.join('\n'), clientId, writtenAt(text('written_at')), Number(checked), Number(spam), spam ? 'spam, not told' : null)
+        .bind(name, phone, room, product, item, size || null, message, photoKey, photoKey ? photo!.length : 0, text('lang') === 'am' ? 'am' : 'en', notes.join('\n'), clientId, writtenAt(text('written_at')), Number(checked), Number(spam), spam ? 'spam, not told' : null)
         .first()
       isNew = saved !== null
     } catch (error) {

@@ -20,6 +20,7 @@ const orderOf = (row: Row): Order => ({
   // A room or piece that was deleted keeps its short name.
   room: row.room && (row.room_en !== null ? textOf(row, 'room') : { en: row.room, am: '' }),
   piece: row.product && { slug: row.piece_status === 'published' ? row.product : null, name: row.piece_en !== null ? textOf(row, 'piece') : { en: row.product, am: '' } },
+  item: row.item,
   size: row.size ?? '',
   message: row.message,
   hasPhoto: Boolean(row.photo_key),
@@ -40,9 +41,9 @@ adminOrders.get('/', async (c) => {
   const digits = words.replace(/\D/g, '').replace(/^(251|0)/, '')
   const isNumber = digits.length >= 3 && /^[+\d\s()-]+$/.test(words)
   const PLAIN_PHONE = "replace(replace(replace(replace(replace(i.phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '')"
-  const find = !words ? '' : isNumber ? `AND instr(${PLAIN_PHONE}, ?) > 0` : 'AND (instr(lower(i.name), ?) > 0 OR instr(lower(i.message), ?) > 0)'
+  const find = !words ? '' : isNumber ? `AND instr(${PLAIN_PHONE}, ?) > 0` : 'AND (instr(lower(i.name), ?) > 0 OR instr(lower(i.message), ?) > 0 OR instr(lower(i.item), ?) > 0)'
   const group = status === 'spam' ? 'AND i.spam = 1' : only ? 'AND i.spam = 0 AND i.status = ?' : words ? '' : 'AND i.spam = 0'
-  const values = [...(only ? [only] : []), ...(!words ? [] : isNumber ? [digits] : [words, words])]
+  const values = [...(only ? [only] : []), ...(!words ? [] : isNumber ? [digits] : [words, words, words])]
   const [orders, counts] = await c.env.DB.batch<Row>([
     c.env.DB.prepare(
       `${SELECT} WHERE i.id < ? ${group} ${find} ORDER BY i.id DESC LIMIT ${PAGE + 1}`,

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Localized, Room } from '../data/types'
+import { Check } from 'lucide-react'
 import { useLanguage } from '../i18n'
 import { playInView } from '../lib/playInView'
 
@@ -34,10 +35,10 @@ export function Sketch({ slug }: { slug: string }) {
   )
 }
 
-type Props = { rooms: (Pick<Room, 'slug'> & { name: Localized })[]; legend: string; value: string; onChange: (slug: string) => void }
+type Props = { rooms: (Pick<Room, 'slug'> & { name: Localized })[]; legend: string; hint: string; value: string; onChange: (slug: string) => void }
 
-/** What the visitor is looking for, as pencil drawings. A red pencil circles the chosen one; a second tap takes it away. */
-export function OrderSketches({ rooms, legend, value, onChange }: Props) {
+/** What the visitor is looking for, as pencil drawings on cards, each with a circle to tick. A red pencil circles the chosen one; a second tap takes it away. */
+export function OrderSketches({ rooms, legend, hint, value, onChange }: Props) {
   const { pick } = useLanguage()
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -57,12 +58,17 @@ export function OrderSketches({ rooms, legend, value, onChange }: Props) {
 
   return (
     <fieldset>
-      <legend className="field-label">{legend}</legend>
-      <div ref={listRef} className={`grid grid-cols-2 gap-x-3 gap-y-4 ${rooms.length === 5 || rooms.length === 6 ? 'sm:grid-cols-3' : 'sm:grid-cols-4 lg:max-xl:grid-cols-2'}`}>
+      <legend className="field-label">
+        {legend} <span className="font-semibold text-ink">{hint}</span>
+      </legend>
+      <div ref={listRef} className={`grid grid-cols-2 gap-3 sm:gap-4 ${rooms.length === 5 || rooms.length === 6 ? 'sm:grid-cols-3' : 'sm:grid-cols-4 lg:max-xl:grid-cols-2'}`}>
         {rooms.map((room) => (
           <label key={room.slug} className="order-pick">
             <input type="radio" name="room" value={room.slug} checked={value === room.slug} onChange={() => onChange(room.slug)} onClick={() => value === room.slug && onChange('')} className="peer sr-only" />
             <Sketch slug={room.slug} />
+            <span aria-hidden="true" className="order-tick">
+              <Check size={15} strokeWidth={3.5} />
+            </span>
             <span className="mt-1.5 block text-sm font-semibold leading-tight">{pick(room.name)}</span>
             <svg viewBox="0 0 200 160" preserveAspectRatio="none" fill="none" aria-hidden="true" className="red-pencil">
               <path pathLength={1} d="M126 8C66 0 14 10 7 56c-6 44-3 82 34 92 38 9 96 9 126 1 32-10 33-52 28-96C189 14 142 4 88 10 70 12 54 16 40 25" />

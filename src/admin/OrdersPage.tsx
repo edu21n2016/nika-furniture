@@ -79,6 +79,7 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (cha
   const markSpam = (spam: boolean) => void attempt(() => changeOrder(order.id, { spam }), () => onChange({ spam }))
   const number = dialNumber(order.phone)
   const facts: [string, string][] = [
+    [a.wants, order.item],
     [a.room, order.room ? pick(order.room) : ''],
     [a.dimensions, order.size],
   ]
