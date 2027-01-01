@@ -134,8 +134,8 @@ export const en = {
     linkCopied: 'Link copied',
   },
   videos: {
-    title: 'Watch the workshop.',
-    lead: 'See the wood, the joinery and the finished pieces up close, from our bench to our clients’ homes.',
+    title: 'See it first. Then order.',
+    lead: 'See our kitchens, wardrobes, beds and doors up close, in the workshop and in our clients’ homes.',
     all: 'All videos',
     kinds: { workshop: 'In the workshop', showroom: 'In the showroom', delivery: 'Deliveries & homes' },
     follow: 'Follow us on TikTok',
@@ -151,7 +151,7 @@ export const en = {
     likeLead: 'Call us or send a message. We will tell you about the wood, the size and the price.',
   },
   about: {
-    title: 'Furniture with a long life.',
+    title: 'Made once. Loved for years.',
     lead: 'ANIKA is a furniture and wood work studio in Addis Ababa. We design, build and deliver modern furniture for homes, offices and hotels.',
     kitchenPhoto: 'A maker opens the cupboards of a new light grey kitchen',
     workshopPhoto: 'A maker opens a tall wardrobe in the workshop',
@@ -174,10 +174,10 @@ export const en = {
       { title: 'Deliver', text: 'We deliver and set it up in your home, ready to use.' },
     ],
     ctaTitle: 'Have a room in mind?',
-    ctaLead: 'Bring us a photo, a sketch or just an idea. We will help you shape it.',
+    ctaLead: 'Bring a photo, a sketch or just an idea. Leave the rest to us.',
   },
   contactPage: {
-    title: "Let's make something for your home.",
+    title: 'Tell us. We\u00a0will\u00a0make\u00a0it.',
     lead: 'Call, message or visit the showroom. We usually reply the same day.',
     formTitle: 'Send an inquiry',
     formLead: 'Tell us what you are looking for and we will get back to you.',

@@ -104,7 +104,7 @@ export const products: Product[] = [
     summary: { en: 'White and wood, with a dressing table built in.', am: 'ነጭና የእንጨት መልክ፣ የመዋቢያ ጠረጴዛ አብሮ የተሠራለት።' },
     description: {
       en: 'One wall for the whole bedroom: tall white doors, a wood-look door with shelves for shoes behind it, open shelves, and a dressing table with its own drawer.',
-      am: 'ለመኝታ ክፍሉ ሙሉ የሚበቃ አንድ ግድግዳ፦ ረጃጅም ነጭ በሮች፣ ከኋላው የጫማ መደርደሪያ ያለው የእንጨት መልክ በር፣ ክፍት መደርደሪያዎችና መሳቢያ ያለው የመዋቢያ ጠረጴዛ።',
+      am: 'መኝታ ክፍሉ የሚፈልገውን ሁሉ በአንድ ግድግዳ የያዘ፦ ረጃጅም ነጭ በሮች፣ ከኋላው የጫማ መደርደሪያ ያለው የእንጨት መልክ በር፣ ክፍት መደርደሪያዎችና መሳቢያ ያለው የመዋቢያ ጠረጴዛ።',
     },
     finish: { en: 'White and wood look', am: 'ነጭና የእንጨት መልክ' },
     otherNames: 'closet cupboard makeup vanity ቁምሳጥን',
@@ -167,7 +167,7 @@ export const products: Product[] = [
     summary: { en: 'Doors that slide, so they take no space.', am: 'ቦታ የማይወስዱ ተንሸራታች በሮች።' },
     description: {
       en: 'Two wide white doors slide past each other, so nothing opens into the room. Inside are shelves, hanging space and drawers, with more storage above.',
-      am: 'ሁለት ሰፊ ነጭ በሮች እርስ በርስ ስለሚንሸራተቱ ወደ ክፍሉ የሚከፈት ነገር የለም። ውስጡ መደርደሪያዎች፣ የልብስ መስቀያና መሳቢያዎች አሉ፤ ከላይም ተጨማሪ ማስቀመጫ አለው።',
+      am: 'ሁለቱ ሰፊ ነጭ በሮች ወደ ጎን ስለሚንሸራተቱ የክፍሉን ቦታ አይወስዱም። ውስጡ መደርደሪያዎች፣ የልብስ መስቀያና መሳቢያዎች አሉ፤ ከላይም ተጨማሪ ማስቀመጫ አለው።',
     },
     finish: { en: 'Glossy white', am: 'የሚያብረቀርቅ ነጭ' },
     otherNames: 'closet cupboard ቁምሳጥን',
@@ -179,7 +179,7 @@ export const products: Product[] = [
     slug: 'blue-grey-corner-kitchen',
     name: { en: 'Blue-Grey Corner Kitchen', am: 'ሰማያዊ ግራጫ የማዕዘን ኩሽና' },
     room: 'kitchen',
-    summary: { en: 'A corner used from the floor to the ceiling.', am: 'ከወለል እስከ ጣሪያ ሙሉ በሙሉ ጥቅም ላይ የዋለ ማዕዘን።' },
+    summary: { en: 'A corner used from the floor to the ceiling.', am: 'ከወለል እስከ ጣሪያ ማዕዘኑን ሙሉ የሚጠቀም ኩሽና።' },
     description: {
       en: 'Blue-grey and white cabinets turn around the corner and leave space for the cooker and the fridge. The top doors lift up, and there is a rack for plates above the worktop.',
       am: 'ሰማያዊ ግራጫና ነጭ ካቢኔቶች ማዕዘኑን ተከትለው ይዞራሉ፤ ለምድጃና ለፍሪጅም ቦታ አላቸው። የላይኞቹ በሮች ወደ ላይ ይከፈታሉ፤ ከሥራ ጠረጴዛው በላይ የሳህን መደርደሪያ አለ።',
@@ -194,7 +194,7 @@ export const products: Product[] = [
     slug: 'cream-tv-wall',
     name: { en: 'Cream TV Wall', am: 'ክሬም የቲቪ ግድግዳ' },
     room: 'living',
-    summary: { en: 'A calm wall with a place for the TV.', am: 'ለቲቪው ቦታ ያለው ረጋ ያለ ግድግዳ።' },
+    summary: { en: 'A calm wall with a place for the TV.', am: 'ለቲቪው የራሱ ቦታ ያለው ቀለል ያለ ግድግዳ።' },
     description: {
       en: 'The TV sits in its own frame in the wall. Below it is a long cabinet with doors, and beside it a narrow tower of shelves for books and small things.',
       am: 'ቲቪው በግድግዳው ውስጥ በራሱ ፍሬም ይቀመጣል። ከታች በሮች ያሉት ረጅም ማስቀመጫ፣ ከጎን ደግሞ ለመጻሕፍትና ለትናንሽ ዕቃዎች ጠባብ መደርደሪያ አለ።',
@@ -227,7 +227,7 @@ export const products: Product[] = [
     summary: { en: 'Two beds, one bedside table and cabinets above.', am: 'ሁለት አልጋዎች፣ አንድ የአልጋ ጎን ጠረጴዛና ከላይ ማስቀመጫ።' },
     description: {
       en: 'Two single beds share one long headboard and a small table with drawers. The cabinets above keep the floor free in a small room.',
-      am: 'ሁለት የአንድ ሰው አልጋዎች አንድ ረጅም ራስጌና መሳቢያ ያለው ትንሽ ጠረጴዛ ይጋራሉ። ከላይ ያሉት ማስቀመጫዎች በትንሽ ክፍል ውስጥ ወለሉን ነጻ ያደርጋሉ።',
+      am: 'ሁለት የአንድ ሰው አልጋዎች፣ ለሁለቱም የሚሆን አንድ ረጅም ራስጌና መሳቢያ ያለው ትንሽ ጠረጴዛ። ማስቀመጫዎቹ ከላይ ስለሆኑ ትንሽ ክፍልም አይጣበብም።',
     },
     finish: { en: 'Cream', am: 'ክሬም' },
     otherNames: 'kids children single bed የልጆች አልጋ',
@@ -268,7 +268,7 @@ export const products: Product[] = [
     slug: 'white-door',
     name: { en: 'White Door', am: 'ነጭ በር' },
     room: 'custom',
-    summary: { en: 'Plain and bright, for any room.', am: 'ቀላልና ብሩህ፣ ለማንኛውም ክፍል።' },
+    summary: { en: 'Plain and bright, for any room.', am: 'ቀለል ያለና ፈካ ያለ፣ ለማንኛውም ክፍል የሚሆን።' },
     description: {
       en: 'A smooth white inside door with its frame. One thin line is cut from top to bottom, and the handle is dark.',
       am: 'ከነፍሬሙ የሚሠራ ለስላሳ ነጭ የውስጥ በር። ከላይ እስከ ታች አንድ ቀጭን መስመር ተቀርጾበታል፤ እጀታው ጥቁር ነው።',
@@ -283,8 +283,8 @@ export const products: Product[] = [
 export const videos: Video[] = [
   {
     id: 'kitchen-cream',
-    title: { en: 'A cream kitchen, door by door', am: 'ክሬም ኩሽና፣ በር በበር' },
-    caption: { en: 'See how each cabinet opens.', am: 'እያንዳንዱ ካቢኔት እንዴት እንደሚከፈት ይመልከቱ።' },
+    title: { en: 'A cream kitchen, door by door', am: 'ክሬም ኩሽና፣ እያንዳንዱ በር ሲከፈት' },
+    caption: { en: 'See how each cabinet opens.', am: 'የካቢኔቶቹን አከፋፈትና ውስጣቸውን ይመልከቱ።' },
     kind: 'delivery',
     ...film('kitchen-cream', '0:45'),
     productSlug: 'cream-kitchen-with-lights',
@@ -292,7 +292,7 @@ export const videos: Video[] = [
   {
     id: 'wardrobe-dressing-table',
     title: { en: 'A new wardrobe in our workshop', am: 'በዎርክሾፓችን አዲስ ቁም ሳጥን' },
-    caption: { en: 'We put it together and check every door before it leaves.', am: 'ከመውጣቱ በፊት ገጣጥመን እያንዳንዱን በር እናረጋግጣለን።' },
+    caption: { en: 'We put it together and check every door before it leaves.', am: 'ለደንበኛው ከመላኩ በፊት ገጥመን እያንዳንዱን በር እንፈትሻለን።' },
     kind: 'workshop',
     ...film('wardrobe-dressing-table', '0:43'),
     productSlug: 'wardrobe-with-dressing-table',
@@ -307,7 +307,7 @@ export const videos: Video[] = [
   },
   {
     id: 'bed-single',
-    title: { en: 'Beds for two children', am: 'ለሁለት ልጆች አልጋዎች' },
+    title: { en: 'Beds for two children', am: 'የሁለት ልጆች አልጋ' },
     caption: { en: 'Soft headboards and rounded sides.', am: 'ለስላሳ ራስጌዎችና ክብ ጎኖች።' },
     kind: 'delivery',
     ...film('bed-single', '0:20'),
@@ -346,7 +346,7 @@ export const videos: Video[] = [
   },
   {
     id: 'kitchen-blue-grey',
-    title: { en: 'A kitchen in the corner', am: 'በማዕዘን ላይ ያለ ኩሽና' },
+    title: { en: 'A kitchen in the corner', am: 'የማዕዘን ኩሽና' },
     caption: { en: 'Storage up to the ceiling.', am: 'እስከ ጣሪያ የሚደርስ ማስቀመጫ።' },
     kind: 'delivery',
     ...film('kitchen-blue-grey', '0:46'),
@@ -362,7 +362,7 @@ export const videos: Video[] = [
   },
   {
     id: 'wardrobe-cream',
-    title: { en: 'Inside a three-door wardrobe', am: 'ባለ ሦስት በር ቁም ሳጥን ውስጥ' },
+    title: { en: 'Inside a three-door wardrobe', am: 'ባለ ሦስት በር ቁም ሳጥን፣ ውስጡ ሲታይ' },
     caption: { en: 'Shelves, drawers and places to hang clothes.', am: 'መደርደሪያዎች፣ መሳቢያዎችና የልብስ መስቀያዎች።' },
     kind: 'delivery',
     ...film('wardrobe-cream', '0:39'),
@@ -386,8 +386,8 @@ export const videos: Video[] = [
   },
   {
     id: 'door-white',
-    title: { en: 'White doors, ready to use', am: 'ለአገልግሎት ዝግጁ ነጭ በሮች' },
-    caption: { en: 'Made and fitted by our team.', am: 'በቡድናችን ተሠርተው የተገጠሙ።' },
+    title: { en: 'White doors, ready to use', am: 'ተገጥመው ያለቁ ነጭ በሮች' },
+    caption: { en: 'Made and fitted by our team.', am: 'በባለሙያዎቻችን ተሠርተው የተገጠሙ።' },
     kind: 'delivery',
     ...film('door-white', '0:36'),
     productSlug: 'white-door',
